@@ -11,10 +11,10 @@ android {
         applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    // Un APK par type de processeur, et un APK universel si l'on ne sait pas lequel prendre.
-    splits { abi { isEnable = true; reset(); include("arm64-v8a", "armeabi-v7a", "x86_64"); isUniversalApk = true } }
+    // Un APK par type de processeur, et un APK universel si l'on ne sait pas lequel prendre. -Px86 ajoute les émulateurs Android TV 32 bits.
+    splits { abi { isEnable = true; reset(); include("arm64-v8a", "armeabi-v7a", "x86_64"); if (providers.gradleProperty("x86").isPresent) include("x86"); isUniversalApk = true } }
     signingConfigs { if (keystore != null) create("release") { storeFile = rootProject.file(keystore.getProperty("storeFile")); storePassword = keystore.getProperty("storePassword"); keyAlias = keystore.getProperty("keyAlias"); keyPassword = keystore.getProperty("keyPassword") } }
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"); signingConfig = signingConfigs.findByName("release") } }
+    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"); signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug").takeIf { providers.gradleProperty("cleEssai").isPresent } } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += listOf("onnx", "ogg", "webp") }

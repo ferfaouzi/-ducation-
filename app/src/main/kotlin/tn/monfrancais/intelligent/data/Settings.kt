@@ -52,7 +52,8 @@ class SettingsStore(context: Context) {
         p[K.onboarded] = n.onboarded; p[K.profile] = n.profileId; p[K.lang] = n.lang.name; p[K.help] = n.help.name; p[K.theme] = n.theme; p[K.scale] = n.textScale; p[K.motion] = n.reduceMotion; p[K.sounds] = n.sounds; p[K.auto] = n.autoRead; p[K.speed] = n.speed; p[K.session] = n.sessionMinutes
         p[K.mic] = n.micMode.name; p[K.micDev] = n.micDevice; p[K.silence] = n.silenceMs; p[K.system] = n.systemSpeechAllowed; p[K.keep] = n.keepRecordings; p[K.days] = n.recordingDays; p[K.teacher] = n.teacher; if (n.pin == null) p.remove(K.pin) else p[K.pin] = n.pin; p[K.fails] = n.pinFails; p[K.lock] = n.pinLockedUntil; p[K.device] = n.deviceId; p[K.reset] = n.pinResetAt } }
 
-    suspend fun deviceId(): String { now().deviceId.takeIf { it.isNotEmpty() }?.let { return it }; val id = ByteArray(8).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }; update { it.copy(deviceId = id) }; return id }
+    /** Créé une seule fois, même si deux appels arrivent ensemble : un appareil appairé doit garder son identité. */
+    suspend fun deviceId(): String { now().deviceId.takeIf { it.isNotEmpty() }?.let { return it }; val id = ByteArray(8).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }; update { if (it.deviceId.isEmpty()) it.copy(deviceId = id) else it }; return now().deviceId }
     suspend fun setPin(pin: String) { val h = Pin.hash(pin); update { it.copy(pin = h, pinFails = 0, pinLockedUntil = 0, pinResetAt = 0) } }
     /** null : code juste ; sinon secondes d'attente (0 = on peut réessayer tout de suite). */
     suspend fun checkPin(pin: String, nowMs: Long = System.currentTimeMillis()): Long? {

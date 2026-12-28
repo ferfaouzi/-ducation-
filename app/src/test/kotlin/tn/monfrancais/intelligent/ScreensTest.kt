@@ -36,7 +36,7 @@ abstract class ScreensTest(private val name: String, private val q: String, priv
         assertTrue(bad.joinToString("\n"), bad.isEmpty()) }
 
     /** Suite de touches de télécommande tirée au sort : jamais d'écran sans sélection, jamais de blocage. */
-    @Test fun telecommandeSansPiege() { if (!tv) return; val h = harness(); Gate.lock(); val r = kotlin.random.Random(name.hashCode()); val keys = listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_CENTER); val seen = HashSet<Int>(); val trail = ArrayList<String>()
+    @Test fun telecommandeSansPiege() { org.junit.Assume.assumeTrue(tv); val h = harness(); Gate.lock(); val r = kotlin.random.Random(name.hashCode()); val keys = listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_CENTER); val seen = HashSet<Int>(); val trail = ArrayList<String>()
         repeat(260) { i -> val k = keys.random(r); trail += KeyEvent.keyCodeToString(k).removePrefix("KEYCODE_DPAD_"); rule.runOnUiThread { rule.activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, k)); rule.activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, k)) }; h.settle(if (k == KeyEvent.KEYCODE_DPAD_CENTER) 600 else 80); val f = focused(); assertTrue("Plus de sélection après ${trail.takeLast(12)}", f.isNotEmpty()); seen += f.first().id; if (i % 45 == 44) { rule.runOnUiThread { h.nav.home() }; h.settle(400) } }
         assertTrue("seulement ${seen.size} éléments atteints", seen.size > 25) }
 

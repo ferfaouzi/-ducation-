@@ -1,0 +1,140 @@
+# Rapport final, version 1.0.0
+
+Les essais ont eu lieu sur ordinateur et sur émulateur. **Rien n'a encore été essayé sur un téléphone ou une TV réels, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
+
+## A. Terminé et testé
+
+Tests automatiques ou émulateur.
+
+| Fonction | Statut |
+|---|---|
+| Démarrage sans compte, français, arabe, changement de sens de lecture | TERMINÉ ET TESTÉ |
+| 167 leçons, 22 jeux, exercices, progression, badges | TERMINÉ ET TESTÉ |
+| Navigation à la télécommande, 720p à 4K | TERMINÉ ET TESTÉ (écrans simulés) |
+| Reconnaissance vocale hors ligne | TERMINÉ ET TESTÉ avec des enregistrements ; micro réel : IMPLÉMENTÉ, NON TESTÉ |
+| Correction pédagogique sans score inventé | TERMINÉ ET TESTÉ |
+| Répétition espacée, parcours adapté, petit test de niveau | TERMINÉ ET TESTÉ |
+| Sauvegarde, restauration, import de packs, code parental | TERMINÉ ET TESTÉ |
+| Liaison TV-téléphone chiffrée | TERMINÉ ET TESTÉ sur une seule machine ; deux appareils : IMPLÉMENTÉ, NON TESTÉ |
+| Rapport PDF français et arabe | TERMINÉ ET TESTÉ (fichier produit) |
+
+## B. Partiel ou non testé
+
+| Fonction | Statut | Précision |
+|---|---|---|
+| Diagnostic du micro | IMPLÉMENTÉ, NON TESTÉ | écran testé, matériel non |
+| Import de PDF | PARTIEL | texte lu à partir d'Android 15 ; avant, l'adulte recopie depuis la page affichée |
+| Import d'image | PARTIEL | image affichée, texte à recopier |
+| Tracé des lettres | PARTIEL | vérifie que la lettre est couverte, pas l'ordre des traits |
+| Voix arabe | NÉCESSITE CONFIGURATION | voix arabe à installer dans Android |
+| Service vocal du système | NÉCESSITE CONFIGURATION | accord du parent |
+| GitHub Actions | IMPLÉMENTÉ, NON TESTÉ | aucun dépôt relié |
+| APK release | NÉCESSITE CONFIGURATION | compile, clé de signature à créer |
+| Leçons créées par l'adulte | PARTIEL | lues par la voix du système |
+
+## C. Non réalisé
+
+| Fonction | Statut |
+|---|---|
+| Conversation avec une IA en ligne, traduction libre | NON DISPONIBLE |
+| Analyse phonétique des sons | NON DISPONIBLE |
+| Recherche vocale en arabe | NON DISPONIBLE |
+| Leçons propres aux niveaux 8 et 10 | À FAIRE |
+| Lecture automatique du texte d'une image | À FAIRE |
+| Synchronisation entre appareils, téléchargement de modules | À FAIRE |
+
+## D. Hors ligne
+Tout ce qui figure en A, voix française et reconnaissance comprises.
+
+## E. En ligne
+Aucune fonction n'exige Internet et l'application ne contacte aucun serveur.
+
+## F. Moteur vocal
+sherpa-onnx 2.0.4 avec le modèle français Zipformer du 14 avril 2023, inclus dans l'APK.
+
+## G. Limites de la reconnaissance
+Sur des voix de synthèse adultes, 80 mots avec article sur 116 reconnus exactement. Moins sûr sur les mots très courts, inconnu sur les enfants. Désactivé sous 1,4 Go de mémoire.
+
+## H. Limites de la correction
+Elle compare des mots reconnus, elle ne mesure pas l'articulation. Le doute n'est jamais compté comme une faute. Voir [PRONUNCIATION_LIMITATIONS](PRONUNCIATION_LIMITATIONS.md).
+
+## I et J. Micro et Android TV
+Voir la matrice de [ANDROID_TV_COMPATIBILITY](ANDROID_TV_COMPATIBILITY.md). @@TVLINE@@
+
+## K. Tests
+Voir [TEST_REPORT](TEST_REPORT.md).
+
+## L. Bugs connus
+Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à réécouter, sons isolés non contrôlés à l'oreille, vitesse de la reconnaissance sur une TV box lente.
+
+## M. Contenus créés
+
+| Demandé | Livré |
+|---|---|
+| 26 lettres | 26 |
+| 10 leçons phonétiques | 20 sons, plus 10 leçons de syllabes |
+| 150 mots | 220 |
+| 60 phrases | 70 |
+| 15 textes | 15 |
+| 10 leçons de grammaire | 12, plus 8 de conjugaison |
+| 10 dialogues | 12 |
+| 10 types de jeux | 22 jeux |
+| Cartes, drapeaux, capitales | Tunisie, Afrique, Europe, monde, 195 pays, 24 gouvernorats |
+
+## N. Programme tunisien
+0 leçon officielle, 5 alignées sur un document du Ministère, 162 à relire par un enseignant. Le programme de 3e année n'a pas pu être récupéré. Voir [TUNISIAN_CURRICULUM](TUNISIAN_CURRICULUM.md).
+
+## O. Sécurité
+Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).
+
+## P. Taille
+168 Mo (arm64), 167 Mo (armv7), 205 Mo (universel). Le modèle vocal en représente environ 130.
+
+## Q, R et S. Compilation, fichiers, installation
+Voir [BUILD_AND_INSTALL](BUILD_AND_INSTALL.md).
+
+## T. Suite
+Voir [ROADMAP](ROADMAP.md).
+
+## Audit de départ
+
+Aucun projet n'a été fourni : l'application a été créée entièrement.
+
+| Élément | État de départ | Choix | Priorité restante |
+|---|---|---|---|
+| Interface | inexistante | Compose, 10 thèmes | faible |
+| Android TV | inexistant | même APK, focus testé | essai réel, haute |
+| Microphone | inexistant | 5 modes et diagnostic | essai réel, haute |
+| ASR | inexistant | moteur local | voix d'enfants, haute |
+| Prononciation | inexistante | comparaison de mots, doute assumé | moyenne |
+| TTS | inexistant | 1 837 enregistrements, synthèse en secours | écoute humaine, moyenne |
+| Hors ligne | inexistant | tout est inclus | faible |
+| Contenu tunisien | aucun document fourni | contenu original étiqueté | relecture, haute |
+| Sécurité | inexistante | aucun serveur | avis juridique avant diffusion |
+| Tests | inexistants | 63 tests et 4 sur Android | moyenne |
+| Build APK | inexistant | Gradle, workflow | clé de signature |
+
+## Critères d'acceptation
+
+| N° | Critère | État |
+|---|---|---|
+| 1 | L'APK s'installe | oui, sur émulateur |
+| 2 | Android TV ou émulateur TV | @@TVCRIT@@ |
+| 3 | Sans compte | oui |
+| 4 | Arabe et français | oui |
+| 5, 6 | Lettres, sons, images | oui |
+| 7 | Audio | oui, lecture vérifiée sur émulateur ; écoute humaine à faire |
+| 8, 9 | Leçons utilisables, progression sauvée | oui |
+| 10 | Micro du téléphone | **à vérifier sur un vrai téléphone** |
+| 11 | Diagnostic du micro | oui, à vérifier sur du matériel |
+| 12 | Reconnaissance dans un mode testé | oui, avec des enregistrements |
+| 13 | Correction sans résultat inventé | oui |
+| 14, 15 | Exercices et textes | oui |
+| 16 | Télécommande | oui, touches simulées |
+| 17 | Hors ligne | oui |
+| 18 | Monde | oui |
+| 19 | Traduction de base | oui, dictionnaire intégré |
+| 20 | Espace parent | oui |
+| 21 | Aucun bouton fictif | aucun connu |
+| 22, 23, 24 | Documentation, code, compilation | oui |
+| 25 | Données protégées | oui, sans audit juridique |
