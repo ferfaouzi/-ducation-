@@ -15,10 +15,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: gradle/actions/wrapper-validation@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      # Le SDK est déjà sur les machines GitHub : il ne manque que ces deux paquets.
+      - run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
       - name: Moteur et modèle vocal (cache)
         uses: actions/cache@v4
@@ -33,7 +33,8 @@ jobs:
       - name: Tests de l'application
         run: ./gradlew :app:testDebugUnitTest
       - run: ./gradlew :app:lintDebug
-      - run: ./gradlew :app:assembleDebug
+      # Version optimisée, signée avec la clé d'essai de la machine : à essayer, pas à publier.
+      - run: ./gradlew :app:assembleRelease -PcleEssai
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -43,9 +44,14 @@ jobs:
           retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
-          name: apk-debug
-          path: app/build/outputs/apk/debug/*.apk
-          retention-days: 14
+          name: MonFrancais-universel
+          path: app/build/outputs/apk/release/app-universal-release.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MonFrancais-tvbox-armv7
+          path: app/build/outputs/apk/release/app-armeabi-v7a-release.apk
+          retention-days: 30
 
   # Signé seulement si les quatre secrets existent. Aucune clé n'est dans le dépôt.
   release:
@@ -59,10 +65,8 @@ jobs:
       - if: env.KEYSTORE != ''
         uses: actions/checkout@v4
       - if: env.KEYSTORE != ''
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - if: env.KEYSTORE != ''
-        uses: android-actions/setup-android@v3
       - if: env.KEYSTORE != ''
         uses: gradle/actions/setup-gradle@v4
       - if: env.KEYSTORE != ''
