@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+__pycache__/
+/app/libs/*.aar
+/app/src/main/assets/asr/
+*.jks
+keystore.properties

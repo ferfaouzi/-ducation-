@@ -1,0 +1,77 @@
+{
+ "checked": 622,
+ "to_listen": [
+  {
+   "key": "6ecbda2e60c9",
+   "text": "Aujourd'hui, c'est la fête.",
+   "heard": "cestlafete",
+   "similarity": 0.67
+  },
+  {
+   "key": "d89255f00f5d",
+   "text": "Fais la bouche de « ou » et dis « i ».",
+   "heard": "cestlabouchedeauouestdit",
+   "similarity": 0.74
+  },
+  {
+   "key": "78d8344b2d0b",
+   "text": "Je, tu, il, elle",
+   "heard": "jetueil",
+   "similarity": 0.71
+  },
+  {
+   "key": "35973c18883f",
+   "text": "La lettre I i",
+   "heard": "lalettreestl",
+   "similarity": 0.73
+  },
+  {
+   "key": "df3d40a8d023",
+   "text": "La vache dit : meuh !",
+   "heard": "lavajdime",
+   "similarity": 0.7
+  },
+  {
+   "key": "6e6ce1a95bdc",
+   "text": "Le pompier éteint le feu.",
+   "heard": "pompierestunfeu",
+   "similarity": 0.74
+  },
+  {
+   "key": "a37c4e5cc3b6",
+   "text": "Ma brosse à dents est neuve.",
+   "heard": "mabrosadanseetneuve",
+   "similarity": 0.73
+  },
+  {
+   "key": "bb8c80eeb35d",
+   "text": "Oui, il est rond.",
+   "heard": "etlesrompt",
+   "similarity": 0.45
+  },
+  {
+   "key": "ba5b67fb3963",
+   "text": "Quand cueille-t-on les olives ?",
+   "heard": "kankeyesttombelesolives",
+   "similarity": 0.64
+  },
+  {
+   "key": "90c183af42b0",
+   "text": "Que boit Mimi ?",
+   "heard": "boismimi",
+   "similarity": 0.74
+  },
+  {
+   "key": "e111b85606b4",
+   "text": "Quel âge a Ali ?",
+   "heard": "ageali",
+   "similarity": 0.71
+  },
+  {
+   "key": "9f322e29d3fa",
+   "text": "Voici Mimi.",
+   "heard": "sixminnie",
+   "similarity": 0.44
+  }
+ ]
+}
