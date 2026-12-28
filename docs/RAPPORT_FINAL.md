@@ -28,7 +28,7 @@ Tests automatiques ou émulateur.
 | Tracé des lettres | PARTIEL | vérifie que la lettre est couverte, pas l'ordre des traits |
 | Voix arabe | NÉCESSITE CONFIGURATION | voix arabe à installer dans Android |
 | Service vocal du système | NÉCESSITE CONFIGURATION | accord du parent |
-| GitHub Actions | IMPLÉMENTÉ, NON TESTÉ | aucun dépôt relié |
+| GitHub Actions | TERMINÉ ET TESTÉ | la version signée avec votre clé reste à configurer |
 | Publication | NÉCESSITE CONFIGURATION | l'APK livré est optimisé et signé avec une clé d'essai ; créer votre clé avant de publier |
 | Leçons créées par l'adulte | PARTIEL | lues par la voix du système |
 

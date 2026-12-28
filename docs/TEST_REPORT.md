@@ -14,6 +14,7 @@ Version 1.0.0, 28 décembre 2026. Tout ce qui suit a été réellement exécuté
 | Analyse statique | `:app:lintDebug` | 0 erreur, 13 avertissements |
 | Sur Android 11 émulé (téléphone) | `adb shell am instrument` | 4 réussis |
 | Sur Android TV 11 émulé (1080p) | parcours manuel à la télécommande | réussi après correction |
+| GitHub Actions | tests, lint et APK optimisé | réussi le 28 décembre 2026 (run 52371743000) ; partie « clé de signature » non testée |
 | Compilation | `assembleDebug`, `assembleRelease` | réussies |
 
 ## Ce que ces tests vérifient
@@ -44,7 +45,6 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 - vitesse et mémoire sur un appareil réel ;
 - voix d'enfants ;
 - voix arabe et service vocal du système ;
-- workflow GitHub Actions (écrit, jamais lancé) ;
 - lecture d'écran TalkBack avec une personne.
 
 ## Validation pédagogique
