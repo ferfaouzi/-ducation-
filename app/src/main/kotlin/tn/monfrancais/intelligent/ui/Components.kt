@@ -16,6 +16,10 @@ import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.*
+import androidx.compose.foundation.gestures.animateScrollBy
+import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -53,7 +57,7 @@ private object Images { val cache = object : LruCache<String, ImageBitmap>(24 * 
 @Composable fun Tile(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = LocalPalette.current.surface, contentColor: Color = LocalPalette.current.ink, radius: Dp = 18.dp, border: Color? = null, padding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp), align: Alignment = Alignment.Center, onFocus: (() -> Unit)? = null, label: String? = null, content: @Composable BoxScope.() -> Unit) {
     val p = LocalPalette.current; val src = remember { MutableInteractionSource() }; val focused by src.collectIsFocusedAsState(); val still = LocalSettings.current.reduceMotion; val shape = RoundedCornerShape(radius)
     val scale by animateFloatAsState(if (focused && !still) 1.035f else 1f, tween(130), label = "focus"); if (onFocus != null) LaunchedEffect(focused) { if (focused) onFocus() }
-    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.zIndex(if (focused) 1f else 0f).defaultMinSize(minHeight = 52.dp, minWidth = 52.dp).clip(shape).background(if (enabled) color else color.copy(alpha = .45f))
+    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.zIndex(if (focused) 1f else 0f).defaultMinSize(minHeight = if (LocalTv.current) 44.dp else 52.dp, minWidth = 44.dp).clip(shape).background(if (enabled) color else color.copy(alpha = .45f))
         .border(if (focused) 5.dp else 1.5.dp, if (focused) p.focus else border ?: if (p.id == "contraste") p.ink else Color.Transparent, shape)
         .clickable(src, ripple(), enabled, role = Role.Button, onClick = onClick).then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier).padding(padding), contentAlignment = align) { CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else contentColor.copy(alpha = .6f)) { content() } }
 }
@@ -66,6 +70,9 @@ private object Images { val cache = object : LruCache<String, ImageBitmap>(24 * 
 /** Texte français : toujours de gauche à droite. */
 @Composable fun Fr(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = LocalContentColor.current, align: TextAlign = TextAlign.Center) = Text(text, modifier, color, style = style.copy(textDirection = TextDirection.Ltr), textAlign = align)
 
+/** « 6 / 26 » : l'ordre reste le même dans un texte arabe. */
+fun ratio(a: Any, b: Any) = "\u2066$a / $b\u2069"
+
 /** Étoile à huit branches des zelliges tunisiens : marque de l'application, sert à compter les étapes. */
 fun DrawScope.zellige(center: Offset, r: Float, color: Color, stroke: Float? = null) { for (a in 0..1) { val path = Path(); for (k in 0..3) { val t = Math.toRadians(45.0 * a + 45 + 90 * k); val o = Offset(center.x + r * cos(t).toFloat(), center.y + r * sin(t).toFloat()); if (k == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }; path.close(); if (stroke == null) drawPath(path, color) else drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)) } }
 @Composable fun StepTiles(current: Int, total: Int, modifier: Modifier = Modifier) { val p = LocalPalette.current; val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl; val d = tr("Étape ${minOf(current + 1, total)} sur $total", "الخطوة ${minOf(current + 1, total)} من $total")
@@ -73,13 +80,18 @@ fun DrawScope.zellige(center: Offset, r: Float, color: Color, stroke: Float? = n
         for (i in 0 until total) { val k = if (rtl) total - 1 - i else i; val c = Offset(x0 + step * (k + .5f), size.height / 2); when { i < current -> zellige(c, r, p.primary); i == current -> { zellige(c, r * 1.15f, p.accent); zellige(c, r * 1.15f, p.ink, 1.5.dp.toPx()) }; else -> zellige(c, r * .8f, p.soft.copy(alpha = .35f)) } } } }
 @Composable fun Stars(n: Int, size: Dp = 26.dp, max: Int = 3) { val p = LocalPalette.current; val d = tr("$n étoiles sur $max", "$n نجوم من $max"); Row(Modifier.semantics { contentDescription = d }, horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(max) { i -> Canvas(Modifier.size(size)) { if (i < n) zellige(center, this.size.minDimension * .48f, p.accent); zellige(center, this.size.minDimension * .48f, if (i < n) p.ink else p.soft.copy(alpha = .5f), 1.5.dp.toPx()) } } } }
 
+/** Défilement utilisable à la télécommande : quand il n'y a plus rien à sélectionner plus bas ou plus haut, la page défile. */
+@Composable fun Modifier.dpadScroll(state: ScrollState, enabled: Boolean = true): Modifier { val focus = androidx.compose.ui.platform.LocalFocusManager.current; val scope = rememberCoroutineScope(); val step = with(androidx.compose.ui.platform.LocalDensity.current) { 180.dp.toPx() }; var inside by remember { mutableStateOf(false) }
+    return onKeyEvent { e -> if (e.type != KeyEventType.KeyDown) return@onKeyEvent false; when (e.key) { Key.DirectionDown -> { if (!focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)) scope.launch { state.animateScrollBy(step) } else if (!inside) scope.launch { state.animateScrollTo(state.maxValue) }; true }; Key.DirectionUp -> { if (!focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Up)) scope.launch { state.animateScrollBy(-step) }; true }; else -> false } }
+        .onFocusChanged { inside = it.hasFocus }.verticalScroll(state, enabled) }
+
 /** Cadre des écrans : zone de sécurité TV, titre, retour toujours visible. */
-@Composable fun Screen(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, scroll: Boolean = true, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+@Composable fun Screen(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, scroll: Boolean = true, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalPalette.current; val tv = LocalTv.current; if (onBack != null) BackHandler(onBack = onBack)
     Column(modifier.fillMaxSize().background(p.bg).then(if (p.pattern) Modifier.drawBehind { val r = 46.dp.toPx(); val rtl = layoutDirection == LayoutDirection.Rtl; for (i in 0..3) for (j in 0..(3 - i)) zellige(Offset(if (rtl) i * r * 1.9f else size.width - i * r * 1.9f, size.height - j * r * 1.9f), r, p.primary.copy(alpha = .055f)) } else Modifier)
         .then(if (tv) Modifier.padding(horizontal = 48.dp, vertical = 26.dp) else Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 10.dp))) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { if (onBack != null) IconBtn(Ic.BACK, tr("Retour", "رجوع"), onBack); Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis); actions() }
-        Column(Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.verticalScroll(rememberScrollState()).padding(6.dp) else Modifier), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { if (onBack != null) IconBtn(Ic.BACK, tr("Retour", "رجوع"), onBack); Column(Modifier.weight(1f)) { Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis); subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = p.soft) } }; actions() }
+        Column(Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.dpadScroll(rememberScrollState()).padding(6.dp) else Modifier), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }
 @Composable fun Panel(modifier: Modifier = Modifier, color: Color = LocalPalette.current.surface, content: @Composable ColumnScope.() -> Unit) = Column(modifier.clip(RoundedCornerShape(20.dp)).background(color).then(if (LocalPalette.current.id == "contraste") Modifier.border(1.5.dp, LocalPalette.current.ink, RoundedCornerShape(20.dp)) else Modifier).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
@@ -91,8 +103,8 @@ fun DrawScope.zellige(center: Offset, r: Float, color: Color, stroke: Float? = n
 
 /** Clavier à l'écran avec les lettres accentuées, utilisable à la télécommande. */
 @Composable fun Keyboard(onKey: (Char) -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier, letters: List<Char>? = null, digits: Boolean = false, focusFirst: Boolean = true) {
-    val rows = when { digits -> listOf("123", "456", "789", "0"); letters != null -> letters.joinToString("").chunked(8); LocalWide.current || LocalTv.current -> listOf("azertyuiop", "qsdfghjklm", "wxcvbnéèêà", "ùçôîâûëïœ'- ") ; else -> listOf("azertyu", "iopqsdf", "ghjklmw", "xcvbnéè", "êàùçôîâ", "ûëïœ'- ") }; val p = LocalPalette.current
+    val rows = when { digits -> listOf("123", "456", "789", "0"); letters != null -> letters.joinToString("").chunked(8); LocalWide.current || LocalTv.current -> listOf("azertyuiop", "qsdfghjklm", "wxcvbn'-éè", "êàùçôîâûëï", "œ ") ; else -> listOf("azertyu", "iopqsdf", "ghjklmw", "xcvbnéè", "êàùçôîâ", "ûëïœ'-", " ") }; val h = if (LocalTv.current) 44.dp else 52.dp; val p = LocalPalette.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { rows.forEachIndexed { i, r -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        r.forEachIndexed { j, ch -> Tile({ onKey(ch) }, (if (digits) Modifier.size(64.dp, 52.dp) else if (ch == ' ') Modifier.width(80.dp) else Modifier.size(44.dp, 52.dp)).then(if (focusFirst && i == 0 && j == 0) Modifier.startFocus() else Modifier), padding = PaddingValues(0.dp), radius = 12.dp, label = if (ch == ' ') "espace" else ch.toString()) { Text(if (ch == ' ') "␣" else ch.toString(), style = MaterialTheme.typography.titleLarge.copy(fontFamily = Andika)) } }
-        if (i == rows.lastIndex) Tile(onDelete, Modifier.size(64.dp, 52.dp), color = p.tints[1], padding = PaddingValues(0.dp), radius = 12.dp, label = tr("Effacer", "حذف")) { Glyph(Ic.DELETE, 24.dp) } } } } }
+        r.forEachIndexed { j, ch -> Tile({ onKey(ch) }, (if (digits) Modifier.size(64.dp, h) else if (ch == ' ') Modifier.size(180.dp, h) else Modifier.size(44.dp, h)).then(if (focusFirst && i == 0 && j == 0) Modifier.startFocus() else Modifier), padding = PaddingValues(0.dp), radius = 12.dp, label = if (ch == ' ') "espace" else ch.toString()) { Text(if (ch == ' ') "␣" else ch.toString(), style = MaterialTheme.typography.titleLarge.copy(fontFamily = Andika)) } }
+        if (i == rows.lastIndex) Tile(onDelete, Modifier.size(64.dp, h), color = p.tints[1], padding = PaddingValues(0.dp), radius = 12.dp, label = tr("Effacer", "حذف")) { Glyph(Ic.DELETE, 24.dp) } } } } }
 }

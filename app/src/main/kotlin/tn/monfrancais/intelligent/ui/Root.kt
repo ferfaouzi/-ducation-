@@ -27,10 +27,10 @@ class Nav(private val c: NavHostController) {
 }
 val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
 
-@Composable fun Root(s: Settings, link: String?, linkDone: () -> Unit) {
+@Composable fun Root(s: Settings, link: String?, onNav: (Nav) -> Unit = {}, linkDone: () -> Unit) {
     val c = rememberNavController(); val nav = remember { Nav(c) }; val still = s.reduceMotion; val lib by LocalApp.current.content.library.collectAsState()
     var splash by rememberSaveableFlag(); val p = LocalPalette.current
-    LaunchedEffect(Unit) { delay(if (still) 300 else 900); splash = false }
+    LaunchedEffect(Unit) { onNav(nav); delay(if (still) 300 else 900); splash = false }
     if (splash || lib == null) { Splash(); return }
     CompositionLocalProvider(LocalNav provides nav) { Box(Modifier.fillMaxSize().background(p.bg)) {
         NavHost(c, if (s.onboarded) "home" else "start", enterTransition = { if (still) EnterTransition.None else fadeIn() }, exitTransition = { if (still) ExitTransition.None else fadeOut() }) {

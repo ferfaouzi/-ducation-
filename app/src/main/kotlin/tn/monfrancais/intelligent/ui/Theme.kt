@@ -41,7 +41,9 @@ val Palettes = listOf(
     l("mini", "Minimaliste", "بسيط", 0xFAFAFA, 0x1C1C1E, 0x55555B, 0x2B2B30, 0x1B5A96, 0xF0F0F2, 0xF0F0F2, 0xF0F0F2, 0xF0F0F2, 0xF0F0F2, pattern = false),
 )
 
-val Andika = FontFamily(Font(R.font.andika), Font(R.font.andika_bold, FontWeight.Bold)); val Baloo = FontFamily(Font(R.font.baloo, FontWeight.Bold)); val Cursive = FontFamily(Font(R.font.cursive))
+val Andika = FontFamily(Font(R.font.andika), Font(R.font.andika_bold, FontWeight.Bold))
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class) val Baloo = FontFamily(Font(R.font.baloo, FontWeight.Bold, variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(650))))
+val Cursive = FontFamily(Font(R.font.cursive))
 val LocalApp = staticCompositionLocalOf<Container> { error("Container") }; val LocalSettings = compositionLocalOf { Settings() }; val LocalPalette = compositionLocalOf { Palettes[0] }; val LocalTv = staticCompositionLocalOf { false }; val LocalWide = compositionLocalOf { false }
 
 fun isTv(c: Context) = c.getSystemService(UiModeManager::class.java).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION || c.packageManager.hasSystemFeature("android.software.leanback")
@@ -51,12 +53,15 @@ fun isTv(c: Context) = c.getSystemService(UiModeManager::class.java).currentMode
 /** Aide pour l'enfant : arabe ou tunisien selon le choix du parent, null si désactivée. */
 @Composable @ReadOnlyComposable fun aid(ar: String?, tn: String? = null): String? = when (LocalSettings.current.help) { Help.NONE -> null; Help.TN -> tn ?: ar; Help.AR -> ar }
 
-@Composable fun AppTheme(settings: Settings, content: @Composable () -> Unit) {
+/** Garde l'élément sélectionné visible avec un peu de marge, sans déplacer la page quand il l'est déjà (la TV recentre sinon à chaque pas). */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) private val Reveal = object : androidx.compose.foundation.gestures.BringIntoViewSpec { override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float { val m = minOf(containerSize * .12f, ((containerSize - size) / 2).coerceAtLeast(0f)); return when { offset < m -> offset - m; offset + size > containerSize - m -> offset + size - containerSize + m; else -> 0f } } }
+
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable fun AppTheme(settings: Settings, content: @Composable () -> Unit) {
     val p = Palettes.find { it.id == settings.theme } ?: Palettes[0]; val ctx = LocalContext.current; val tv = remember(ctx) { isTv(ctx) }; val den = LocalDensity.current; val cfg = androidx.compose.ui.platform.LocalConfiguration.current
     val base = if (p.dark) darkColorScheme() else lightColorScheme()
     val scheme = base.copy(primary = p.primary, onPrimary = p.onPrimary, background = p.bg, onBackground = p.ink, surface = p.surface, onSurface = p.ink, onSurfaceVariant = p.soft, outline = p.soft, surfaceContainerHigh = p.surface, secondaryContainer = p.tints[0], onSecondaryContainer = p.ink)
     val t = TextStyle(fontFamily = Andika, fontSize = 18.sp, lineHeight = 27.sp); val h = TextStyle(fontFamily = Baloo, fontWeight = FontWeight.Bold)
     val type = Typography(displayLarge = h.copy(fontSize = 60.sp, lineHeight = 72.sp, fontFamily = Andika), displayMedium = h.copy(fontSize = 42.sp, lineHeight = 54.sp, fontFamily = Andika), headlineLarge = h.copy(fontSize = 32.sp, lineHeight = 40.sp), headlineMedium = h.copy(fontSize = 26.sp, lineHeight = 34.sp), titleLarge = h.copy(fontSize = 21.sp, lineHeight = 28.sp), titleMedium = h.copy(fontSize = 18.sp, lineHeight = 24.sp), bodyLarge = t, bodyMedium = t.copy(fontSize = 16.sp, lineHeight = 24.sp), labelLarge = h.copy(fontSize = 18.sp, lineHeight = 24.sp))
-    CompositionLocalProvider(LocalSettings provides settings, LocalPalette provides p, LocalTv provides tv, LocalWide provides (cfg.screenWidthDp >= 720 && cfg.screenWidthDp > cfg.screenHeightDp), LocalLayoutDirection provides if (settings.lang == Lang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr, LocalDensity provides Density(den.density, den.fontScale * settings.textScale)) {
+    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides Reveal, LocalSettings provides settings, LocalPalette provides p, LocalTv provides tv, LocalWide provides (cfg.screenWidthDp >= 720 && cfg.screenWidthDp > cfg.screenHeightDp), LocalLayoutDirection provides if (settings.lang == Lang.AR) LayoutDirection.Rtl else LayoutDirection.Ltr, LocalDensity provides Density(den.density * if (tv) .88f else 1f, den.fontScale * settings.textScale)) {
         MaterialTheme(scheme, typography = type) { CompositionLocalProvider(LocalContentColor provides p.ink, LocalTextStyle provides type.bodyLarge, content = content) } }
 }

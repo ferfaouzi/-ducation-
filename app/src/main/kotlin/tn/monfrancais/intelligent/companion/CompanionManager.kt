@@ -102,7 +102,8 @@ class CompanionManager(private val context: Context, private val dao: AppDao, pr
         disconnect(); stopDiscovery(); phoneJob = scope.launch(Dispatchers.IO) { var m = mode; var key = secret; var tries = 0; var h = host; var p = port
             while (isActive) {
                 _phone.value = LinkState.Connecting
-                val ended = try { val sock = Socket(); sock.connect(InetSocketAddress(h, p), 5000); val ch = Pairing.client(sock, m, settings.deviceId(), deviceName(), key); phoneChannel = ch; tries = 0; val ok = servePhone(ch, h, p); if (ok) { if (m != PairMode.RESUME) key = ch.longTermSecret; m = PairMode.RESUME }; ok } catch (e: CancellationException) { throw e } catch (e: PairingException) { _phone.value = LinkState.Lost(e.message ?: "Refusé"); return@launch } catch (e: Exception) { true } finally { phoneChannel?.close(); phoneChannel = null; prompt.value = null }
+                var mine: SecureChannel? = null
+                val ended = try { val sock = Socket(); sock.connect(InetSocketAddress(h, p), 5000); val ch = Pairing.client(sock, m, settings.deviceId(), deviceName(), key); mine = ch; phoneChannel = ch; tries = 0; val ok = servePhone(ch, h, p); if (ok) { if (m != PairMode.RESUME) key = ch.longTermSecret; m = PairMode.RESUME }; ok } catch (e: CancellationException) { throw e } catch (e: PairingException) { _phone.value = LinkState.Lost(e.message ?: "Refusé"); return@launch } catch (e: Exception) { true } finally { mine?.close(); if (phoneChannel === mine) { phoneChannel = null; prompt.value = null } }
                 if (!ended) { _phone.value = LinkState.Lost("Appairage annulé"); return@launch }
                 if (m != PairMode.RESUME && tries == 0 && mode != PairMode.RESUME) { _phone.value = LinkState.Lost("TV introuvable. Vérifiez que les deux appareils sont sur le même Wi-Fi."); return@launch }
                 if (++tries > 8) { _phone.value = LinkState.Lost("Connexion perdue"); return@launch }

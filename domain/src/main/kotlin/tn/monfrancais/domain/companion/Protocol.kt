@@ -11,7 +11,6 @@ import java.nio.ByteBuffer
 import java.security.*
 import java.security.spec.ECGenParameterSpec
 import java.security.spec.X509EncodedKeySpec
-import java.util.Base64
 import javax.crypto.Cipher
 import javax.crypto.KeyAgreement
 import javax.crypto.Mac
@@ -45,8 +44,9 @@ enum class PairMode { CODE, QR, RESUME }
 class PairingException(message: String) : IOException(message)
 
 private val J = Json { ignoreUnknownKeys = true; encodeDefaults = true; classDiscriminator = "t" }
-private fun ByteArray.b64() = Base64.getEncoder().encodeToString(this)
-private fun String.unb64() = Base64.getDecoder().decode(this)
+// Hexadécimal : java.util.Base64 n'existe qu'à partir d'Android 8.
+private fun ByteArray.hex() = joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
+private fun String.unhex(): ByteArray { require(length % 2 == 0); return ByteArray(length / 2) { substring(it * 2, it * 2 + 2).toInt(16).toByte() } }
 private fun random(n: Int) = ByteArray(n).also { SecureRandom().nextBytes(it) }
 private fun hmac(key: ByteArray, vararg data: ByteArray): ByteArray = Mac.getInstance("HmacSHA256").run { init(SecretKeySpec(key, "HmacSHA256")); data.forEach { update(it) }; doFinal() }
 private fun sha(vararg d: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").run { d.forEach { update(it) }; digest() }
@@ -82,17 +82,17 @@ object Pairing {
         val prk = hmac(transcript, shared, psk)
         return arrayOf("c2s", "s2c", "sas", "ltk").map { hmac(prk, it.toByteArray(), byteArrayOf(1)) }.toTypedArray()
     }
-    private fun code(sas: ByteArray) = "%06d".format((ByteBuffer.wrap(sas).int.toLong() and 0xffffffffL) % 1_000_000)
+    private fun code(sas: ByteArray) = "%06d".format(java.util.Locale.ROOT, (ByteBuffer.wrap(sas).int.toLong() and 0xffffffffL) % 1_000_000)
 
     /** Côté téléphone. [secret] : secret du QR ou de l'appairage précédent. */
     fun client(socket: Socket, mode: PairMode, deviceId: String, name: String, secret: ByteArray = ByteArray(0)): SecureChannel {
         socket.soTimeout = READ_TIMEOUT_MS; socket.tcpNoDelay = true
         val i = DataInputStream(socket.getInputStream().buffered()); val o = DataOutputStream(socket.getOutputStream().buffered())
         val kp = newKeys(); val pub = kp.public.encoded; val nonce = random(16)
-        val h = J.encodeToString(Hello.serializer(), Hello(1, mode, deviceId, name.take(40), sha(pub, nonce).b64())).toByteArray(); writeFrame(o, h)
+        val h = J.encodeToString(Hello.serializer(), Hello(1, mode, deviceId, name.take(40), sha(pub, nonce).hex())).toByteArray(); writeFrame(o, h)
         val sb = readFrame(i); val s = J.decodeFromString(ServerHello.serializer(), sb.decodeToString()); if (!s.ok) throw PairingException(s.error ?: "Refusé")
-        val r = J.encodeToString(Reveal.serializer(), Reveal(pub.b64(), nonce.b64())).toByteArray(); writeFrame(o, r)
-        val k = derive(kp, s.pub.unb64(), secret, sha(h, sb, r))
+        val r = J.encodeToString(Reveal.serializer(), Reveal(pub.hex(), nonce.hex())).toByteArray(); writeFrame(o, r)
+        val k = derive(kp, s.pub.unhex(), secret, sha(h, sb, r))
         return SecureChannel(socket, i, o, k[0], k[1], code(k[2]), s.deviceId, s.name, k[3], mode)
     }
     /** Côté TV. [secretFor] rend le secret attendu, ou null pour refuser. */
@@ -103,22 +103,22 @@ object Pairing {
         val secret = if (h.v != 1) null else if (h.mode == PairMode.CODE) ByteArray(0) else secretFor(h.mode, h.deviceId)
         if (secret == null) { writeFrame(o, J.encodeToString(ServerHello.serializer(), ServerHello(ok = false, error = "Appairage inconnu")).toByteArray()); socket.close(); throw PairingException("Appareil refusé") }
         val kp = newKeys()
-        val s = J.encodeToString(ServerHello.serializer(), ServerHello(1, true, deviceId, name.take(40), kp.public.encoded.b64(), random(16).b64())).toByteArray(); writeFrame(o, s)
+        val s = J.encodeToString(ServerHello.serializer(), ServerHello(1, true, deviceId, name.take(40), kp.public.encoded.hex(), random(16).hex())).toByteArray(); writeFrame(o, s)
         val rb = readFrame(i); val r = J.decodeFromString(Reveal.serializer(), rb.decodeToString())
-        if (!MessageDigest.isEqual(sha(r.pub.unb64(), r.nonce.unb64()), h.commit.unb64())) throw PairingException("Engagement invalide")
-        val k = derive(kp, r.pub.unb64(), secret, sha(hb, s, rb))
+        if (!MessageDigest.isEqual(sha(r.pub.unhex(), r.nonce.unhex()), h.commit.unhex())) throw PairingException("Engagement invalide")
+        val k = derive(kp, r.pub.unhex(), secret, sha(hb, s, rb))
         return SecureChannel(socket, i, o, k[1], k[0], code(k[2]), h.deviceId, h.name, k[3], h.mode)
     }
 
     /** Contenu du QR : ouvre l'application du téléphone par lien, sans permission caméra dans l'application. */
     data class QrLink(val host: String, val port: Int, val secret: ByteArray) {
-        override fun toString() = "monfrancais://pair?h=$host&p=$port&s=${Base64.getUrlEncoder().withoutPadding().encodeToString(secret)}"
+        override fun toString() = "monfrancais://pair?h=$host&p=$port&s=${secret.hex()}"
         companion object {
             fun create(host: String, port: Int) = QrLink(host, port, random(16))
             fun parse(link: String): QrLink? = runCatching {
                 require(link.startsWith("monfrancais://pair?")); val q = link.substringAfter('?').split('&').associate { it.substringBefore('=') to it.substringAfter('=') }
                 val host = q["h"]!!; require(Regex("(10|127|192\\.168|172\\.(1[6-9]|2\\d|3[01])|169\\.254)(\\.\\d{1,3}){1,3}").matches(host)) // réseau local seulement
-                QrLink(host, q["p"]!!.toInt().also { require(it in 1..65535) }, Base64.getUrlDecoder().decode(q["s"]!!).also { require(it.size == 16) })
+                QrLink(host, q["p"]!!.toInt().also { require(it in 1..65535) }, q["s"]!!.unhex().also { require(it.size == 16) })
             }.getOrNull()
         }
     }

@@ -2,7 +2,6 @@ package tn.monfrancais.intelligent.ui.screens
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
@@ -26,9 +25,9 @@ import tn.monfrancais.intelligent.ui.*
     if (vm.finished) { Finish(vm, kind, level); return }
     val r = vm.runner; val item = r?.current; if (item == null) { Screen("…", back) {}; return }
     var played by remember(vm.tick) { mutableStateOf(false) }; val f = vm.feedback; val answered = f == Feedback.CORRECT || f == Feedback.REVEAL; val step = item.step; val game = step is Memory || step is Bingo || step is Puzzle || step is Talk
-    Screen(tr(vm.titleFr, vm.titleAr), back, scroll = false, actions = { if (LocalWide.current) StepTiles(r.index, r.size, Modifier.width(300.dp)) }) {
-        if (!LocalWide.current) StepTiles(r.index, r.size, Modifier.fillMaxWidth()); if (r.index == 0 && vm.lesson != null) Text(tr("Objectif : ${vm.lesson!!.objectiveFr}", "الهدف: ${vm.lesson!!.objectiveAr}"), color = p.soft)
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState(), enabled = step !is Trace).padding(8.dp), Arrangement.spacedBy(14.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { key(vm.tick) { StepView(vm, step) { played = true } } }
+    Screen(tr(vm.titleFr, vm.titleAr), back, scroll = false, subtitle = if (r.index == 0) vm.lesson?.let { tr("Objectif : ${it.objectiveFr}", "الهدف: ${it.objectiveAr}") } else null, actions = { if (LocalWide.current) StepTiles(r.index, r.size, Modifier.width(300.dp)) }) {
+        if (!LocalWide.current) StepTiles(r.index, r.size, Modifier.fillMaxWidth())
+        Column(Modifier.weight(1f).fillMaxWidth().dpadScroll(androidx.compose.runtime.key(vm.tick) { rememberScrollState() }, enabled = step !is Trace).padding(8.dp), Arrangement.spacedBy(14.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) { key(vm.tick) { StepView(vm, step) { played = true } } }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconBtn(Ic.BACK, tr("Étape précédente", "الخطوة السابقة"), { vm.previous() }, enabled = r.index > 0)
             Row(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) { if (f != null || played) { teacher()?.let { Pic(it.image, null, Modifier.size(48.dp)) }; val (ic, t, c) = when { f == Feedback.HINT -> Triple(Ic.RETRY, tr("Presque ! Essaie encore, c'est plus facile.", "تقريبا! حاول مرة أخرى، صار أسهل."), p.review); f == Feedback.REVEAL -> Triple(Ic.EAR, tr("Voici la réponse. On la reverra.", "هذه هي الإجابة، وسنراجعها."), p.model); else -> Triple(Ic.CHECK, tr("Bravo !", "أحسنت!"), p.good) }; Glyph(ic, 24.dp, c); Text(t, color = c, style = MaterialTheme.typography.titleMedium) } }
