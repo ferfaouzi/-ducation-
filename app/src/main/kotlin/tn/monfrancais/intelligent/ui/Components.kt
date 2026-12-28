@@ -14,7 +14,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.*
@@ -81,6 +87,15 @@ fun DrawScope.zellige(center: Offset, r: Float, color: Color, stroke: Float? = n
 @Composable fun Stars(n: Int, size: Dp = 26.dp, max: Int = 3) { val p = LocalPalette.current; val d = tr("$n étoiles sur $max", "$n نجوم من $max"); Row(Modifier.semantics { contentDescription = d }, horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(max) { i -> Canvas(Modifier.size(size)) { if (i < n) zellige(center, this.size.minDimension * .48f, p.accent); zellige(center, this.size.minDimension * .48f, if (i < n) p.ink else p.soft.copy(alpha = .5f), 1.5.dp.toPx()) } } } }
 
 /** Défilement utilisable à la télécommande : quand il n'y a plus rien à sélectionner plus bas ou plus haut, la page défile. */
+/** Champ de saisie. À la télécommande : les flèches Haut et Bas en sortent toujours, OK ouvre le clavier (le champ n'est modifiable qu'à ce moment, pour qu'il ne s'ouvre pas au passage). */
+@Composable fun Field(value: String, set: (String) -> Unit, label: String, modifier: Modifier = Modifier.fillMaxWidth(), minLines: Int = 1, ime: ImeAction = ImeAction.Default, onSearch: (() -> Unit)? = null) { val tv = LocalTv.current; val focus = LocalFocusManager.current; val board = LocalSoftwareKeyboardController.current; var editing by remember { mutableStateOf(!tv) }
+    val keys = if (!tv) Modifier else Modifier.onFocusChanged { if (!it.hasFocus) editing = false }.onPreviewKeyEvent { e -> when (e.key) {
+        Key.DirectionDown -> e.type == KeyEventType.KeyDown && focus.moveFocus(FocusDirection.Down)
+        Key.DirectionUp -> e.type == KeyEventType.KeyDown && focus.moveFocus(FocusDirection.Up)
+        Key.DirectionCenter -> { if (e.type == KeyEventType.KeyUp) { editing = true; board?.show() }; true }
+        else -> false } }
+    OutlinedTextField(value, set, modifier.then(keys), label = { Text(label) }, singleLine = minLines == 1, minLines = minLines, readOnly = !editing, keyboardOptions = KeyboardOptions(imeAction = ime), keyboardActions = KeyboardActions(onSearch = { onSearch?.invoke(); board?.hide() })) }
+
 @Composable fun Modifier.dpadScroll(state: ScrollState, enabled: Boolean = true): Modifier { val focus = androidx.compose.ui.platform.LocalFocusManager.current; val scope = rememberCoroutineScope(); val step = with(androidx.compose.ui.platform.LocalDensity.current) { 180.dp.toPx() }; var inside by remember { mutableStateOf(false) }
     return onKeyEvent { e -> if (e.type != KeyEventType.KeyDown) return@onKeyEvent false; when (e.key) { Key.DirectionDown -> { if (!focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Down)) scope.launch { state.animateScrollBy(step) } else if (!inside) scope.launch { state.animateScrollTo(state.maxValue) }; true }; Key.DirectionUp -> { if (!focus.moveFocus(androidx.compose.ui.focus.FocusDirection.Up)) scope.launch { state.animateScrollBy(-step) }; true }; else -> false } }
         .onFocusChanged { inside = it.hasFocus }.verticalScroll(state, enabled) }

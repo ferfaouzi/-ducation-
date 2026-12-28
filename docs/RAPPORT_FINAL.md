@@ -10,7 +10,7 @@ Tests automatiques ou émulateur.
 |---|---|
 | Démarrage sans compte, français, arabe, changement de sens de lecture | TERMINÉ ET TESTÉ |
 | 167 leçons, 22 jeux, exercices, progression, badges | TERMINÉ ET TESTÉ |
-| Navigation à la télécommande, 720p à 4K | TERMINÉ ET TESTÉ (écrans simulés) |
+| Navigation à la télécommande, 720p à 4K | TERMINÉ ET TESTÉ (écrans simulés et émulateur Android TV) |
 | Reconnaissance vocale hors ligne | TERMINÉ ET TESTÉ avec des enregistrements ; micro réel : IMPLÉMENTÉ, NON TESTÉ |
 | Correction pédagogique sans score inventé | TERMINÉ ET TESTÉ |
 | Répétition espacée, parcours adapté, petit test de niveau | TERMINÉ ET TESTÉ |
@@ -29,7 +29,7 @@ Tests automatiques ou émulateur.
 | Voix arabe | NÉCESSITE CONFIGURATION | voix arabe à installer dans Android |
 | Service vocal du système | NÉCESSITE CONFIGURATION | accord du parent |
 | GitHub Actions | IMPLÉMENTÉ, NON TESTÉ | aucun dépôt relié |
-| APK release | NÉCESSITE CONFIGURATION | compile, clé de signature à créer |
+| Publication | NÉCESSITE CONFIGURATION | l'APK livré est optimisé et signé avec une clé d'essai ; créer votre clé avant de publier |
 | Leçons créées par l'adulte | PARTIEL | lues par la voix du système |
 
 ## C. Non réalisé
@@ -59,7 +59,7 @@ Sur des voix de synthèse adultes, 80 mots avec article sur 116 reconnus exactem
 Elle compare des mots reconnus, elle ne mesure pas l'articulation. Le doute n'est jamais compté comme une faute. Voir [PRONUNCIATION_LIMITATIONS](PRONUNCIATION_LIMITATIONS.md).
 
 ## I et J. Micro et Android TV
-Voir la matrice de [ANDROID_TV_COMPATIBILITY](ANDROID_TV_COMPATIBILITY.md). @@TVLINE@@
+Voir la matrice de [ANDROID_TV_COMPATIBILITY](ANDROID_TV_COMPATIBILITY.md). L'application a été parcourue à la télécommande sur un émulateur Android TV 11 en 1080p, du premier lancement à une leçon.
 
 ## K. Tests
 Voir [TEST_REPORT](TEST_REPORT.md).
@@ -88,7 +88,7 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).
 
 ## P. Taille
-168 Mo (arm64), 167 Mo (armv7), 205 Mo (universel). Le modèle vocal en représente environ 130.
+APK optimisés : 155 Mo (arm64), 154 Mo (armv7), 189 Mo (universel). Le modèle vocal en représente environ 130.
 
 ## Q, R et S. Compilation, fichiers, installation
 Voir [BUILD_AND_INSTALL](BUILD_AND_INSTALL.md).
@@ -111,7 +111,7 @@ Aucun projet n'a été fourni : l'application a été créée entièrement.
 | Hors ligne | inexistant | tout est inclus | faible |
 | Contenu tunisien | aucun document fourni | contenu original étiqueté | relecture, haute |
 | Sécurité | inexistante | aucun serveur | avis juridique avant diffusion |
-| Tests | inexistants | 63 tests et 4 sur Android | moyenne |
+| Tests | inexistants | 66 tests et 4 sur Android | moyenne |
 | Build APK | inexistant | Gradle, workflow | clé de signature |
 
 ## Critères d'acceptation
@@ -119,7 +119,7 @@ Aucun projet n'a été fourni : l'application a été créée entièrement.
 | N° | Critère | État |
 |---|---|---|
 | 1 | L'APK s'installe | oui, sur émulateur |
-| 2 | Android TV ou émulateur TV | @@TVCRIT@@ |
+| 2 | Android TV ou émulateur TV | oui, sur émulateur Android TV 11 ; vraie TV à essayer |
 | 3 | Sans compte | oui |
 | 4 | Arabe et français | oui |
 | 5, 6 | Lettres, sons, images | oui |
@@ -130,7 +130,7 @@ Aucun projet n'a été fourni : l'application a été créée entièrement.
 | 12 | Reconnaissance dans un mode testé | oui, avec des enregistrements |
 | 13 | Correction sans résultat inventé | oui |
 | 14, 15 | Exercices et textes | oui |
-| 16 | Télécommande | oui, touches simulées |
+| 16 | Télécommande | oui, sur émulateur Android TV |
 | 17 | Hors ligne | oui |
 | 18 | Monde | oui |
 | 19 | Traduction de base | oui, dictionnaire intégré |

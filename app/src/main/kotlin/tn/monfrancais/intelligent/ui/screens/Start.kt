@@ -29,7 +29,7 @@ val Teachers = listOf(Teacher("lina", "1f469-200d-1f3eb", "Madame Lina", "الأ
 @Composable fun ProfileForm(back: () -> Unit, save: (String, String) -> Unit) { var name by rememberSaveable { mutableStateOf("") }; var av by rememberSaveable { mutableStateOf(Avatars[0]) }; val p = LocalPalette.current
     Screen(tr("Qui apprend ?", "من يتعلم؟"), back) { Text(tr("Un prénom ou un surnom suffit. Il reste sur cet appareil.", "يكفي اسم أو لقب. يبقى على هذا الجهاز فقط."))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Avatars.forEachIndexed { i, a -> Tile({ av = a }, Modifier.size(84.dp).then(if (i == 0) Modifier.startFocus() else Modifier), color = if (a == av) p.accent else p.surface, padding = PaddingValues(8.dp), label = tr("Image ${i + 1}", "صورة ${i + 1}") + if (a == av) tr(", choisie", "، مختارة") else "") { Pic(a, null, Modifier.size(60.dp)) } } }
-        OutlinedTextField(name, { name = it.take(20) }, Modifier.widthIn(max = 420.dp).fillMaxWidth(), singleLine = true, label = { Text(tr("Prénom ou surnom", "الاسم أو اللقب")) })
+        Field(name, { name = it.take(20) }, tr("Prénom ou surnom", "الاسم أو اللقب"), Modifier.widthIn(max = 420.dp).fillMaxWidth())
         val fallback = tr("Mon profil", "ملفي"); Btn(tr("Continuer", "متابعة"), { save(name.trim().ifBlank { fallback }, av) }, icon = Ic.NEXT, primary = true) } }
 
 @Composable fun LevelScreen() { val app = LocalApp.current; val nav = LocalNav.current; val scope = rememberCoroutineScope(); val s = LocalSettings.current

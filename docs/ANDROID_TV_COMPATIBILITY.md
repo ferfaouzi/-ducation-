@@ -4,7 +4,7 @@ Aucun appareil physique n'a été testé. Le tableau dit ce que le code prévoit
 
 | Appareil | Affichage et télécommande | Micro | Vérifié |
 |---|---|---|---|
-| TV 720p, 1080p, 4K | adapté | selon l'appareil | écrans simulés, focus testé sur chaque écran |
+| TV 720p, 1080p, 4K | adapté | selon l'appareil | écrans simulés, focus testé sur chaque écran ; émulateur Android TV 11 en 1080p |
 | Google TV, Android TV avec micro de télécommande | adapté | souvent réservé à l'assistant du fabricant | non |
 | TV box avec micro USB | adapté | si Android le déclare | non |
 | Casque Bluetooth sur TV | adapté | selon l'appareil | non |
@@ -20,3 +20,7 @@ Aucun appareil physique n'a été testé. Le tableau dit ce que le code prévoit
 - **E** téléphone compagnon.
 
 L'écran **Diagnostic Microphone / تشخيص الميكروفون** teste réellement l'appareil et conseille un mode. L'absence de micro ne bloque jamais une leçon.
+
+## Saisie de texte
+
+Les flèches traversent un champ sans ouvrir le clavier. OK ouvre le clavier de la TV, Retour le ferme.

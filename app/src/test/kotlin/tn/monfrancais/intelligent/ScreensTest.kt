@@ -18,6 +18,7 @@ import tn.monfrancais.domain.*
 import tn.monfrancais.intelligent.data.*
 import tn.monfrancais.intelligent.ui.screens.Gate
 
+private val FIELD = SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
 private val ROUTES = listOf("home", "hub/lettres", "hub/prononciation", "hub/ecriture", "hub/comprehension", "hub/conversation", "lessons/lecture", "programme", "path", "letters", "sounds", "sound/ou", "hard", "words", "words/animaux", "word/chat", "speak", "speak/saluer", "say/le%20chat", "compare/le%20chat", "teacher", "games", "world", "map/tunisie", "map/monde", "country/tn", "flags", "translate", "progress", "rewards", "review", "settings", "mic", "companion", "help", "about", "parent", "profiles", "report", "recordings", "backup", "privacy", "admin", "admin/packs", "admin/lessons", "admin/add/mot", "admin/add/lecon", "admin/import")
 private val STEPS = listOf("lettre_a", "session/game/LETTER/1", "session/game/MEMORY/1", "session/game/PUZZLE/1", "session/game/BINGO/1", "session/game/SENTENCE/1", "session/game/DICTATION/2", "session/game/FLAGS/1", "session/game/DIALOGUE/1")
 
@@ -34,6 +35,15 @@ abstract class ScreensTest(private val name: String, private val q: String, priv
             nodes.forEach { n -> val c = n.config; val label = c.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("") ?: c.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }; if (label.isNullOrBlank() && c.getOrNull(SemanticsActions.SetText) == null) bad += "$r : bouton sans nom" }
             if (tv && focused().isEmpty()) bad += "$r : aucun élément sélectionné à la télécommande"; rule.runOnUiThread { h.nav.home() }; h.settle(200) }
         assertTrue(bad.joinToString("\n"), bad.isEmpty()) }
+
+    private fun key(k: Int) = rule.runOnUiThread { rule.activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, k)); rule.activity.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, k)) }
+    /** Trouvé sur un vrai Android TV : la sélection restait prisonnière du champ de saisie. */
+    @Test fun lesFlechesSortentDesChampsDeSaisie() { org.junit.Assume.assumeTrue(tv); val h = harness(); Gate.unlock(); var fields = 0; val bad = ArrayList<String>()
+        ROUTES.forEach { r -> h.go(r); val n = rule.onAllNodes(FIELD).fetchSemanticsNodes().size
+            repeat(n) { i -> fields++; listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_UP).forEach { k -> val f = rule.onAllNodes(FIELD)[i]; f.performScrollTo(); f.performSemanticsAction(SemanticsActions.RequestFocus); h.settle(300); val before = focused().map { it.id }; if (k == KeyEvent.KEYCODE_DPAD_DOWN) { key(KeyEvent.KEYCODE_DPAD_CENTER); h.settle(300); if (rule.onAllNodes(FIELD)[i].fetchSemanticsNode().config.getOrNull(SemanticsActions.SetText) == null) bad += "$r champ $i : OK n'ouvre pas la saisie" }; key(k); h.settle(300)
+                if (focused().map { it.id } == before && (k == KeyEvent.KEYCODE_DPAD_UP || i < n - 1 || rule.onAllNodes(hasClickAction() and isEnabled()).fetchSemanticsNodes().any { it.boundsInRoot.top >= rule.onAllNodes(FIELD)[i].fetchSemanticsNode().boundsInRoot.bottom })) bad += "$r champ $i ${KeyEvent.keyCodeToString(k)}" } }
+            rule.runOnUiThread { h.nav.home() }; h.settle(200) }
+        assertTrue("aucun champ trouvé", fields > 0); assertTrue(bad.joinToString("\n"), bad.isEmpty()) }
 
     /** Suite de touches de télécommande tirée au sort : jamais d'écran sans sélection, jamais de blocage. */
     @Test fun telecommandeSansPiege() { org.junit.Assume.assumeTrue(tv); val h = harness(); Gate.lock(); val r = kotlin.random.Random(name.hashCode()); val keys = listOf(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_CENTER); val seen = HashSet<Int>(); val trail = ArrayList<String>()
