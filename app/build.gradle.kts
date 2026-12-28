@@ -1,0 +1,36 @@
+import java.util.Properties
+
+plugins { alias(libs.plugins.android.application); alias(libs.plugins.kotlin.android); alias(libs.plugins.kotlin.compose); alias(libs.plugins.kotlin.serialization); alias(libs.plugins.ksp) }
+
+val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
+
+android {
+    namespace = "tn.monfrancais.intelligent"
+    compileSdk = 36
+    defaultConfig {
+        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 1; versionName = "1.0.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    // Un APK par type de processeur, et un APK universel si l'on ne sait pas lequel prendre.
+    splits { abi { isEnable = true; reset(); include("arm64-v8a", "armeabi-v7a", "x86_64"); isUniversalApk = true } }
+    signingConfigs { if (keystore != null) create("release") { storeFile = rootProject.file(keystore.getProperty("storeFile")); storePassword = keystore.getProperty("storePassword"); keyAlias = keystore.getProperty("keyAlias"); keyPassword = keystore.getProperty("keyPassword") } }
+    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"); signingConfig = signingConfigs.findByName("release") } }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildFeatures { compose = true; buildConfig = true }
+    androidResources { noCompress += listOf("onnx", "ogg", "webp") }
+    packaging { jniLibs { excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"); useLegacyPackaging = true } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "3g"; it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT } } } }
+    lint { abortOnError = true; disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi"); textReport = true }
+}
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+ksp { arg("room.schemaLocation", "$projectDir/schemas") }
+
+dependencies {
+    implementation(project(":domain")); implementation(files("libs/sherpa-onnx-2.0.4.aar"))
+    implementation(platform(libs.compose.bom)); implementation(libs.compose.ui); implementation(libs.compose.foundation); implementation(libs.compose.material3)
+    implementation(libs.activity.compose); implementation(libs.core.ktx); implementation(libs.lifecycle.viewmodel); implementation(libs.lifecycle.runtime); implementation(libs.navigation.compose)
+    implementation(libs.room.runtime); implementation(libs.room.ktx); ksp(libs.room.compiler); implementation(libs.datastore); implementation(libs.coroutines.android); implementation(libs.zxing)
+    testImplementation(libs.junit); testImplementation(libs.robolectric); testImplementation(libs.androidx.test.ext); testImplementation(libs.coroutines.test)
+    testImplementation(platform(libs.compose.bom)); testImplementation(libs.compose.test.junit4); debugImplementation(libs.compose.test.manifest)
+    androidTestImplementation(libs.androidx.test.ext); androidTestImplementation(libs.androidx.test.runner); androidTestImplementation(platform(libs.compose.bom)); androidTestImplementation(libs.compose.test.junit4)
+}

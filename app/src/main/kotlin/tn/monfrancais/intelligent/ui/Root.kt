@@ -1,0 +1,56 @@
+package tn.monfrancais.intelligent.ui
+
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.unit.dp
+import androidx.navigation.*
+import androidx.navigation.compose.*
+import kotlinx.coroutines.delay
+import tn.monfrancais.intelligent.data.Settings
+import tn.monfrancais.intelligent.ui.screens.*
+
+/** Navigation : des chemins simples, tous listés ici. */
+class Nav(private val c: NavHostController) {
+    fun go(route: String) { c.navigate(route) { launchSingleTop = true } }
+    fun back() { if (!c.popBackStack()) c.navigate("home") }
+    fun home() { c.navigate("home") { popUpTo(0) } }
+    fun lesson(id: String) = go("session/lesson/$id/1")
+    fun game(id: String, level: Int) = go("session/game/$id/$level")
+    fun session(kind: String, id: String = "-") = go("session/$kind/${android.net.Uri.encode(id)}/1")
+}
+val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
+
+@Composable fun Root(s: Settings, link: String?, linkDone: () -> Unit) {
+    val c = rememberNavController(); val nav = remember { Nav(c) }; val still = s.reduceMotion; val lib by LocalApp.current.content.library.collectAsState()
+    var splash by rememberSaveableFlag(); val p = LocalPalette.current
+    LaunchedEffect(Unit) { delay(if (still) 300 else 900); splash = false }
+    if (splash || lib == null) { Splash(); return }
+    CompositionLocalProvider(LocalNav provides nav) { Box(Modifier.fillMaxSize().background(p.bg)) {
+        NavHost(c, if (s.onboarded) "home" else "start", enterTransition = { if (still) EnterTransition.None else fadeIn() }, exitTransition = { if (still) ExitTransition.None else fadeOut() }) {
+            fun page(route: String, content: @Composable (Bundle) -> Unit) = composable(route) { e -> content(Bundle { e.arguments?.getString(it) ?: "" }) }
+            page("start") { StartScreen() }; page("level") { LevelScreen() }; page("placement") { PlacementScreen() }; page("home") { HomeScreen() }
+            page("session/{kind}/{id}/{level}") { SessionScreen(it["kind"], it["id"], it["level"].toIntOrNull() ?: 1) }
+            page("hub/{id}") { HubScreen(it["id"]) }; page("lessons/{module}") { LessonsScreen(it["module"]) }; page("programme") { ProgrammeScreen() }; page("path") { PathScreen() }
+            page("letters") { LettersScreen() }; page("sounds") { SoundsScreen() }; page("sound/{id}") { SoundScreen(it["id"]) }; page("hard") { HardSoundsScreen() }; page("words") { ThemesScreen() }; page("words/{theme}") { WordsScreen(it["theme"]) }; page("word/{id}") { WordScreen(it["id"]) }
+            page("speak") { SpeakScreen() }; page("speak/{theme}") { PhrasesScreen(it["theme"]) }; page("say/{text}") { SayScreen(it["text"]) }; page("compare/{text}") { RecordCompareScreen(it["text"]) }; page("teacher") { TeacherScreen() }
+            page("games") { GamesScreen() }; page("world") { WorldScreen() }; page("map/{zone}") { MapScreen(it["zone"]) }; page("country/{id}") { CountryScreen(it["id"]) }; page("flags") { FlagsScreen() }
+            page("translate") { TranslateScreen() }; page("progress") { ProgressScreen() }; page("rewards") { RewardsScreen() }; page("review") { ReviewScreen() }
+            page("settings") { SettingsScreen() }; page("mic") { DiagnosticScreen() }; page("companion") { CompanionScreen() }; page("help") { HelpScreen() }; page("about") { AboutScreen() }
+            page("parent") { ParentGate { ParentScreen() } }; page("profiles") { ParentGate { ProfilesScreen() } }; page("report") { ParentGate { ReportScreen() } }; page("recordings") { ParentGate { RecordingsScreen() } }; page("backup") { ParentGate { BackupScreen() } }; page("privacy") { ParentGate { PrivacyScreen() } }
+            page("admin") { ParentGate { AdminScreen() } }; page("admin/packs") { ParentGate { PacksScreen() } }; page("admin/lessons") { ParentGate { LessonAdminScreen() } }; page("admin/add/{kind}") { ParentGate { AddContentScreen(it["kind"]) } }; page("admin/import") { ParentGate { ImportScreen() } }
+        } }
+        LaunchedEffect(link) { if (link != null && s.onboarded) nav.go("companion") }
+        if (link != null && s.onboarded) PairLink(link, linkDone)
+    }
+}
+class Bundle(private val f: (String) -> String) { operator fun get(k: String) = f(k) }
+@Composable private fun rememberSaveableFlag() = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(true) }
+
+@Composable fun Splash() { val p = LocalPalette.current; Column(Modifier.fillMaxSize().background(p.bg), Arrangement.Center, Alignment.CenterHorizontally) { Box(contentAlignment = Alignment.Center) { androidx.compose.foundation.Canvas(Modifier.size(190.dp)) { zellige(center, size.minDimension / 2, p.accent) }; Pic("1f468-200d-1f3eb", null, Modifier.size(110.dp)) }; Spacer(Modifier.height(18.dp)); Text("MON FRANÇAIS INTELLIGENT", style = MaterialTheme.typography.headlineLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center); Ar("نتعلم على راحتي", style = MaterialTheme.typography.headlineMedium) } }

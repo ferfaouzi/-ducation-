@@ -1,0 +1,5 @@
+1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc  app/libs/sherpa-onnx-2.0.4.aar
+3ef2840b684440e26382af87b2174d25732a9f113f1965cd8abba7ffc5d033fb  app/src/main/assets/asr/decoder.onnx
+47a94a7fdc8dff63d708be4ea0535747640224467f91e238311f1ddbdd09327e  app/src/main/assets/asr/encoder.onnx
+fc2f3bb851a15a532c6f2422d53eecd1ca949f12b0897e07a852021c30481711  app/src/main/assets/asr/joiner.onnx
+37fb3f2a7bcb85e5fff3f1f66be04e6fbb05077a22f56d177fe85704e945fb31  app/src/main/assets/asr/tokens.txt

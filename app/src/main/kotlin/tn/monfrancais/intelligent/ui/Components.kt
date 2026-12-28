@@ -1,0 +1,98 @@
+package tn.monfrancais.intelligent.ui
+
+import android.graphics.BitmapFactory
+import android.util.LruCache
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import androidx.compose.ui.window.Dialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlin.math.cos
+import kotlin.math.sin
+
+private object Images { val cache = object : LruCache<String, ImageBitmap>(24 * 1024) { override fun sizeOf(k: String, v: ImageBitmap) = v.width * v.height * 4 / 1024 } }
+
+/** Image du contenu (« 1f408 ») ou drapeau (« flag:tn »). */
+@Composable fun Pic(id: String?, description: String?, modifier: Modifier = Modifier, scale: ContentScale = ContentScale.Fit) {
+    if (id == null) return; val ctx = LocalContext.current
+    val bmp by produceState(Images.cache.get(id), id) { if (value == null) value = withContext(Dispatchers.IO) { runCatching { ctx.assets.open(if (id.startsWith("flag:")) "flags/${id.drop(5)}.webp" else "img/$id.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()?.also { Images.cache.put(id, it) } } }
+    val sem = if (description == null) Modifier.clearAndSetSemantics { } else Modifier.semantics { contentDescription = description; role = Role.Image }
+    bmp?.let { Image(it, null, modifier.then(sem), contentScale = scale) } ?: Box(modifier.then(sem))
+}
+
+/** Donne le focus à l'arrivée sur l'écran : sur TV, il y a toujours un élément sélectionné. */
+@Composable fun Modifier.startFocus(key: Any? = Unit): Modifier { val fr = remember { FocusRequester() }; LaunchedEffect(key) { repeat(6) { if (runCatching { fr.requestFocus() }.getOrDefault(false)) return@LaunchedEffect; delay(40) } }; return this.focusRequester(fr) }
+
+/** Élément sélectionnable de toute l'application : même focus au doigt, à la télécommande et au clavier. */
+@Composable fun Tile(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = LocalPalette.current.surface, contentColor: Color = LocalPalette.current.ink, radius: Dp = 18.dp, border: Color? = null, padding: PaddingValues = PaddingValues(horizontal = 18.dp, vertical = 12.dp), align: Alignment = Alignment.Center, onFocus: (() -> Unit)? = null, label: String? = null, content: @Composable BoxScope.() -> Unit) {
+    val p = LocalPalette.current; val src = remember { MutableInteractionSource() }; val focused by src.collectIsFocusedAsState(); val still = LocalSettings.current.reduceMotion; val shape = RoundedCornerShape(radius)
+    val scale by animateFloatAsState(if (focused && !still) 1.035f else 1f, tween(130), label = "focus"); if (onFocus != null) LaunchedEffect(focused) { if (focused) onFocus() }
+    Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.zIndex(if (focused) 1f else 0f).defaultMinSize(minHeight = 52.dp, minWidth = 52.dp).clip(shape).background(if (enabled) color else color.copy(alpha = .45f))
+        .border(if (focused) 5.dp else 1.5.dp, if (focused) p.focus else border ?: if (p.id == "contraste") p.ink else Color.Transparent, shape)
+        .clickable(src, ripple(), enabled, role = Role.Button, onClick = onClick).then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier).padding(padding), contentAlignment = align) { CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else contentColor.copy(alpha = .6f)) { content() } }
+}
+@Composable fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Ic? = null, primary: Boolean = false, enabled: Boolean = true) { val p = LocalPalette.current
+    Tile(onClick, modifier, enabled, if (primary) p.primary else p.surface, if (primary) p.onPrimary else p.ink, 26.dp, if (primary) null else p.soft.copy(alpha = .45f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { icon?.let { Glyph(it, 24.dp) }; Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) } } }
+@Composable fun IconBtn(icon: Ic, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = LocalPalette.current.surface, tint: Color = LocalPalette.current.ink, size: Dp = 56.dp, enabled: Boolean = true) = Tile(onClick, modifier.size(size), enabled, color, tint, size / 2, LocalPalette.current.soft.copy(alpha = .45f), PaddingValues(0.dp), label = label) { Glyph(icon, size * .46f) }
+
+/** Texte arabe : toujours de droite à gauche, quelle que soit la langue de l'écran. */
+@Composable fun Ar(text: String?, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.titleMedium, color: Color = LocalPalette.current.soft, align: TextAlign = TextAlign.Center) { if (!text.isNullOrBlank()) Text(text, modifier, color, style = style.copy(fontFamily = Baloo, textDirection = TextDirection.Rtl), textAlign = align) }
+/** Texte français : toujours de gauche à droite. */
+@Composable fun Fr(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = LocalContentColor.current, align: TextAlign = TextAlign.Center) = Text(text, modifier, color, style = style.copy(textDirection = TextDirection.Ltr), textAlign = align)
+
+/** Étoile à huit branches des zelliges tunisiens : marque de l'application, sert à compter les étapes. */
+fun DrawScope.zellige(center: Offset, r: Float, color: Color, stroke: Float? = null) { for (a in 0..1) { val path = Path(); for (k in 0..3) { val t = Math.toRadians(45.0 * a + 45 + 90 * k); val o = Offset(center.x + r * cos(t).toFloat(), center.y + r * sin(t).toFloat()); if (k == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }; path.close(); if (stroke == null) drawPath(path, color) else drawPath(path, color, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke)) } }
+@Composable fun StepTiles(current: Int, total: Int, modifier: Modifier = Modifier) { val p = LocalPalette.current; val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl; val d = tr("Étape ${minOf(current + 1, total)} sur $total", "الخطوة ${minOf(current + 1, total)} من $total")
+    Canvas(modifier.height(26.dp).semantics { contentDescription = d }) { val step = minOf(size.width / total, 30.dp.toPx()); val r = minOf(step * .46f, 12.dp.toPx()); val x0 = (size.width - step * total) / 2
+        for (i in 0 until total) { val k = if (rtl) total - 1 - i else i; val c = Offset(x0 + step * (k + .5f), size.height / 2); when { i < current -> zellige(c, r, p.primary); i == current -> { zellige(c, r * 1.15f, p.accent); zellige(c, r * 1.15f, p.ink, 1.5.dp.toPx()) }; else -> zellige(c, r * .8f, p.soft.copy(alpha = .35f)) } } } }
+@Composable fun Stars(n: Int, size: Dp = 26.dp, max: Int = 3) { val p = LocalPalette.current; val d = tr("$n étoiles sur $max", "$n نجوم من $max"); Row(Modifier.semantics { contentDescription = d }, horizontalArrangement = Arrangement.spacedBy(3.dp)) { repeat(max) { i -> Canvas(Modifier.size(size)) { if (i < n) zellige(center, this.size.minDimension * .48f, p.accent); zellige(center, this.size.minDimension * .48f, if (i < n) p.ink else p.soft.copy(alpha = .5f), 1.5.dp.toPx()) } } } }
+
+/** Cadre des écrans : zone de sécurité TV, titre, retour toujours visible. */
+@Composable fun Screen(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, scroll: Boolean = true, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    val p = LocalPalette.current; val tv = LocalTv.current; if (onBack != null) BackHandler(onBack = onBack)
+    Column(modifier.fillMaxSize().background(p.bg).then(if (p.pattern) Modifier.drawBehind { val r = 46.dp.toPx(); val rtl = layoutDirection == LayoutDirection.Rtl; for (i in 0..3) for (j in 0..(3 - i)) zellige(Offset(if (rtl) i * r * 1.9f else size.width - i * r * 1.9f, size.height - j * r * 1.9f), r, p.primary.copy(alpha = .055f)) } else Modifier)
+        .then(if (tv) Modifier.padding(horizontal = 48.dp, vertical = 26.dp) else Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 10.dp))) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { if (onBack != null) IconBtn(Ic.BACK, tr("Retour", "رجوع"), onBack); Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis); actions() }
+        Column(Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.verticalScroll(rememberScrollState()).padding(6.dp) else Modifier), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
+}
+@Composable fun Panel(modifier: Modifier = Modifier, color: Color = LocalPalette.current.surface, content: @Composable ColumnScope.() -> Unit) = Column(modifier.clip(RoundedCornerShape(20.dp)).background(color).then(if (LocalPalette.current.id == "contraste") Modifier.border(1.5.dp, LocalPalette.current.ink, RoundedCornerShape(20.dp)) else Modifier).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+@Composable fun Chip(text: String, color: Color = LocalPalette.current.tints[0], ink: Color = LocalPalette.current.ink) = Text(text, Modifier.clip(CircleShape).background(color).padding(horizontal = 12.dp, vertical = 4.dp), color = ink, style = MaterialTheme.typography.bodyMedium)
+@Composable fun Ask(title: String, text: String, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit) = Dialog(onNo) { Panel(Modifier.widthIn(max = 520.dp)) { Text(title, style = MaterialTheme.typography.headlineMedium); Text(text); FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Btn(no, onNo, Modifier.startFocus()); Btn(yes, onYes, primary = true) } } }
+@Composable fun <T> Picker(options: List<Pair<T, String>>, value: T, onPick: (T) -> Unit) { val p = LocalPalette.current; FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { options.forEach { (v, l) -> val on = v == value; Tile({ onPick(v) }, Modifier.semantics { selected = on }, color = if (on) p.primary else p.surface, contentColor = if (on) p.onPrimary else p.ink, border = p.soft.copy(alpha = .45f)) { Text((if (on) "✓ " else "") + l, style = MaterialTheme.typography.titleMedium) } } } }
+@Composable fun Toggle(label: String, on: Boolean, detail: String? = null, onChange: (Boolean) -> Unit) { val p = LocalPalette.current; Tile({ onChange(!on) }, Modifier.fillMaxWidth().semantics { toggleableState = if (on) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off }, align = Alignment.CenterStart) { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(label, style = MaterialTheme.typography.titleMedium); detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = p.soft) } }; Text(if (on) tr("Oui", "نعم") else tr("Non", "لا"), Modifier.clip(CircleShape).background(if (on) p.primary else p.tints[0]).padding(horizontal = 16.dp, vertical = 6.dp), color = if (on) p.onPrimary else p.ink, style = MaterialTheme.typography.titleMedium) } } }
+@Composable fun Bar(fraction: Float, modifier: Modifier = Modifier, color: Color = LocalPalette.current.primary) { val p = LocalPalette.current; Box(modifier.height(12.dp).clip(CircleShape).background(p.soft.copy(alpha = .22f))) { Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).clip(CircleShape).background(color)) } }
+
+/** Clavier à l'écran avec les lettres accentuées, utilisable à la télécommande. */
+@Composable fun Keyboard(onKey: (Char) -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier, letters: List<Char>? = null, digits: Boolean = false, focusFirst: Boolean = true) {
+    val rows = when { digits -> listOf("123", "456", "789", "0"); letters != null -> letters.joinToString("").chunked(8); LocalWide.current || LocalTv.current -> listOf("azertyuiop", "qsdfghjklm", "wxcvbnéèêà", "ùçôîâûëïœ'- ") ; else -> listOf("azertyu", "iopqsdf", "ghjklmw", "xcvbnéè", "êàùçôîâ", "ûëïœ'- ") }; val p = LocalPalette.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp), horizontalAlignment = Alignment.CenterHorizontally) { rows.forEachIndexed { i, r -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        r.forEachIndexed { j, ch -> Tile({ onKey(ch) }, (if (digits) Modifier.size(64.dp, 52.dp) else if (ch == ' ') Modifier.width(80.dp) else Modifier.size(44.dp, 52.dp)).then(if (focusFirst && i == 0 && j == 0) Modifier.startFocus() else Modifier), padding = PaddingValues(0.dp), radius = 12.dp, label = if (ch == ' ') "espace" else ch.toString()) { Text(if (ch == ' ') "␣" else ch.toString(), style = MaterialTheme.typography.titleLarge.copy(fontFamily = Andika)) } }
+        if (i == rows.lastIndex) Tile(onDelete, Modifier.size(64.dp, 52.dp), color = p.tints[1], padding = PaddingValues(0.dp), radius = 12.dp, label = tr("Effacer", "حذف")) { Glyph(Ic.DELETE, 24.dp) } } } } }
+}
