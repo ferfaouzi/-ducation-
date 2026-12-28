@@ -33,7 +33,8 @@ val Modules = linkedMapOf("decouverte" to ("Premiers mots" to "الكلمات ا
 
 /** Programme par trimestre, module et leçon, avec la source affichée pour chaque leçon. */
 @Composable fun ProgrammeScreen() { val nav = LocalNav.current; val lib = library(); val pm = progressMap(); val p = LocalPalette.current; var tri by rememberSaveable { mutableIntStateOf(1) }; var open by rememberSaveable { mutableStateOf<String?>(null) }; var info by remember { mutableStateOf<Lesson?>(null) }
-    Screen(tr("Mon programme", "برنامجي"), { nav.back() }, actions = { Btn(tr("Mon parcours intelligent", "مساري الذكي"), { nav.go("path") }) }) {
+    Screen(tr("Mon programme", "برنامجي"), { nav.back() }, actions = { if (LocalWide.current) Btn(tr("Mon parcours intelligent", "مساري الذكي"), { nav.go("path") }) }) {
+        if (!LocalWide.current) Btn(tr("Mon parcours intelligent", "مساري الذكي"), { nav.go("path") }, Modifier.fillMaxWidth())
         Text(tr("3e année primaire, 2026-2027", "السنة الثالثة ابتدائي 2026-2027"), style = MaterialTheme.typography.titleLarge); Text(tr("Ce programme est proposé par l'application. Il s'aligne sur un curriculum tunisien quand la fiche le précise, mais il n'a pas été validé par le Ministère.", "هذا البرنامج من اقتراح التطبيق. يتوافق مع المنهاج التونسي عندما تذكر البطاقة ذلك، لكنه غير مصادق عليه من الوزارة."), style = MaterialTheme.typography.bodyMedium, color = p.soft)
         Picker(listOf(1 to tr("Trimestre 1", "الثلاثي 1"), 2 to tr("Trimestre 2", "الثلاثي 2"), 3 to tr("Trimestre 3", "الثلاثي 3")), tri) { tri = it; open = null }
         Library.MODULE_ORDER.forEach { m -> val ls = lib.module(m).filter { it.trimester == tri }; if (ls.isNotEmpty()) { val d = ls.count { pm[it.id]?.done == true }
