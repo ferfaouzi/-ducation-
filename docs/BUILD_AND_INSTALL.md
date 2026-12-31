@@ -14,6 +14,8 @@
 
 Prévoir environ 600 Mo libres. Les APK livrés sont optimisés mais signés avec une clé d'essai : pour passer plus tard à une version signée avec votre clé, il faudra désinstaller. Faites d'abord une sauvegarde dans l'espace parent.
 
+**Mise à jour** : un APK remplace l'ancien seulement s'il a la même signature. Les APK remis dans la discussion ont tous la même. Ceux des ZIP de GitHub Actions changent de signature à chaque construction, tant que les quatre secrets de signature n'existent pas. Si Android refuse la mise à jour : Espace parent, Sauvegarde, garder le fichier, désinstaller, installer, puis restaurer.
+
 ## Construire
 
 JDK 17, SDK Android 36, puis `bash tools/fetch_speech.sh` et `./gradlew :app:assembleDebug`.

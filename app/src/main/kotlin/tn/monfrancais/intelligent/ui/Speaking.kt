@@ -23,13 +23,14 @@ import tn.monfrancais.intelligent.audio.*
 import tn.monfrancais.intelligent.data.Lang
 
 /** Micro réutilisable : autorisation, écoute, analyse, puis [onOutcome]. */
-class MicState(val phase: CoachPhase, val level: Float, val start: () -> Unit, val stop: () -> Unit)
+/** [busy] : la réponse précédente n'est pas encore rendue, même si l'écoute est finie. */
+class MicState(val phase: CoachPhase, val level: Float, val start: () -> Unit, val stop: () -> Unit, val busy: Boolean = false)
 @Composable fun rememberMic(expected: String?, ar: String? = null, onOutcome: suspend (SpeechOutcome) -> Unit): MicState {
     val app = LocalApp.current; val scope = rememberCoroutineScope(); var mine by remember { mutableStateOf(false) }; val phase by app.coach.phase.collectAsState(); val level by app.coach.level.collectAsState(); val cb by rememberUpdatedState(onOutcome); val exp by rememberUpdatedState(expected)
     fun go() { if (mine) return; mine = true; scope.launch { try { app.speaker.stop(); cb(app.coach.listen(exp, ar)) } finally { mine = false } } }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) go() else scope.launch { cb(SpeechOutcome.NoPermission) } }
     DisposableEffect(Unit) { onDispose { if (mine) app.coach.stop() } }
-    return MicState(if (mine) phase else CoachPhase.IDLE, level, { if (app.companion.tvConnected || app.mic.hasPermission()) go() else ask.launch(Manifest.permission.RECORD_AUDIO) }, { app.coach.stop() })
+    return MicState(if (mine) phase else CoachPhase.IDLE, level, { if (app.companion.tvConnected || app.mic.hasPermission()) go() else ask.launch(Manifest.permission.RECORD_AUDIO) }, { app.coach.stop() }, mine)
 }
 
 /** Gros bouton micro : l'anneau suit la voix, et le texte dit toujours ce qui se passe. */

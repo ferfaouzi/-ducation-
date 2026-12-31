@@ -7,7 +7,7 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 | Série | Commande | Résultat |
 |---|---|---|
 | Moteur pédagogique, contenus, protocole | `:domain:test` | 53 réussis, dont 20 pour la classe virtuelle |
-| Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 14 réussis |
+| Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 15 réussis |
 | Classe virtuelle dans l'application | ClassTest | 4 réussis |
 | Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis |
 | Écrans téléphone et tablette | ScreensTouchTest | 6 réussis, 6 sans objet (télécommande) |
@@ -15,7 +15,7 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 | Analyse statique | `:app:lintDebug` | 0 erreur, 13 avertissements |
 | Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
 | Sur Android TV 11 émulé (1080p), 1.0.0 | parcours manuel à la télécommande | réussi après correction |
-| GitHub Actions | tests, lint et APK optimisé | réussi le 28 décembre 2026 (run 52371743000) ; partie « clé de signature » non testée |
+| GitHub Actions | tests, lint et APK optimisé | réussi le 31 décembre 2026 (run 52986268604) ; partie « clé de signature » non testée |
 | Compilation | `assembleDebug`, `assembleRelease` | réussies |
 
 ## Ce que ces tests vérifient
@@ -33,6 +33,8 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 
 - **Moteur** : séances entières avec réussite, erreurs, doutes, silences ou micro absent ; 5 niveaux d'aide ; faute connue (« un poule »), réponse partielle, réponse dite autrement ; 12 demandes de l'enfant ; pause et reprise ; doubles appuis ; des milliers d'actions au hasard sans état bloqué. Chaque phrase du professeur a sa traduction et ses deux voix.
 - **Dans l'application, écrans simulés** : la séance « Le son OU » du début au diplôme sur une TV 1080p, avec la seule touche OK et le micro refusé ; quitter puis reprendre au même endroit ; correction à voix haute avec silence, « je n'ai pas compris », « un poule », « poule », « c'est une poule » (la voix y est remplacée par un texte connu) ; le prénom dit par l'enfant n'est ni enregistré ni exporté ; remise à zéro.
+- **Mise à jour**, sur Android 11 émulé (téléphone) : profil créé dans la version 1.0.0, version 1.1.0 installée par-dessus, profil et niveau gardés ; page de la classe, entrée en classe, passage en paysage sans plantage.
+- **Android TV 11 émulée**, 1080p, avec les seules touches de télécommande et le son réellement lu par Android : installation par-dessus la 1.0.0, premier démarrage, profil, accueil, page de la classe, début de la séance « Le son OU », mise en veille puis réveil : la séance est en pause, et OK la reprend. L'APK livré diffère de celui essayé par deux retouches : une protection contre un appui trop rapide sur « Parler », et la taille des réponses au tableau.
 - **Voix** : 1 460 enregistrements des deux voix relus par le moteur vocal, 6 à réécouter (`audio_check_classe.json`). 7 mots trop flous avec la voix d'homme sont dits par la voix de femme.
 
 ## Précision vocale
@@ -41,6 +43,8 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 
 ## Défauts trouvés par ces tests et corrigés
 
+- Classe : après une pause, OK remettait la séance en pause sans fin sur TV. Trouvé par GitHub Actions, reproduit, corrigé, puis 18 séances entières rejouées avec des tirages différents, toutes finies.
+- Le professeur saluait sans s'arrêter et faisait travailler l'appareil en continu. Un geste dure maintenant moins de trois secondes.
 - Classe : après une réponse, la sélection de la télécommande tombait sur « Pause » ; elle revient sur « Continuer ».
 - Une image pouvait rester à l'écran quand la suivante la remplaçait (défaut déjà présent dans la version 1.0.0).
 - **Sur Android TV émulé, la sélection restait prisonnière du champ « Prénom »** : un enfant n'aurait pas pu dépasser son profil. Corrigé dans tous les champs de saisie, avec un test pour chacun.

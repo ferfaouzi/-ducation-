@@ -26,7 +26,7 @@ Tests automatiques ou émulateur.
 | Professeur animé, tableau, sous-titres, arabe ou tunisien, voix de femme et d'homme | TERMINÉ ET TESTÉ |
 | Mouvement de la bouche | PARTIEL : suit le volume de la voix, pas la forme de chaque son |
 | Séances de vocabulaire assemblées depuis les leçons | IMPLÉMENTÉ, contenu non relu |
-| Carnet de progrès, PDF, compétences à 4 états | TERMINÉ ET TESTÉ |
+| Carnet de progrès, compétences à 4 états | TERMINÉ ET TESTÉ ; son PDF utilise le même générateur que le rapport du parent, le bouton lui-même n'a pas été essayé |
 | Réglages parent, remise à zéro, import de séances | TERMINÉ ET TESTÉ |
 | Parler au professeur avec un vrai micro | IMPLÉMENTÉ, NON TESTÉ sur un appareil réel |
 | Autres sons, familles de textes, dictée, niveau 9 (écrire) avec le professeur | À FAIRE |
