@@ -129,7 +129,7 @@ class ClassroomEngine(val session: ClassSession, private val phrases: Map<String
     fun on(e: ClassEvent): ClassView {
         val v = view
         when (e) {
-            ClassEvent.Start -> if (v.state == ClassState.IDLE) { if (beats.isEmpty()) { set { copy(state = ClassState.ERROR) } } else { val i = beats.indexOfFirst { it.id == startAt }.coerceAtLeast(0); if (i > 0) { at = i - 1; speak(listOf(bank("back")), ClassState.INTRODUCING) { go(i) } } else go(0) } }
+            ClassEvent.Start -> if (v.state == ClassState.IDLE) { if (beats.isEmpty()) { set { copy(state = ClassState.ERROR) } } else { val i = beats.indexOfFirst { it.id == startAt }.coerceAtLeast(0); if (i > 0) { at = i - 1; set { copy(beat = i, phase = beats[i].phase) }; speak(listOf(bank("back")), ClassState.INTRODUCING) { go(i) } } else go(0) } }
             is ClassEvent.LineDone -> if (e.token == v.token && v.line != null && v.state != ClassState.PAUSED && v.state != ClassState.LISTENING) nextLine()
             ClassEvent.MicPressed -> if (v.state !in setOf(ClassState.IDLE, ClassState.PAUSED, ClassState.LISTENING, ClassState.PROCESSING_ANSWER, ClassState.COMPLETED, ClassState.ERROR)) { micForAnswer = accepting && run?.a?.mode == Mode.SPEAK && !v.questions; if (asking == null) asking = hold(); set { copy(state = ClassState.LISTENING, line = null, token = token + 1, kind = null, heard = "") } }
             ClassEvent.SpeechEnded -> if (v.state == ClassState.LISTENING) set { copy(state = ClassState.PROCESSING_ANSWER) }
