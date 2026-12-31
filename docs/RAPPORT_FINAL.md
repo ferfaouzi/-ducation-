@@ -1,4 +1,4 @@
-# Rapport final, version 1.2.0
+# Rapport final, version 1.2.1
 
 Les essais ont eu lieu sur ordinateur et sur émulateur. **Rien n'a encore été essayé sur un téléphone ou une TV réels, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
@@ -69,7 +69,7 @@ Aucune fonction n'exige Internet et l'application ne contacte aucun serveur.
 sherpa-onnx 2.0.4 avec le modèle français Zipformer du 14 avril 2023, inclus dans l'APK.
 
 ## G. Limites de la reconnaissance
-Sur des voix de synthèse adultes, 80 mots avec article sur 116 reconnus exactement. Moins sûr sur les mots très courts, inconnu sur les enfants. Désactivé sous 1,4 Go de mémoire.
+Sur des voix de synthèse adultes, 80 mots avec article sur 116 reconnus exactement. Moins sûr sur les mots très courts, inconnu sur les enfants. Désactivé sous 1,4 Go de mémoire. Depuis la 1.2.1, le moteur vocal tourne dans un processus séparé (`:voix`, `VoiceService`), chargé seulement pendant une écoute. S'il s'arrête, l'application reste ouverte. Après deux arrêts sur un appareil, il n'est plus relancé tout seul ; le diagnostic du microphone permet de réessayer. La reconnaissance d'une vraie voix à travers ce nouveau processus n'a pas encore été essayée.
 
 ## H. Limites de la correction
 Elle compare des mots reconnus, elle ne mesure pas l'articulation. Le doute n'est jamais compté comme une faute. Voir [PRONUNCIATION_LIMITATIONS](PRONUNCIATION_LIMITATIONS.md).

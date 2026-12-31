@@ -26,3 +26,7 @@ Leçon, jeu, révision, remédiation : tout produit une liste de `Step` (18 type
 ## Données
 
 Room garde profils, compétences, progression, essais, jours, récompenses, enregistrements (nom de fichier), recherches, packs, leçons masquées, appareils appairés, journal. Supprimer un enfant supprime ses données en cascade. Les prochaines versions devront ajouter des migrations dans `AppDb.open` : aucune destruction automatique n'est activée.
+
+## Processus vocal (1.2.1)
+
+Depuis la 1.2.1, le moteur vocal tourne dans un processus séparé (`:voix`, `VoiceService`), chargé seulement pendant une écoute. S'il s'arrête, l'application reste ouverte. Après deux arrêts sur un appareil, il n'est plus relancé tout seul ; le diagnostic du microphone permet de réessayer. La reconnaissance d'une vraie voix à travers ce nouveau processus n'a pas encore été essayée. La voix passe d'un processus à l'autre par un tube en mémoire, sans fichier.

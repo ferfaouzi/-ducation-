@@ -19,4 +19,6 @@ Mesure sur des voix de synthèse adultes : 80 mots avec article sur 116 reconnus
 
 Le moteur est désactivé sous 1,4 Go de mémoire. L'enfant peut alors s'enregistrer et se comparer au modèle.
 
+Depuis la 1.2.1, le moteur vocal tourne dans un processus séparé (`:voix`, `VoiceService`), chargé seulement pendant une écoute. S'il s'arrête, l'application reste ouverte. Après deux arrêts sur un appareil, il n'est plus relancé tout seul ; le diagnostic du microphone permet de réessayer. La reconnaissance d'une vraie voix à travers ce nouveau processus n'a pas encore été essayée.
+
 Autres modes : service vocal du système (accord parental explicite, il peut utiliser Internet) et téléphone compagnon.
