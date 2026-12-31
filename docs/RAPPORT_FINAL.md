@@ -104,7 +104,7 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).
 
 ## P. Taille
-APK optimisés : 155 Mo (arm64), 154 Mo (armv7), 189 Mo (universel). Le modèle vocal en représente environ 130.
+APK optimisés : 159 Mo (arm64), 158 Mo (armv7), 192 Mo (universel). Le modèle vocal en représente environ 130.
 
 ## Q, R et S. Compilation, fichiers, installation
 Voir [BUILD_AND_INSTALL](BUILD_AND_INSTALL.md).
