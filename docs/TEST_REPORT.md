@@ -15,7 +15,7 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 | Analyse statique | `:app:lintDebug` | 0 erreur, 17 avertissements |
 | Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
 | Sur Android TV 11 émulé (1080p), 1.0.0 | parcours manuel à la télécommande | réussi après correction |
-| GitHub Actions | tests, lint et APK optimisé | réussi le 31 décembre 2026 (run RUNID) ; partie « clé de signature » non testée |
+| GitHub Actions | tests, lint et APK optimisé | réussi le 31 décembre 2026 (run 52993346640) ; partie « clé de signature » non testée |
 | Compilation | `assembleDebug`, `assembleRelease` | réussies |
 
 ## Ce que ces tests vérifient
