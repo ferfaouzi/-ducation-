@@ -69,4 +69,8 @@ class DataTest {
         repeat(40) { n -> if (n % 3 == 1) delay(20); ph.disconnect(); until("coupure $n") { tv.tv.value is LinkState.Waiting }; assertTrue(ph.resumeLast()); until("reprise $n") { tv.tvConnected } }
         ph.disconnect(); tv.stopTv(); scope.cancel() }
     @Test fun unSeulIdentifiantDAppareil() = runBlocking { val st = SettingsStore(ctx); val ids = List(30) { async(Dispatchers.Default) { st.deviceId() } }.awaitAll(); assertEquals(1, ids.toSet().size); assertEquals(ids[0], st.deviceId()) }
+    @Test fun unArretImprevuEstGardePuisMontreUneFois() { val c = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>(); val old = Thread.getDefaultUncaughtExceptionHandler()
+        try { Thread.setDefaultUncaughtExceptionHandler { _, _ -> }; val a = Journal(c); a.install(); assertFalse(a.fresh); a.screen("say/{text}"); Thread.getDefaultUncaughtExceptionHandler()!!.uncaughtException(Thread.currentThread(), IllegalStateException("panne voulue"))
+            val b = Journal(c); b.install(); assertTrue(b.fresh); assertTrue("panne voulue" in b.last()!! && "say/{text}" in b.last()!!); b.screen("home"); b.closed(); val d = Journal(c); d.install(); assertFalse("montré une seule fois", d.fresh); d.screen("speak")
+            val e = Journal(c); e.install(); assertFalse("une coupure de courant n'alarme pas", e.fresh); assertTrue("Arrêt brutal" in e.last()!! && "speak" in e.last()!!) } finally { Thread.setDefaultUncaughtExceptionHandler(old); java.io.File(c.filesDir, "arret.txt").delete(); java.io.File(c.filesDir, "encours.txt").delete() } }
 }

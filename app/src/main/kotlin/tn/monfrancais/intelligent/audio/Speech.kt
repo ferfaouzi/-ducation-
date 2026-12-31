@@ -1,20 +1,22 @@
 package tn.monfrancais.intelligent.audio
 
 import android.app.ActivityManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.os.Build
-import android.os.Bundle
+import android.os.*
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import com.k2fsa.sherpa.onnx.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import tn.monfrancais.domain.*
+import tn.monfrancais.intelligent.BuildConfig
 import tn.monfrancais.intelligent.companion.CompanionManager
 import tn.monfrancais.intelligent.data.MicMode
 import tn.monfrancais.intelligent.data.SettingsStore
@@ -28,31 +30,44 @@ interface SpeechRecognitionEngine {
     suspend fun recognize(samples: FloatArray, expected: String?): Recognition
 }
 
-/** Zipformer français (Apache 2.0) exécuté sur l'appareil par sherpa-onnx. Aucun réseau. */
+/** Zipformer français (Apache 2.0) exécuté sur l'appareil par sherpa-onnx, dans [VoiceService]. Aucun réseau. */
 class LocalEngine(private val context: Context) : SpeechRecognitionEngine {
     override val name = "Zipformer FR (sur l'appareil)"
-    private val lock = Mutex(); private var rec: OnlineRecognizer? = null; private var failure: String? = null
-    val loaded get() = rec != null
+    private val lock = Mutex(); private var failure: String? = null; @Volatile private var remote: IBinder? = null; private var conn: ServiceConnection? = null
+    /** Arrêts du moteur sur cet appareil, avec cette version : après deux arrêts on ne le relance plus tout seul. */
+    private val prefs get() = context.getSharedPreferences("moteur", Context.MODE_PRIVATE); private val key = "arrets_${BuildConfig.VERSION_CODE}"
     override fun unavailableReason(): String? {
         failure?.let { return it }
         if (runCatching { context.assets.open("asr/tokens.txt").close() }.isFailure) return "Modèle vocal absent"
         val m = ActivityManager.MemoryInfo().also { context.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-        return if (m.totalMem < 1_400_000_000L) "Mémoire insuffisante sur cet appareil (${m.totalMem / 1_000_000} Mo)" else null
+        return if (m.totalMem < 1_400_000_000L) "Mémoire insuffisante sur cet appareil (${m.totalMem / 1_000_000} Mo)" else if (prefs.getInt(key, 0) >= 2) "Le moteur vocal s'est arrêté deux fois sur cet appareil" else null
     }
-    private fun load(): OnlineRecognizer = rec ?: try {
-        OnlineRecognizer(context.assets, OnlineRecognizerConfig(modelConfig = OnlineModelConfig(transducer = OnlineTransducerModelConfig(encoder = "asr/encoder.onnx", decoder = "asr/decoder.onnx", joiner = "asr/joiner.onnx"), tokens = "asr/tokens.txt", numThreads = Runtime.getRuntime().availableProcessors().coerceIn(1, 4)), enableEndpoint = false)).also { rec = it }
-    } catch (e: Throwable) { failure = "Moteur vocal : ${e.message ?: e.javaClass.simpleName}"; throw e }
-    suspend fun warmUp() = withContext(Dispatchers.Default) { lock.withLock { runCatching { load() } } }
+    /** Nouvel essai demandé depuis le diagnostic. */
+    fun retry() { failure = null; prefs.edit().remove(key).apply() }
+    /** Libère la mémoire du moteur quand l'application n'est plus à l'écran. */
+    fun release() { if (lock.tryLock()) try { drop() } finally { lock.unlock() } }
+    private fun drop() { conn?.let { runCatching { context.unbindService(it) } }; conn = null; remote = null }
+    private suspend fun connect(): IBinder { remote?.takeIf { it.isBinderAlive }?.let { return it }; drop(); val got = CompletableDeferred<IBinder>()
+        val c = object : ServiceConnection { override fun onServiceConnected(n: ComponentName?, b: IBinder) { remote = b; got.complete(b) }; override fun onServiceDisconnected(n: ComponentName?) { remote = null } }; conn = c
+        if (!context.bindService(Intent(context, VoiceService::class.java), c, Context.BIND_AUTO_CREATE)) { drop(); error("service absent") }
+        return withTimeoutOrNull(30_000) { got.await() } ?: run { drop(); error("service sans réponse") } }
+    private suspend fun <T> call(code: Int, write: (Parcel) -> Unit, read: (Parcel) -> T): T { val b = connect(); val d = Parcel.obtain(); val r = Parcel.obtain()
+        try { write(d); b.transact(code, d, r, 0); val e = r.readString(); if (e != "") { failure = "Moteur vocal : ${e ?: "sans réponse"}"; error(failure!!) }; prefs.edit().remove(key).apply(); return read(r) }
+        catch (e: RemoteException) { prefs.edit().putInt(key, prefs.getInt(key, 0) + 1).apply(); drop(); throw e } finally { d.recycle(); r.recycle() } }
+    /** Prépare le moteur pendant que l'enfant parle. */
+    suspend fun warmUp() = withContext(Dispatchers.IO) { lock.withLock { runCatching { call(VoiceService.LOAD, {}, {}) } } }
 
-    override suspend fun recognize(samples: FloatArray, expected: String?): Recognition = withContext(Dispatchers.Default) { lock.withLock {
-        val r = load(); val first = decode(r, samples)
+    override suspend fun recognize(samples: FloatArray, expected: String?): Recognition = withContext(Dispatchers.IO) { lock.withLock {
+        val first = decode(samples)
         // Un mot isolé est trop court pour ce modèle : s'il n'est pas reconnu, on le rejoue deux fois de suite pour lui donner du contexte.
         // On n'indique jamais au moteur ce qu'il devrait entendre.
         if (expected != null && French.words(expected).size <= 3 && PronunciationScorer.score(expected, first).verdict != Verdict.SUCCESS) {
-            val second = decode(r, samples + samples); if (PronunciationScorer.score(expected, second).similarity > PronunciationScorer.score(expected, first).similarity) return@withLock second }
+            val second = decode(samples + samples); if (PronunciationScorer.score(expected, second).similarity > PronunciationScorer.score(expected, first).similarity) return@withLock second }
         first } }
-    private fun decode(r: OnlineRecognizer, x: FloatArray): Recognition { val s = r.createStream(""); try { s.acceptWaveform(x, AudioAnalysis.SAMPLE_RATE); s.acceptWaveform(FloatArray(12_800), AudioAnalysis.SAMPLE_RATE); s.inputFinished(); while (r.isReady(s)) r.decode(s); val o = r.getResult(s)
-        return Recognition(o.text.trim().lowercase(), PronunciationScorer.confidenceFromLogProbs(o.ysProbs), o.timestamps.toList(), name) } finally { s.release() } }
+    private suspend fun decode(x: FloatArray): Recognition { val (from, to) = ParcelFileDescriptor.createPipe()
+        // La voix passe par un tube en mémoire entre les deux processus : rien n'est écrit sur le disque.
+        val t = kotlin.concurrent.thread { runCatching { ParcelFileDescriptor.AutoCloseOutputStream(to).buffered(1 shl 15).use { o -> for (v in x) { val i = (v.coerceIn(-1f, 1f) * 32767).toInt(); o.write(i and 255); o.write(i shr 8 and 255) } } } }
+        return try { call(VoiceService.DECODE, { it.writeInt(x.size); from.writeToParcel(it, 0) }) { Recognition(it.readString().orEmpty().trim().lowercase(), PronunciationScorer.confidenceFromLogProbs(it.createFloatArray()!!), it.createFloatArray()!!.toList(), name) } } finally { runCatching { from.close() }; t.join(2000) } }
 }
 
 /** Service vocal du téléphone ou de la TV. Il ouvre lui-même le micro et peut envoyer la voix à son fournisseur : accord parental exigé. */
@@ -88,7 +103,7 @@ sealed interface SpeechOutcome {
 enum class CoachPhase { IDLE, LISTENING, ANALYSING }
 
 /** Chaîne complète : micro, contrôle du signal, reconnaissance. Un seul usage à la fois. */
-class SpeechCoach(private val mic: Mic, val local: LocalEngine, val system: SystemRecognizer, private val companion: CompanionManager, private val settings: SettingsStore) {
+class SpeechCoach(private val mic: Mic, val local: LocalEngine, val system: SystemRecognizer, private val companion: CompanionManager, private val settings: SettingsStore, private val scope: CoroutineScope) {
     private val _phase = MutableStateFlow(CoachPhase.IDLE); val phase: StateFlow<CoachPhase> = _phase
     val level = MutableStateFlow(0f); private val busy = Mutex(); @Volatile private var stopAsked = false
     fun stop() { stopAsked = true; companion.stopListening() }
@@ -102,6 +117,7 @@ class SpeechCoach(private val mic: Mic, val local: LocalEngine, val system: Syst
             if (!forceLocal && s.micMode != MicMode.LOCAL && s.micMode != MicMode.SYSTEM && companion.tvConnected) return companion.ask(expected, ar, level) { _phase.value = CoachPhase.ANALYSING }
             if (!forceLocal && s.micMode == MicMode.COMPANION) return SpeechOutcome.Error("Le téléphone compagnon n'est pas connecté")
             if (!forceLocal && s.micMode == MicMode.SYSTEM && s.systemSpeechAllowed) return if (mic.hasPermission()) system.listen({ level.value = it }) { stopAsked } else SpeechOutcome.NoPermission
+            if (mic.hasPermission() && local.unavailableReason() == null) scope.launch { local.warmUp() }
             val long = (expected?.split(" ")?.size ?: 0) > 12
             val cap = mic.record(s.micDevice, EndOfSpeech(s.silenceMs, if (long) 60_000 else 12_000), if (long) 60_000 else 12_000, { stopAsked }) { level.value = it }
             val x = when (cap) { is Capture.Ok -> cap.samples; Capture.NoPermission -> return SpeechOutcome.NoPermission; Capture.NoMicrophone -> return SpeechOutcome.NoMicrophone; is Capture.Busy -> return SpeechOutcome.Error(cap.message) }

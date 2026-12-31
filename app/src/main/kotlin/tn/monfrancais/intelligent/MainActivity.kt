@@ -19,5 +19,6 @@ class MainActivity : ComponentActivity() {
     }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); read(intent) }
     private fun read(i: Intent?) { i?.data?.takeIf { it.scheme == "monfrancais" && it.host == "pair" }?.let { link.value = it.toString() } }
-    override fun onStop() { super.onStop(); (application as App).container.speaker.stop() }
+    override fun onStart() { super.onStart(); (application as App).container.journal.opened() }
+    override fun onStop() { super.onStop(); val c = (application as App).container; c.speaker.stop(); c.localEngine.release(); c.journal.closed() }
 }

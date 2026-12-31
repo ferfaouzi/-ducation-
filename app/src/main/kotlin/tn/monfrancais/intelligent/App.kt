@@ -12,7 +12,7 @@ import java.io.File
 class Container(val context: Context, val db: AppDb = AppDb.open(context), val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) {
     val dao = db.dao(); val settings = SettingsStore(context); val content = ContentRepository(context, dao, scope); val progress = ProgressRepository(dao); val backup = BackupService(dao)
     val speaker = Speaker(context, scope); val mic = Mic(context); val localEngine = LocalEngine(context); val systemSpeech = SystemRecognizer(context)
-    val companion = CompanionManager(context, dao, settings, scope); val coach = SpeechCoach(mic, localEngine, systemSpeech, companion, settings)
+    val companion = CompanionManager(context, dao, settings, scope); val coach = SpeechCoach(mic, localEngine, systemSpeech, companion, settings, scope); val journal = Journal(context)
     val recordingsDir = File(context.filesDir, "recordings")
 
     init { companion.listen = { expected, level, analysing -> coroutineScope {
@@ -29,5 +29,7 @@ class Container(val context: Context, val db: AppDb = AppDb.open(context), val s
 
 class App : Application() {
     val container by lazy { Container(this) }
-    override fun onCreate() { super.onCreate(); container.scope.launch { runCatching { container.purgeOldRecordings() } } }
+    /** Le moteur vocal a son propre processus : il n'a besoin ni de la base ni des réglages. */
+    private val voice get() = runCatching { File("/proc/self/cmdline").readText().trim('\u0000').endsWith(":voix") }.getOrDefault(false)
+    override fun onCreate() { super.onCreate(); if (voice) return; container.journal.install(); container.scope.launch { runCatching { container.purgeOldRecordings() } } }
 }

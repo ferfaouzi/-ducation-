@@ -30,6 +30,8 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
 @Composable fun Root(s: Settings, link: String?, onNav: (Nav) -> Unit = {}, linkDone: () -> Unit) {
     val c = rememberNavController(); val nav = remember { Nav(c) }; val still = s.reduceMotion; val lib by LocalApp.current.content.library.collectAsState()
     var splash by rememberSaveableFlag(); val p = LocalPalette.current
+    val journal = LocalApp.current.journal; var stopped by remember { mutableStateOf(if (journal.fresh) journal.last() else null) }
+    DisposableEffect(c) { val l = androidx.navigation.NavController.OnDestinationChangedListener { _, d, _ -> journal.screen(d.route ?: "") }; c.addOnDestinationChangedListener(l); onDispose { c.removeOnDestinationChangedListener(l) } }
     LaunchedEffect(Unit) { onNav(nav); delay(if (still) 300 else 900); splash = false }
     if (splash || lib == null) { Splash(); return }
     CompositionLocalProvider(LocalNav provides nav) { Box(Modifier.fillMaxSize().background(p.bg)) {
@@ -47,6 +49,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
             page("parent") { ParentGate { ParentScreen() } }; page("profiles") { ParentGate { ProfilesScreen() } }; page("report") { ParentGate { ReportScreen() } }; page("recordings") { ParentGate { RecordingsScreen() } }; page("backup") { ParentGate { BackupScreen() } }; page("privacy") { ParentGate { PrivacyScreen() } }
             page("admin") { ParentGate { AdminScreen() } }; page("admin/packs") { ParentGate { PacksScreen() } }; page("admin/lessons") { ParentGate { LessonAdminScreen() } }; page("admin/add/{kind}") { ParentGate { AddContentScreen(it["kind"]) } }; page("admin/import") { ParentGate { ImportScreen() } }
         } }
+        stopped?.let { t -> Ask(tr("L'application s'est arrêtée la dernière fois", "توقف التطبيق في المرة السابقة"), tr("Ce n'est pas la faute de l'enfant. Un adulte peut photographier ce message pour le signaler :\n", "ليس خطأ الطفل. يمكن لشخص كبير أن يصور هذه الرسالة للإبلاغ عنها:\n") + t.lines().take(9).joinToString("\n"), tr("Continuer", "متابعة"), tr("Fermer", "إغلاق"), { journal.seen(); stopped = null }) { journal.seen(); stopped = null } }
         LaunchedEffect(link) { if (link != null && s.onboarded) nav.go("companion") }
         if (link != null && s.onboarded) PairLink(link, linkDone)
     }

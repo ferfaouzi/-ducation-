@@ -36,7 +36,6 @@ val HomeCards = listOf(
     val done = prog?.filter { it.done }?.map { it.lessonId }?.toSet(); val started = prog?.firstOrNull { !it.done && it.step > 0 && lib.lessonById.containsKey(it.lessonId) }
     val next = remember(lib, prog, profile) { if (prog == null || profile == null) null else started?.let { lib.lessonById[it.lessonId] } ?: Recommender(lib).nextLesson(done!!, profile!!.startLevel) }
     val min = ((days.firstOrNull { it.day == today() }?.seconds ?: 0) / 60).toInt(); val link by app.companion.tv.collectAsState(); val net = online(); val t = teacher()
-    LaunchedEffect(Unit) { if (LocalTvStart.once) { LocalTvStart.once = false; app.localEngine.takeIf { it.unavailableReason() == null }?.warmUp() } }
     Screen("MON FRANÇAIS INTELLIGENT", null, subtitle = tr("J'apprends à mon rythme — نتعلم على راحتي", "نتعلم على راحتي — J'apprends à mon rythme"), actions = {
         if (LocalWide.current) { Chip(if (net) tr("En ligne", "متصل") else tr("Hors ligne", "بلا إنترنت"), p.surface); if (link is LinkState.Connected) Chip(tr("Micro du téléphone", "ميكروفون الهاتف"), p.accent.copy(alpha = .4f)) }
         IconBtn(Ic.EAR, tr("Aide à voix haute", "مساعدة صوتية"), { app.speaker.play("Écoute, regarde, puis parle.") }); IconBtn(Ic.HELP, tr("Aide", "مساعدة"), { nav.go("help") }) }) {
@@ -49,4 +48,3 @@ val HomeCards = listOf(
         if (!LocalWide.current) Text(if (net) tr("En ligne. L'application marche aussi sans Internet.", "متصل. التطبيق يعمل أيضا بلا إنترنت.") else tr("Hors ligne : tout fonctionne.", "بلا إنترنت: كل شيء يعمل."), style = MaterialTheme.typography.bodyMedium, color = p.soft) }
 }
 /** Le moteur vocal se charge une seule fois, après l'arrivée sur l'accueil. */
-private object LocalTvStart { var once = true }

@@ -42,6 +42,10 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 
 Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec article sur 116 reconnus exactement. Ce n'est pas une mesure sur des enfants.
 
+## Premier essai sur une vraie TV
+
+TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parler » s'affichaient, puis l'application se fermait en ouvrant « Bonjour ! ». Reproduit sur Android TV 9 émulé : `\p{IsArabic}` est refusé par les expressions régulières d'Android 9 (`PatternSyntaxException`). Les tests sur ordinateur et l'émulateur Android 11 l'acceptaient. Un nouveau test, `EveryScreenTest`, ouvre tous les écrans sur le système Android lui-même.
+
 ## Défauts trouvés par ces tests et corrigés
 
 - Classe (1.2.0) : « poisson » dit pour « un poisson » était compté comme une réponse entière. Trouvé en soumettant au correcteur toutes les réponses prévues ; l'enfant est maintenant félicité puis invité à ajouter le petit mot.

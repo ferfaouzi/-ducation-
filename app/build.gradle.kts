@@ -8,7 +8,7 @@ android {
     namespace = "tn.monfrancais.intelligent"
     compileSdk = 36
     defaultConfig {
-        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 3; versionName = "1.2.0"
+        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 4; versionName = "1.2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Un APK par type de processeur, et un APK universel si l'on ne sait pas lequel prendre. -Px86 ajoute les émulateurs Android TV 32 bits.
@@ -19,6 +19,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += listOf("onnx", "ogg", "webp") }
     packaging { jniLibs { excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"); useLegacyPackaging = true } }
+    sourceSets { listOf("test", "androidTest").forEach { getByName(it).kotlin.srcDir("src/partage/kotlin") } }
     testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "2g"; it.maxParallelForks = 3; providers.gradleProperty("shotSpec").orNull?.let { v -> it.systemProperty("shotSpec", v); it.outputs.upToDateWhen { false } }; it.systemProperty("shots", rootProject.file("build/shots").path); it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } } } }
     lint { abortOnError = true; disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi"); textReport = true }
 }
