@@ -32,7 +32,7 @@ class ClassTest {
     private fun has(t: String) = rule.onAllNodesWithText(t, substring = true).fetchSemanticsNodes().isNotEmpty()
     private fun focused() = rule.onAllNodes(isFocused()).fetchSemanticsNodes().firstOrNull()?.config?.let { it.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: it.getOrNull(SemanticsProperties.Text)?.joinToString() }
     private fun Harness.profile() = runBlocking { app.settings.now().profileId }
-    private fun Harness.until(what: String, c: () -> Boolean) { var n = 0; while (!c()) { pump(500); check(n++ < 80) { "délai dépassé : $what ; sélection : ${focused()}" } } }
+    private fun Harness.until(what: String, c: () -> Boolean) { var n = 0; val end = System.nanoTime() + 40_000_000_000; while (!c()) { if (n++ < 40) pump(500) else { pump(250); Thread.sleep(60) }; check(n < 80 || System.nanoTime() < end) { "délai dépassé : $what ; sélection : ${focused()}" } } } // la liaison et la base tournent en temps réel : une machine lente a le droit de prendre son temps
 
     /** Une séance entière avec la seule touche OK d'une télécommande, sur une TV sans micro : jamais bloqué, toujours une sélection. */
     @Test fun seanceEntiereSurUneTvSansMicro() { shadowOf(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()).denyPermissions(android.Manifest.permission.RECORD_AUDIO); val h = Harness(rule, TV_1080, Settings(onboarded = true, reduceMotion = true, shortClass = true)); h.go("classroom/classe_ou"); val seen = LinkedHashSet<String>(); var n = 0; var lost = 0

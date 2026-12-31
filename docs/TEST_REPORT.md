@@ -1,19 +1,20 @@
 # Rapport de test
 
-Version 1.0.0, 28 décembre 2026. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun téléphone, aucune TV et aucun enfant réels n'ont participé.**
+Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décembre et n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun téléphone, aucune TV et aucun enfant réels n'ont participé.**
 
 ## Résultats
 
 | Série | Commande | Résultat |
 |---|---|---|
-| Moteur pédagogique, contenus, protocole | `:domain:test` | 33 réussis |
+| Moteur pédagogique, contenus, protocole | `:domain:test` | 53 réussis, dont 20 pour la classe virtuelle |
 | Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 14 réussis |
+| Classe virtuelle dans l'application | ClassTest | 4 réussis |
 | Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis |
 | Écrans téléphone et tablette | ScreensTouchTest | 6 réussis, 6 sans objet (télécommande) |
 | Parler, être corrigé | SpeakingTest | 1 réussi |
 | Analyse statique | `:app:lintDebug` | 0 erreur, 13 avertissements |
-| Sur Android 11 émulé (téléphone) | `adb shell am instrument` | 4 réussis |
-| Sur Android TV 11 émulé (1080p) | parcours manuel à la télécommande | réussi après correction |
+| Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
+| Sur Android TV 11 émulé (1080p), 1.0.0 | parcours manuel à la télécommande | réussi après correction |
 | GitHub Actions | tests, lint et APK optimisé | réussi le 28 décembre 2026 (run 52371743000) ; partie « clé de signature » non testée |
 | Compilation | `assembleDebug`, `assembleRelease` | réussies |
 
@@ -28,12 +29,20 @@ Version 1.0.0, 28 décembre 2026. Tout ce qui suit a été réellement exécuté
 - **Android TV émulé**, avec la version optimisée et les seules touches de télécommande : lancement depuis l'entrée TV, langue, profil, clavier TV, niveau, accueil, première leçon jusqu'à l'étape du micro, autorisation, écoute, message de silence. L'image TV disponible est en x86 : l'APK a été construit pour ce processeur avec le même code.
 - **Contraste** : au moins 4,5:1 sur les 10 thèmes.
 
+## Classe virtuelle
+
+- **Moteur** : séances entières avec réussite, erreurs, doutes, silences ou micro absent ; 5 niveaux d'aide ; faute connue (« un poule »), réponse partielle, réponse dite autrement ; 12 demandes de l'enfant ; pause et reprise ; doubles appuis ; des milliers d'actions au hasard sans état bloqué. Chaque phrase du professeur a sa traduction et ses deux voix.
+- **Dans l'application, écrans simulés** : la séance « Le son OU » du début au diplôme sur une TV 1080p, avec la seule touche OK et le micro refusé ; quitter puis reprendre au même endroit ; correction à voix haute avec silence, « je n'ai pas compris », « un poule », « poule », « c'est une poule » (la voix y est remplacée par un texte connu) ; le prénom dit par l'enfant n'est ni enregistré ni exporté ; remise à zéro.
+- **Voix** : 1 460 enregistrements des deux voix relus par le moteur vocal, 6 à réécouter (`audio_check_classe.json`). 7 mots trop flous avec la voix d'homme sont dits par la voix de femme.
+
 ## Précision vocale
 
 Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec article sur 116 reconnus exactement. Ce n'est pas une mesure sur des enfants.
 
 ## Défauts trouvés par ces tests et corrigés
 
+- Classe : après une réponse, la sélection de la télécommande tombait sur « Pause » ; elle revient sur « Continuer ».
+- Une image pouvait rester à l'écran quand la suivante la remplaçait (défaut déjà présent dans la version 1.0.0).
 - **Sur Android TV émulé, la sélection restait prisonnière du champ « Prénom »** : un enfant n'aurait pas pu dépasser son profil. Corrigé dans tous les champs de saisie, avec un test pour chacun.
 - Deux demandes simultanées au premier lancement créaient deux identifiants : le téléphone n'était plus reconnu par la TV.
 - Reprise de la liaison : l'ancienne connexion fermait la nouvelle.
@@ -41,6 +50,7 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 
 ## Non testé
 
+- la classe virtuelle avec un enfant, et la durée réelle d'une séance ;
 - micro réel, casque Bluetooth, micro de télécommande, micro USB ;
 - vitesse et mémoire sur un appareil réel ;
 - voix d'enfants ;
@@ -52,6 +62,7 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 | Élément | Créé | Contrôle automatique | Relecture humaine |
 |---|---|---|---|
 | 167 leçons, 220 mots, 70 phrases | oui | cohérence, traductions et audios présents | **à faire par un enseignant tunisien** |
+| 2 séances de classe, et les séances de vocabulaire assemblées | oui | validateur, séances jouées en entier | **à faire par un enseignant tunisien** |
 | Traductions arabes et aide en tunisien | oui | présence | **à faire** |
-| 1 837 enregistrements | oui | 622 phrases relues par le moteur, 12 à réécouter | **à faire, surtout les sons isolés** |
+| 2 746 enregistrements | oui | 622 phrases relues par le moteur, 12 à réécouter | **à faire, surtout les sons isolés** |
 | Statut du programme | 5 leçons alignées, 162 complémentaires, 0 officielle | affiché dans l'application | **à faire** |

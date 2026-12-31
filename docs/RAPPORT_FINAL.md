@@ -1,4 +1,4 @@
-# Rapport final, version 1.0.0
+# Rapport final, version 1.1.0
 
 Les essais ont eu lieu sur ordinateur et sur émulateur. **Rien n'a encore été essayé sur un téléphone ou une TV réels, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
@@ -17,6 +17,22 @@ Tests automatiques ou émulateur.
 | Sauvegarde, restauration, import de packs, code parental | TERMINÉ ET TESTÉ |
 | Liaison TV-téléphone chiffrée | TERMINÉ ET TESTÉ sur une seule machine ; deux appareils : IMPLÉMENTÉ, NON TESTÉ |
 | Rapport PDF français et arabe | TERMINÉ ET TESTÉ (fichier produit) |
+
+### Classe virtuelle (1.1.0)
+
+| Fonction | Statut |
+|---|---|
+| Deux séances complètes, 10 phases, 5 niveaux d'aide, 12 demandes de l'enfant | TERMINÉ ET TESTÉ (moteur et écrans simulés) |
+| Professeur animé, tableau, sous-titres, arabe ou tunisien, voix de femme et d'homme | TERMINÉ ET TESTÉ |
+| Mouvement de la bouche | PARTIEL : suit le volume de la voix, pas la forme de chaque son |
+| Séances de vocabulaire assemblées depuis les leçons | IMPLÉMENTÉ, contenu non relu |
+| Carnet de progrès, PDF, compétences à 4 états | TERMINÉ ET TESTÉ |
+| Réglages parent, remise à zéro, import de séances | TERMINÉ ET TESTÉ |
+| Parler au professeur avec un vrai micro | IMPLÉMENTÉ, NON TESTÉ sur un appareil réel |
+| Autres sons, familles de textes, dictée, niveau 9 (écrire) avec le professeur | À FAIRE |
+| Question libre à une IA | NON DISPONIBLE |
+
+Détail : [CLASSE_VIRTUELLE](CLASSE_VIRTUELLE.md).
 
 ## B. Partiel ou non testé
 
@@ -107,7 +123,7 @@ Aucun projet n'a été fourni : l'application a été créée entièrement.
 | Microphone | inexistant | 5 modes et diagnostic | essai réel, haute |
 | ASR | inexistant | moteur local | voix d'enfants, haute |
 | Prononciation | inexistante | comparaison de mots, doute assumé | moyenne |
-| TTS | inexistant | 1 837 enregistrements, synthèse en secours | écoute humaine, moyenne |
+| TTS | inexistant | 2 746 enregistrements, synthèse en secours | écoute humaine, moyenne |
 | Hors ligne | inexistant | tout est inclus | faible |
 | Contenu tunisien | aucun document fourni | contenu original étiqueté | relecture, haute |
 | Sécurité | inexistante | aucun serveur | avis juridique avant diffusion |
