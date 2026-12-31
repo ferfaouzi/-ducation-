@@ -7,14 +7,14 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); A = ROOT + '/app/src/main/assets'
 nm = lambda t: re.sub(r'[^a-z]', '', unicodedata.normalize('NFD', t.lower().replace('œ', 'oe')).encode('ascii', 'ignore').decode())
 R = None
-def rec(job):
+def rec(job, folder="audio"):
     global R
     k, text, z = job
     import sherpa_onnx as s
     if R is None:
         n = '-epoch-29-avg-9-with-averaged-model'
         R = s.OnlineRecognizer.from_transducer(tokens=z + 'tokens.txt', encoder=z + f'encoder{n}.int8.onnx', decoder=z + f'decoder{n}.onnx', joiner=z + f'joiner{n}.int8.onnx', num_threads=1)
-    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{A}/audio/{k}.ogg', '-f', 'f32le', '-ar', '16000', '-ac', '1', '-'], capture_output=True, check=True).stdout, np.float32)
+    x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{A}/{folder}/{k}.ogg', '-f', 'f32le', '-ar', '16000', '-ac', '1', '-'], capture_output=True, check=True).stdout, np.float32)
     pad = 8000; st = R.create_stream(); st.accept_waveform(16000, np.concatenate([np.zeros(pad, np.float32), x, np.zeros(14000, np.float32)])); st.input_finished()
     while R.is_ready(st): R.decode_stream(st)
     toks, ts = R.tokens(st), R.timestamps(st)

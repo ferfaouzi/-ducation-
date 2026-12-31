@@ -52,6 +52,11 @@ data class Lookup(val profileId: Long, val query: String, val favorite: Boolean,
     @Upsert suspend fun save(l: LessonProgress)
     @Insert suspend fun add(a: Attempt)
     @Query("SELECT * FROM Attempt WHERE profileId=:p AND at>=:since ORDER BY at DESC LIMIT :limit") suspend fun attempts(p: Long, since: Long, limit: Int = 2000): List<Attempt>
+    @Query("DELETE FROM Attempt WHERE profileId=:p") suspend fun clearAttempts(p: Long)
+    @Query("DELETE FROM Attempt WHERE profileId=:p AND kind='class'") suspend fun clearClassAttempts(p: Long)
+    @Query("DELETE FROM Skill WHERE profileId=:p") suspend fun clearSkills(p: Long)
+    @Query("DELETE FROM LessonProgress WHERE profileId=:p") suspend fun clearLessons(p: Long)
+    @Query("DELETE FROM LessonProgress WHERE profileId=:p AND lessonId=:l") suspend fun clearLesson(p: Long, l: String)
     @Query("SELECT * FROM StudyDay WHERE profileId=:p ORDER BY day DESC") fun days(p: Long): Flow<List<StudyDay>>
     @Query("SELECT * FROM StudyDay WHERE profileId=:p ORDER BY day DESC") suspend fun daysNow(p: Long): List<StudyDay>
     @Upsert suspend fun save(d: StudyDay)

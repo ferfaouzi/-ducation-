@@ -15,7 +15,7 @@ data class ContentPack(
     val schema: Int, val id: String, val version: Int, val titleFr: String, val titleAr: String,
     val words: List<Word> = emptyList(), val phrases: List<Phrase> = emptyList(), val letters: List<Letter> = emptyList(),
     val sounds: List<Sound> = emptyList(), val themes: List<Theme> = emptyList(), val texts: List<ReadingText> = emptyList(),
-    val dialogues: List<Dialogue> = emptyList(), val riddles: List<Riddle> = emptyList(), val lessons: List<Lesson> = emptyList(),
+    val dialogues: List<Dialogue> = emptyList(), val riddles: List<Riddle> = emptyList(), val lessons: List<Lesson> = emptyList(), val classes: List<ClassSession> = emptyList(), val classPhrases: Map<String, List<Line>> = emptyMap(),
 )
 
 @Serializable data class SourceInfo(val status: String, val reference: String, val year: String? = null) {
@@ -99,6 +99,8 @@ class Library(private val packs: List<ContentPack>, disabledLessons: Set<String>
     val riddles = packs.flatMap { it.riddles }
     val allLessons = merge({ it.lessons }, { it.id }).values.toList()
     val lessons = allLessons.filter { it.id !in disabledLessons }.sortedBy { MODULE_ORDER.indexOf(it.module).let { i -> if (i < 0) 99 else i } }
+    val classById = merge({ it.classes }, { it.id }); val classes = classById.values.toList()
+    val classPhrases: Map<String, List<Line>> = LinkedHashMap<String, List<Line>>().apply { packs.forEach { putAll(it.classPhrases) } }
     val lessonById = allLessons.associateBy { it.id }
     fun module(vararg m: String) = lessons.filter { it.module in m }
 
@@ -145,6 +147,23 @@ object ContentValidator {
                 }
             }
         }
+        val classes = pack.classes.map { it.id }.toSet() + (base?.classById?.keys ?: emptySet()); val lessons = pack.lessons.map { it.id }.toSet() + (base?.lessonById?.keys ?: emptySet()); val sounds = pack.sounds.map { it.id }.toSet() + (base?.soundById?.keys ?: emptySet())
+        dup("séance", pack.classes.map { it.id })
+        fun line(at: String, l: Line, translated: Boolean = true) { if (l.fr.isBlank()) out += Issue(at, "Phrase vide"); if (!hasAudio(l.audio)) out += Issue(at, "Audio manquant : ${l.audio}"); if (translated && l.ar.isBlank()) out += Issue(at, "Traduction manquante : ${l.fr}"); l.board?.let { b -> b.images.forEach { if (!hasImage(it)) out += Issue(at, "Image manquante : $it") }; if (b.mouth != null && b.mouth !in sounds) out += Issue(at, "Son inconnu : ${b.mouth}"); if (b.text != null && b.text.count { it == '[' } != b.text.count { it == ']' }) out += Issue(at, "Crochets non fermés : ${b.text}") } }
+        fun activity(at: String, a: Activity, skills: Set<String>, depth: Int = 0) {
+            a.model?.let { line(at, it, false) }; (listOfNotNull(a.lead, a.ask, a.simple, a.confirm) + a.hints + a.explain + a.notes.filterNotNull() + a.partial.map { it.line } + a.errors.map { it.line }).forEach { line(at, it) }
+            a.accept.forEach { if (a.model == null && it == a.accept[0] && !hasAudio(it)) out += Issue(at, "Audio manquant : $it") }
+            if (a.options.isNotEmpty() && (a.correct !in a.options.indices || a.options.size < 2 || a.options.distinct().size != a.options.size)) out += Issue(at, "Choix invalide")
+            a.options.forEach { o -> if (o.image != null && !hasImage(o.image)) out += Issue(at, "Image manquante : ${o.image}"); if (o.image == null && o.text == null) out += Issue(at, "Choix vide") }
+            if (a.notes.isNotEmpty() && a.notes.size != a.options.size) out += Issue(at, "Il faut une note par choix")
+            when (a.mode) { Mode.CHOOSE -> if (a.options.isEmpty()) out += Issue(at, "Aucune réponse possible"); Mode.ORDER -> if (a.pieces.joinToString(a.sep) != a.answer) out += Issue(at, "Les morceaux ne forment pas la réponse"); Mode.SPEAK -> { a.accept.firstOrNull()?.let { if (!AnswerJudge.judge(a, Recognition(it)).kind.good) out += Issue(at, "Le modèle n'est pas accepté : $it") }; if (a.options.isEmpty() && a.type !in setOf(QuizType.LISTEN_REPEAT, QuizType.LOOK_SAY, QuizType.OPEN)) out += Issue(at, "Aucune réponse à toucher si le micro manque") } }
+            if (a.hints.isEmpty() && a.mode != Mode.SPEAK) out += Issue(at, "Aucun indice"); if (a.wordId != null && a.wordId !in words) out += Issue(at, "Mot inconnu : ${a.wordId}"); if (skills.isNotEmpty() && a.skill !in skills) out += Issue(at, "Compétence non déclarée : ${a.skill}")
+            a.review?.let { if (depth < 2) activity("$at, révision", it, skills, depth + 1) } }
+        pack.classPhrases.forEach { (k, l) -> l.forEach { line("phrase du professeur $k", it) } }
+        pack.classes.forEach { c -> val at = "séance ${c.id}"; val sk = c.skills.map { it.id }.toSet()
+            if (c.version < 1) out += Issue(at, "Version invalide : ${c.version}"); if (c.source.reference.isBlank()) out += Issue(at, "Source non renseignée"); if (c.beats.isEmpty()) out += Issue(at, "Aucune étape"); if (c.minutes !in 5..30) out += Issue(at, "Durée invalide : ${c.minutes}")
+            c.beats.groupingBy { it.id }.eachCount().filter { it.value > 1 }.keys.forEach { out += Issue(at, "Étape en double : $it") }; c.prerequisites.forEach { if (it !in classes && it !in lessons) out += Issue(at, "Prérequis inconnu : $it") }; if (c.id in c.prerequisites) out += Issue(at, "Une séance ne peut pas dépendre d'elle-même"); c.next?.let { if (it !in classes) out += Issue(at, "Séance suivante inconnue : $it") }; c.wordIds.forEach { if (it !in words) out += Issue(at, "Mot inconnu : $it") }
+            c.beats.forEach { b -> val w = "$at, étape ${b.id}"; (b.lines + b.again).forEach { line(w, it) }; if (b.wordId != null && b.wordId !in words) out += Issue(w, "Mot inconnu : ${b.wordId}"); if (b.sound != null && b.sound !in sounds) out += Issue(w, "Son inconnu : ${b.sound}"); b.activity?.let { activity(w, it, sk) }; if (b.lines.isEmpty() && b.activity == null && b.slot == null) out += Issue(w, "Étape vide") }; c.recall.forEach { activity("$at, rappel ${it.id}", it, sk) } }
         return out
     }
 }

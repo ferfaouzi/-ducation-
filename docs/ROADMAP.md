@@ -6,6 +6,11 @@
 3. Alignement sur le programme officiel de 3e année et sur le manuel.
 4. Clé de signature et version release.
 
+## Classe virtuelle
+- Après l'essai des deux premières séances par des enfants : écrire les sons « on », « an », « oi », « ch », puis la famille, l'école, la lecture d'un petit texte et la dictée.
+- Niveau 9 : écrire un petit texte avec le professeur.
+- Explication arabe dite à voix haute.
+
 ## Ensuite
 - Lecture automatique du texte des images et PDF scannés (OCR).
 - Reconnaissance des mots isolés avec un petit modèle à vocabulaire limité.

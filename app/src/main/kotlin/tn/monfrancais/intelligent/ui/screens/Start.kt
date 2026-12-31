@@ -12,8 +12,8 @@ import tn.monfrancais.intelligent.data.*
 import tn.monfrancais.intelligent.ui.*
 
 val Avatars = listOf("1f98a", "1f43c", "1f42f", "1f438", "1f984", "1f989", "1f981", "1f422", "1f466", "1f467", "1f680", "1f333")
-data class Teacher(val id: String, val image: String, val fr: String, val ar: String, val hello: String)
-val Teachers = listOf(Teacher("lina", "1f469-200d-1f3eb", "Madame Lina", "الأستاذة لينا", "Bonjour, je m'appelle Lina."), Teacher("alex", "1f468-200d-1f3eb", "Professeur Alex", "الأستاذ أليكس", "Bonjour ! Je suis ton professeur."), Teacher("prof", "1f989", "Mon professeur", "أستاذي", "Bonjour ! Je suis ton professeur."), Teacher("smart", "1f916", "Mon ami robot", "أستاذي الذكي", "Bonjour ! Je suis ton professeur."))
+data class Teacher(val id: String, val image: String, val fr: String, val ar: String, val hello: String, val voice: String = "f")
+val Teachers = listOf(Teacher("lina", "1f469-200d-1f3eb", "Madame Lina", "الأستاذة لينا", "Bonjour, je m'appelle Lina."), Teacher("alex", "1f468-200d-1f3eb", "Professeur Alex", "الأستاذ أليكس", "Bonjour ! Je suis ton professeur.", "m"), Teacher("ami", "1f466", "Mon ami Sami", "صديقي سامي", "Bonjour ! Je suis ton professeur.", "m"), Teacher("prof", "1f989", "Mon professeur", "أستاذي", "Bonjour ! Je suis ton professeur."), Teacher("smart", "1f916", "Mon ami robot", "أستاذي الذكي", "Bonjour ! Je suis ton professeur."))
 @Composable fun teacher(): Teacher? { val id = LocalSettings.current.teacher; return Teachers.find { it.id == id } }
 
 /** Premier lancement : langue, puis enfant. Aucun compte, un prénom ou un surnom suffit. */

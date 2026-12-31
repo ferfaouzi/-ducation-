@@ -17,6 +17,10 @@ class ContentRepository(private val context: Context, private val dao: AppDao, s
     private fun asset(p: String) = context.assets.open(p).bufferedReader().use { it.readText() }
     val base: ContentPack by lazy { ContentJson.decodeFromString(ContentPack.serializer(), asset("content/base.json")) }
     val world: World by lazy { ContentJson.decodeFromString(World.serializer(), asset("content/world.json")) }
+    /** Ouverture de la bouche (un chiffre toutes les 50 ms) et début des mots, pour chaque voix enregistrée. */
+    @Serializable data class VoiceMark(val m: String, val w: List<Int>? = null)
+    private val marks: Map<String, Map<String, VoiceMark>> by lazy { runCatching { ContentJson.decodeFromString(kotlinx.serialization.serializer<Map<String, Map<String, VoiceMark>>>(), asset("content/voice.json")) }.getOrDefault(emptyMap()) }
+    suspend fun mark(voice: String, text: String) = withContext(Dispatchers.Default) { marks[voice]?.get(audioKey(text)) }
     val packs = dao.packs()
     val library: StateFlow<Library?> = combine(dao.packs(), dao.disabled()) { p, off ->
         Library(listOf(base) + p.filter { it.enabled }.mapNotNull { r -> runCatching { ContentJson.decodeFromString(ContentPack.serializer(), r.json) }.getOrNull() }, off.toSet())
@@ -64,7 +68,12 @@ enum class Badge(val image: String, val fr: String, val ar: String, val howFr: S
     EXPLORER("1f30d", "Explorateur du monde", "مستكشف العالم", "10 pays reconnus", "التعرف على 10 بلدان"),
     REGULAR("1f4c5", "Régulier", "المواظب", "Apprendre 5 jours, pas forcément de suite", "التعلم 5 أيام"),
     VOICE("1f3a4", "Belle voix", "الصوت الجميل", "Parler 30 fois", "التكلم 30 مرة"),
+    PUPIL("1f3eb", "Élève de la classe", "تلميذ القسم", "Finir une séance de classe", "إنهاء حصة في القسم"),
+    DIPLOMA("1f393", "Diplôme de la classe", "شهادة القسم", "Finir 5 séances de classe", "إنهاء 5 حصص في القسم"),
 }
+
+/** Les séances de classe partagent la table des leçons : leur identifiant commence par « classe_ » ou « auto_ ». */
+fun isClass(id: String) = id.startsWith("classe_") || id.startsWith("auto_")
 
 class ProgressRepository(private val dao: AppDao) {
     val srs = SpacedRepetition()
@@ -78,6 +87,18 @@ class ProgressRepository(private val dao: AppDao) {
         dao.add(Attempt(profileId = profile, kind = "speech", skill = target?.let { "sound:$it" }, expected = r.expected.take(200), given = r.recognized.take(200), ok = r.verdict == Verdict.SUCCESS, detail = r.verdict.name + r.hints.joinToString("") { ";${it.expected}>${it.heard}" }, confidence = r.confidence, durationMs = r.durationMs.toLong(), at = now))
         if (r.verdict == Verdict.SUCCESS || r.verdict == Verdict.CLOSE) { target?.let { bump(profile, "sound:$it", r.verdict == Verdict.SUCCESS || r.hints.none { h -> h.expected == target }, now) }; wordId?.let { bump(profile, "say:$it", r.verdict == Verdict.SUCCESS, now) } }
     }
+    /** Résultat d'une activité de classe. Une réponse personnelle (prénom, ville) n'est jamais gardée. */
+    suspend fun classroom(profile: Long, session: String, r: ClassResult, now: Long = System.currentTimeMillis()) { if (profile == 0L) return; val a = r.activity; val personal = a.frames.isNotEmpty() || a.open
+        dao.add(Attempt(profileId = profile, kind = "class", skill = a.skill, expected = a.ask.fr.take(200), given = if (personal) null else r.given.take(200).ifEmpty { null }, ok = r.ok == true, detail = listOf(session, a.type.name, a.domain.name, r.help, if (r.ok == null) "practice" else "graded", r.kind?.name ?: "SKIPPED").joinToString(";"), confidence = r.scored?.confidence, at = now))
+        val s = r.scored; if (s != null && !personal) speech(profile, s, a.sound, a.wordId, now)
+        else if (r.ok != null && a.skill.substringBefore(':') in setOf("sound", "word", "letter")) bump(profile, a.skill, r.ok == true && r.help <= 1, now) }
+    /** Toutes les activités de l'enfant, relues pour le carnet de progrès. */
+    suspend fun practices(profile: Long): List<Practice> = dao.attempts(profile, 0, 5000).mapNotNull { x -> val d = x.detail.orEmpty().split(";"); when (x.kind) {
+        "class" -> if (d.getOrNull(5) == "SKIPPED") null else runCatching { Practice(Domain.valueOf(d[2]), x.skill.orEmpty(), d[1], if (d[4] == "practice") null else x.ok, d[3].toInt(), today(x.at)) }.getOrNull()
+        "speech" -> Practice(Domain.PRONOUNCE, x.skill ?: "speech", "SPEECH", if (d[0] == Verdict.SUCCESS.name) true else if (d[0] == Verdict.CLOSE.name) false else null, 0, today(x.at))
+        else -> Practice(Notebook.domainOf(x.kind, x.skill), x.skill ?: "autre", "EXERCISE", x.ok, 0, today(x.at)) } }
+    /** Remise à zéro demandée par un parent. Les récompenses et le temps passé restent. */
+    suspend fun reset(profile: Long, onlyClass: Boolean) { dao.lessonsNow(profile).filter { isClass(it.lessonId) }.forEach { dao.clearLesson(profile, it.lessonId) }; dao.clearClassAttempts(profile); if (!onlyClass) { dao.clearLessons(profile); dao.clearAttempts(profile); dao.clearSkills(profile) }; dao.log(AuditLog(action = if (onlyClass) "Progrès de la classe remis à zéro" else "Tous les progrès remis à zéro", at = System.currentTimeMillis())) }
     private suspend fun bump(p: Long, skill: String, ok: Boolean, now: Long) { val s = dao.skill(p, skill)?.state() ?: SkillState(skill); dao.save(Skill.of(p, srs.update(s, ok, today(now)))) }
     suspend fun saveStep(p: Long, lesson: String, step: Int) { if (p == 0L) return; val o = dao.lesson(p, lesson); dao.save(LessonProgress(p, lesson, step, o?.done ?: false, o?.stars ?: 0, System.currentTimeMillis())) }
     suspend fun finish(p: Long, lesson: String?, stars: Int) { if (p == 0L) return
@@ -86,9 +107,9 @@ class ProgressRepository(private val dao: AppDao) {
 
     /** Rend les badges nouvellement gagnés. */
     suspend fun checkBadges(p: Long, lib: Library): List<Badge> { if (p == 0L) return emptyList()
-        val done = dao.lessonsNow(p).filter { it.done }.mapNotNull { lib.lessonById[it.lessonId]?.module }.groupingBy { it }.eachCount(); val sk = dao.skillsNow(p); val have = dao.rewardsNow(p).map { it.reward }.toSet(); val voice = dao.attempts(p, 0).count { it.kind == "speech" }
+        val done = dao.lessonsNow(p).filter { it.done }.mapNotNull { lib.lessonById[it.lessonId]?.module }.groupingBy { it }.eachCount(); val sk = dao.skillsNow(p); val have = dao.rewardsNow(p).map { it.reward }.toSet(); val voice = dao.attempts(p, 0).count { it.kind == "speech" }; val classes = dao.lessonsNow(p).count { it.done && isClass(it.lessonId) }
         val won = Badge.entries.filter { b -> b.name !in have && when (b) { Badge.FIRST -> done.values.sum() >= 1; Badge.LETTERS -> (done["alphabet"] ?: 0) >= 10; Badge.SOUNDS -> (done["phonetique"] ?: 0) >= 5; Badge.WORDS -> sk.count { it.skill.startsWith("word:") && it.successes > 0 } >= 50
-            Badge.READER -> (done["lecture"] ?: 0) >= 5; Badge.TALK -> (done["conversation"] ?: 0) >= 4; Badge.WRITER -> (done["ecriture"] ?: 0) >= 3; Badge.EXPLORER -> sk.count { it.skill.startsWith("country:") && it.successes > 0 } >= 10; Badge.REGULAR -> dao.daysNow(p).count { it.seconds > 60 } >= 5; Badge.VOICE -> voice >= 30 } }
+            Badge.READER -> (done["lecture"] ?: 0) >= 5; Badge.TALK -> (done["conversation"] ?: 0) >= 4; Badge.WRITER -> (done["ecriture"] ?: 0) >= 3; Badge.EXPLORER -> sk.count { it.skill.startsWith("country:") && it.successes > 0 } >= 10; Badge.REGULAR -> dao.daysNow(p).count { it.seconds > 60 } >= 5; Badge.VOICE -> voice >= 30; Badge.PUPIL -> classes >= 1; Badge.DIPLOMA -> classes >= 5 } }
         won.forEach { dao.add(RewardRow(p, it.name, System.currentTimeMillis())) }; return won }
 
     data class Report(val profile: Profile, val todaySeconds: Long, val week: List<Pair<Long, Long>>, val lessonsDone: Int, val lessonsByModule: Map<String, Pair<Int, Int>>, val mastered: Int, val inProgress: Int, val toReinforce: List<SkillState>, val dueCount: Int,

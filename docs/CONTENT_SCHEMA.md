@@ -17,7 +17,7 @@ Un pack est un fichier JSON UTF-8. Le code de référence est `domain/.../Conten
 }
 ```
 
-Listes possibles : `words`, `phrases`, `letters`, `sounds`, `themes`, `texts`, `dialogues`, `riddles`, `lessons`. Un identifiant déjà présent remplace l'élément d'origine tant que le pack est actif.
+Listes possibles : `words`, `phrases`, `letters`, `sounds`, `themes`, `texts`, `dialogues`, `riddles`, `lessons`, `classes` (séances du professeur, voir [AJOUTER_UNE_SEANCE](AJOUTER_UNE_SEANCE.md)). Un identifiant déjà présent remplace l'élément d'origine tant que le pack est actif.
 
 ## Types d'étapes
 

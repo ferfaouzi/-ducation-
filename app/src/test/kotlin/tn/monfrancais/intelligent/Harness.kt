@@ -19,7 +19,7 @@ import tn.monfrancais.intelligent.data.Settings
 import tn.monfrancais.intelligent.ui.*
 import java.io.File
 
-const val PHONE = "w411dp-h891dp-port-420dpi"; const val PHONE_SMALL = "w360dp-h640dp-port-xhdpi"; const val TABLET = "w1280dp-h800dp-land-hdpi"
+const val PHONE = "w411dp-h891dp-port-420dpi"; const val PHONE_LAND = "w800dp-h360dp-land-xhdpi"; const val PHONE_SMALL = "w360dp-h640dp-port-xhdpi"; const val TABLET = "w1280dp-h800dp-land-hdpi"
 const val TV_1080 = "w960dp-h540dp-land-television-xhdpi"; const val TV_720 = "w960dp-h540dp-land-television-tvdpi"; const val TV_4K = "w960dp-h540dp-land-television-xxxhdpi"
 typealias Rule = AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity>
 

@@ -51,7 +51,8 @@ private object Images { val cache = object : LruCache<String, ImageBitmap>(24 * 
 /** Image du contenu (« 1f408 ») ou drapeau (« flag:tn »). */
 @Composable fun Pic(id: String?, description: String?, modifier: Modifier = Modifier, scale: ContentScale = ContentScale.Fit) {
     if (id == null) return; val ctx = LocalContext.current
-    val bmp by produceState(Images.cache.get(id), id) { if (value == null) value = withContext(Dispatchers.IO) { runCatching { ctx.assets.open(if (id.startsWith("flag:")) "flags/${id.drop(5)}.webp" else "img/$id.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()?.also { Images.cache.put(id, it) } } }
+    // key : sans lui, l'ancienne image resterait affichée quand l'identifiant change au même endroit.
+    val bmp by key(id) { produceState(Images.cache.get(id), id) { if (value == null) value = withContext(Dispatchers.IO) { runCatching { ctx.assets.open(if (id.startsWith("flag:")) "flags/${id.drop(5)}.webp" else "img/$id.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()?.also { Images.cache.put(id, it) } } } }
     val sem = if (description == null) Modifier.clearAndSetSemantics { } else Modifier.semantics { contentDescription = description; role = Role.Image }
     bmp?.let { Image(it, null, modifier.then(sem), contentScale = scale) } ?: Box(modifier.then(sem))
 }

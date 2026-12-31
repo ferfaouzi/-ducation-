@@ -11,6 +11,7 @@ import tn.monfrancais.domain.audioKey
 import java.util.Locale
 import kotlin.coroutines.resume
 
+const val VOICE_F = "f"; const val VOICE_M = "m"; const val VOICE_SYSTEM = "s"
 interface TextToSpeechEngine { suspend fun speak(text: String, languageTag: String, speed: Float): Boolean; fun stop() }
 
 /** Synthèse du système : seulement pour les textes sans enregistrement (contenus importés, arabe). */
@@ -34,17 +35,18 @@ class Speaker(private val context: Context, private val scope: CoroutineScope) {
     val unavailable = MutableStateFlow(false)
     private var job: Job? = null; private var player: MediaPlayer? = null
 
-    fun play(text: String, speed: Float = 1f, lang: String = "fr-FR") { job?.cancel(); job = scope.launch { say(text, speed, lang) } }
+    fun play(text: String, speed: Float = 1f, lang: String = "fr-FR", voice: String = VOICE_F) { job?.cancel(); job = scope.launch { say(text, speed, lang, voice) } }
     fun playAll(texts: List<Pair<String, String>>, speed: Float = 1f) { job?.cancel(); job = scope.launch { texts.forEach { (t, l) -> say(t, speed, l) } } }
     fun stop() { job?.cancel(); player?.let { p -> runCatching { p.stop() } } }
 
-    suspend fun say(text: String, speed: Float = 1f, lang: String = "fr-FR"): Boolean = withContext(Dispatchers.Main) {
+    /** [voice] : voix féminine ou masculine enregistrée, ou voix française de l'appareil. Une voix absente est remplacée par la voix féminine. */
+    suspend fun say(text: String, speed: Float = 1f, lang: String = "fr-FR", voice: String = VOICE_F): Boolean = withContext(Dispatchers.Main) {
         if (text.isBlank()) return@withContext true
         playing.value = text; positionMs.value = 0
-        try { val ok = (lang.startsWith("fr") && asset(text, speed)) || tts.speak(text.substringAfter(':', text).takeIf { text.matches(Regex("(letter|sound|syll):.*")) } ?: text, lang, speed); unavailable.value = !ok; ok } finally { if (playing.value == text) playing.value = null }
+        try { val ok = (voice == VOICE_SYSTEM && lang.startsWith("fr") && !text.matches(Regex("(letter|sound|syll):.*")) && tts.speak(text, lang, speed)) || (lang.startsWith("fr") && ((voice == VOICE_M && asset(text, speed, "audio_m")) || asset(text, speed, "audio"))) || tts.speak(text.substringAfter(':', text).takeIf { text.matches(Regex("(letter|sound|syll):.*")) } ?: text, lang, speed); unavailable.value = !ok; ok } finally { if (playing.value == text) playing.value = null }
     }
-    private suspend fun asset(text: String, speed: Float): Boolean {
-        val fd = runCatching { context.assets.openFd("audio/${audioKey(text)}.ogg") }.getOrNull() ?: return false
+    private suspend fun asset(text: String, speed: Float, folder: String): Boolean {
+        val fd = runCatching { context.assets.openFd("$folder/${audioKey(text)}.ogg") }.getOrNull() ?: return false
         val p = MediaPlayer(); player = p
         return try {
             p.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())

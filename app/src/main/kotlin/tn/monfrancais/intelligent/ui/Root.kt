@@ -40,6 +40,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
             page("hub/{id}") { HubScreen(it["id"]) }; page("lessons/{module}") { LessonsScreen(it["module"]) }; page("programme") { ProgrammeScreen() }; page("path") { PathScreen() }
             page("letters") { LettersScreen() }; page("sounds") { SoundsScreen() }; page("sound/{id}") { SoundScreen(it["id"]) }; page("hard") { HardSoundsScreen() }; page("words") { ThemesScreen() }; page("words/{theme}") { WordsScreen(it["theme"]) }; page("word/{id}") { WordScreen(it["id"]) }
             page("speak") { SpeakScreen() }; page("speak/{theme}") { PhrasesScreen(it["theme"]) }; page("say/{text}") { SayScreen(it["text"]) }; page("compare/{text}") { RecordCompareScreen(it["text"]) }; page("teacher") { TeacherScreen() }
+            page("classe") { ClassHomeScreen() }; page("classroom/{id}") { ClassroomScreen(it["id"]) }; page("notebook") { NotebookScreen() }; page("classparent") { ParentGate { ClassParentScreen() } }
             page("games") { GamesScreen() }; page("world") { WorldScreen() }; page("map/{zone}") { MapScreen(it["zone"]) }; page("country/{id}") { CountryScreen(it["id"]) }; page("flags") { FlagsScreen() }
             page("translate") { TranslateScreen() }; page("progress") { ProgressScreen() }; page("rewards") { RewardsScreen() }; page("review") { ReviewScreen() }
             page("settings") { SettingsScreen() }; page("mic") { DiagnosticScreen() }; page("companion") { CompanionScreen() }; page("help") { HelpScreen() }; page("about") { AboutScreen() }

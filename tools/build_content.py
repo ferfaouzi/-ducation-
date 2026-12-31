@@ -9,7 +9,7 @@ import argparse, hashlib, json, os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'content'))
-import data1 as A, data2 as B
+import data1 as A, data2 as B, classe as K
 OUT = os.path.join(ROOT, 'app/src/main/assets')
 key = lambda s: hashlib.sha1(s.strip().encode()).hexdigest()[:12]
 rows = lambda s: [l.split('|') for l in s.strip().splitlines()]
@@ -232,6 +232,24 @@ RID = [dict(fr=f, ar=a, answer=BY[w]['id'], wrong=[BY[x]['id'] for x in o]) for 
 WAGON_EXTRA = ['1f469-200d-1f3eb', '1f468-200d-1f3eb', '1f524', '1f444', '1f399', '1f4da', '270d', '1f9e0', '1f4ac', '1f3ae', '1f30d', '1f310', '1f3c6', '1f501', '1f4c5', '2699', '2b50', '1f3c5', '1f947', '1f98a', '1f43c', '1f42f', '1f438', '1f984', '1f680', '1f333', '1f33a', '1f422', '1f981', '1f989', '1f468-200d-1f469-200d-1f466', '1f4d6', '1f9e9', '1f50d', '1f3af', '1f5fa', '1f3a7', '1f4a1', '1f4f1', '1f393', '1f512', '1f3b1', '2753', '1f41f', '1f9d1-200d-1f3a4', '2705', '1f4dd', '1f46a', '1f30a', '1f30c']
 for e in WAGON_EXTRA: img(e)
 
+# Classe virtuelle : ajoutée après les leçons, qui restent identiques.
+WORDS += K.NEW_WORDS
+def class_images(x):
+    if isinstance(x, dict):
+        for i in x.get('images', []): img(i)
+        if isinstance(x.get('image'), str): img(x['image'])
+        for v in x.values(): class_images(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x: class_images(v)
+class_images([K.CLASSES, K.PHRASES, K.NEW_WORDS])
+def class_texts():
+    """Textes que le professeur ou la professeure peut dire en classe : enregistrés avec les deux voix."""
+    t = set(K.texts())
+    for w in WORDS: t |= {w['display'], w['exampleFr']}
+    for d in DG: t |= {u['fr'] for u in d['turns'][:1]} | {d['turns'][0]['answers'][0]}
+    for x in TX: t |= {s['fr'] for s in x['sentences']}
+    return {x.strip() for x in t} | {k for k in SPECIAL if k.startswith('sound:')}
+
 def world(dl):
     from shapely.geometry import shape
     from babel import Locale; import pycountry
@@ -307,6 +325,7 @@ def speech_texts(C, tun):
             if s['type'] == 'order': add(s['promptFr'])
             for f in s.get('forms', []): add(f)
             for o in s.get('options', []): add(o.get('say'))
+    for u in class_texts(): add(u)
     for u in B.UI_SPEECH.strip().splitlines(): add(u)
     for c in C: add(c['fr']); add(c['capitalFr'])
     for g in tun: add(g['fr'])
@@ -314,21 +333,23 @@ def speech_texts(C, tun):
     return sorted(t)
 
 V = None
+VOICES = {'f': ('audio', '/siwis/vits-piper-fr_FR-siwis-medium/fr_FR-siwis-medium.onnx', None), 'm': ('audio_m', '/upmc/vits-piper-fr_FR-upmc-medium/fr_FR-upmc-medium.onnx', 1)}
 def synth(job):
     global V
-    k, text, ipa, dl = job; p = f'{OUT}/audio/{k}.ogg'
+    k, text, ipa, dl, voice = job; folder, onnx, who = VOICES[voice]; p = f'{OUT}/{folder}/{k}.ogg'
     if os.path.exists(p): return
     import numpy as np, warnings; warnings.filterwarnings('ignore')
     from piper_tts import PiperVoice, SynthesisConfig
     if V is None:
         os.sched_setaffinity(0, {os.getpid() % os.cpu_count()})  # un fil par processus
-        V = PiperVoice.load(dl + '/siwis/vits-piper-fr_FR-siwis-medium/fr_FR-siwis-medium.onnx')
-    sr = V.config.sample_rate; short = len(text) < 14
-    cfg = SynthesisConfig(length_scale=1.5 if ipa else 1.28 if short else 1.18, noise_w_scale=.6)
-    if ipa: a = V.phoneme_ids_to_audio(V.phonemes_to_ids(['ˈ'] + [c for c in __import__('unicodedata').normalize('NFD', ipa)] + ['.']), cfg)
+        V = {}
+    if voice not in V: V[voice] = PiperVoice.load(dl + onnx)
+    voice = V[voice]; sr = voice.config.sample_rate; short = len(text) < 14
+    cfg = SynthesisConfig(speaker_id=who, length_scale=1.5 if ipa else 1.28 if short else 1.18, noise_w_scale=.6)
+    if ipa: a = voice.phoneme_ids_to_audio(voice.phonemes_to_ids(['ˈ'] + [c for c in __import__('unicodedata').normalize('NFD', ipa)] + ['.']), cfg)
     else:
         t = text if text[-1] in '.!?»' else text + '.'
-        a = np.concatenate([np.concatenate([c.audio_float_array, np.zeros(int(sr * .12), np.float32)]) for c in V.synthesize(t, cfg)])
+        a = np.concatenate([np.concatenate([c.audio_float_array, np.zeros(int(sr * .12), np.float32)]) for c in voice.synthesize(t, cfg)])
     a = a / max(1e-3, float(np.abs(a).max())) * .85
     idx = np.where(np.abs(a) > .015)[0]; a = a[max(0, idx[0] - int(.06 * sr)):idx[-1] + int(.15 * sr)]
     a = np.concatenate([np.zeros(int(.05 * sr), np.float32), a])
@@ -344,6 +365,10 @@ def images(dl):
         if re.match(r'n\d+$', e):
             im = Image.new('RGBA', (320, 320)); d = ImageDraw.Draw(im); col = ['#1F6FB5', '#D9563B', '#2E8B6F', '#8A5AB8', '#C98512'][int(e[1:]) % 5]
             d.ellipse((10, 10, 310, 310), fill=col); f = ImageFont.truetype(dl + '/fonts/Andika-Bold.ttf', 170); d.text((160, 165), e[1:], fill='white', font=f, anchor='mm')
+        elif e == 'boule':
+            im = Image.new('RGBA', (960, 960)); d = ImageDraw.Draw(im); d.ellipse((60, 60, 900, 900), fill='#C8372D')
+            for i in range(60): k = i / 60; d.ellipse((60 + 300 * k * .6, 60 + 260 * k * .6, 900 - 420 * k, 900 - 460 * k), fill=(200 + int(38 * k), 55 + int(60 * k), 45 + int(50 * k)))
+            d.ellipse((270, 220, 430, 340), fill='#FFE3DC'); im = im.resize((320, 320), Image.LANCZOS)
         elif e == 'table':
             im = Image.new('RGBA', (320, 320)); d = ImageDraw.Draw(im)
             for x in (62, 238): d.rounded_rectangle((x, 140, x + 22, 285), 8, fill='#8A5A33')
@@ -363,7 +388,7 @@ def images(dl):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--dl', required=True); ap.add_argument('--only', default='json,world,img,audio'); a = ap.parse_args(); on = a.only.split(',')
-    for d in ('content', 'audio'): os.makedirs(f'{OUT}/{d}', exist_ok=True)
+    for d in ('content', 'audio', 'audio_m'): os.makedirs(f'{OUT}/{d}', exist_ok=True)
     if 'world' in on: C, tun = world(a.dl)
     else: w = json.load(open(OUT + '/content/world.json')); C, tun = w['countries'], w['governorates']
     tf = os.path.join(ROOT, 'tools/content/timings.json')
@@ -372,14 +397,16 @@ def main():
         for t in TX:
             for s in t['sentences']:
                 if key(s['fr']) in T: s['wordStartsMs'] = T[key(s['fr'])]
-    pack = dict(schema=1, id='base', version=1, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS)
+    pack = dict(schema=1, id='base', version=2, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES)
     json.dump(pack, open(OUT + '/content/base.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    texts = speech_texts(C, tun); jobs = [(key(t), t, None, a.dl) for t in texts] + [(key(k), k, v, a.dl) for k, v in SPECIAL.items()]
+    texts = speech_texts(C, tun); jobs = [(key(t), t, None, a.dl, 'f') for t in texts] + [(key(k), k, v, a.dl, 'f') for k, v in SPECIAL.items()]; men = [(key(t), t, SPECIAL.get(t), a.dl, 'm') for t in sorted(class_texts())]
     json.dump({j[0]: j[1] for j in jobs}, open(os.path.join(ROOT, 'tools/content/audio_index.json'), 'w'), ensure_ascii=False, indent=0)
-    print({k: len(pack[k]) for k in ('words', 'phrases', 'letters', 'sounds', 'texts', 'dialogues', 'riddles', 'lessons')}, 'audios', len(jobs), 'pays', len(C), 'images', len(IMAGES))
+    print({k: len(pack[k]) for k in ('words', 'phrases', 'letters', 'sounds', 'texts', 'dialogues', 'riddles', 'lessons')}, 'audios', len(jobs), 'voix d\'homme', len(men), 'pays', len(C), 'images', len(IMAGES))
     if 'img' in on: images(a.dl)
     if 'audio' in on:
-        for f in os.listdir(OUT + '/audio'):
-            if f[:-4] not in {j[0] for j in jobs}: os.remove(f'{OUT}/audio/{f}')
-        with ProcessPoolExecutor(4) as x: list(x.map(synth, jobs, chunksize=20))
+        for d, js in (('audio', jobs), ('audio_m', men)):
+            keep = {j[0] for j in js}
+            for f in os.listdir(f'{OUT}/{d}'):
+                if f[:-4] not in keep: os.remove(f'{OUT}/{d}/{f}')
+        with ProcessPoolExecutor(4) as x: list(x.map(synth, jobs + men, chunksize=20))
 if __name__ == '__main__': main()

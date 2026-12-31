@@ -1,0 +1,35 @@
+{
+ "checked": 1460,
+ "to_listen": [
+  {
+   "voice": "audio",
+   "text": "la dent",
+   "similarity": 0.73
+  },
+  {
+   "voice": "audio_m",
+   "text": "Où est la poule ?",
+   "similarity": 0.74
+  },
+  {
+   "voice": "audio_m",
+   "text": "le gant",
+   "similarity": 0.67
+  },
+  {
+   "voice": "audio_m",
+   "text": "le kiwi",
+   "similarity": 0.53
+  },
+  {
+   "voice": "audio_m",
+   "text": "Une roue.",
+   "similarity": 0.55
+  },
+  {
+   "voice": "audio_m",
+   "text": "la fleur",
+   "similarity": 0.71
+  }
+ ]
+}

@@ -3,7 +3,9 @@
 | Élément | Source | Licence |
 |---|---|---|
 | Leçons, textes, dialogues, exercices, traductions | originaux, écrits pour l'application | à relire par un enseignant |
-| Voix française | Piper `fr_FR-siwis-medium`, corpus SIWIS | CC BY 4.0 |
+| Voix de femme | Piper `fr_FR-siwis-medium`, corpus SIWIS | CC BY 4.0 |
+| Voix d'homme (classe virtuelle) | Piper `fr_FR-upmc-medium`, locuteur Pierre, corpus UPMC Pierre | CC BY-SA 4.0 : les enregistrements de `assets/audio_m` se partagent sous la même licence |
+| Professeurs dessinés, tableau, bouche | originaux, dessinés par le code | |
 | Images | Noto Emoji, Google | Apache 2.0 et SIL OFL 1.1 |
 | Drapeaux | region-flags | domaine public |
 | Cartes | Natural Earth | domaine public |
