@@ -24,12 +24,14 @@ private val Line = Color(0xFF3A2620)
 /** Professeur dessiné à la volée, sans vidéo : la bouche suit la voix, le bras montre le tableau. [mouth] va de 0 à 1. */
 @Composable fun TeacherFigure(id: String, mouth: Float, mood: Mood, gesture: Gesture, moving: Boolean, description: String, modifier: Modifier = Modifier, round: Boolean = false) {
     var blink by remember { mutableStateOf(false) }; if (moving) LaunchedEffect(Unit) { while (true) { delay((2600..4800).random().toLong()); blink = true; delay(130); blink = false } }
-    val t = if (moving) rememberInfiniteTransition(label = "prof").animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing)), label = "temps").value else .25f
+    // Le temps n'est lu que dans le dessin, et par pas : une TV box modeste ne redessine pas tout 60 fois par seconde.
+    val time = remember { mutableFloatStateOf(.25f) }; val lively = gesture == Gesture.WAVE || gesture == Gesture.CLAP
+    if (moving) LaunchedEffect(lively) { while (true) { delay(if (lively) 33 else 100); time.floatValue = (android.os.SystemClock.uptimeMillis() % 1800) / 1800f } }
     val open by animateFloatAsState(mouth, tween(if (moving) 60 else 0), label = "bouche"); val spec = tween<Offset>(if (moving) 380 else 0)
-    val wave = if (moving) sin(t * 4 * PI).toFloat() else 0f
     val (l, r) = when (gesture) { Gesture.NONE -> Offset(24f, 142f) to Offset(76f, 142f); Gesture.WAVE -> Offset(24f, 142f) to Offset(90f, 52f); Gesture.POINT -> Offset(24f, 142f) to Offset(97f, 76f); Gesture.EAR -> Offset(24f, 142f) to Offset(80f, 56f); Gesture.CLAP -> Offset(44f, 112f) to Offset(56f, 112f); Gesture.OPEN -> Offset(6f, 104f) to Offset(94f, 104f) }
     val lh by animateOffsetAsState(l, spec, label = "main gauche"); val rh by animateOffsetAsState(r, spec, label = "main droite")
     Canvas(modifier.semantics { contentDescription = description }) {
+        val t = time.floatValue; val wave = if (moving) sin(t * 4 * PI).toFloat() else 0f
         val s = minOf(size.width / 104f, size.height / 164f); val flip = layoutDirection == LayoutDirection.Rtl
         withTransform({ if (flip) scale(-1f, 1f); translate((size.width - 104f * s) / 2 + 2 * s, size.height - 162f * s); scale(s, s, Offset.Zero) }) {
             drawOval(Color.Black.copy(alpha = .16f), Offset(12f, 154f), Size(76f, 8f)); val breathe = if (moving) sin(t * 2 * PI).toFloat() * .5f else 0f

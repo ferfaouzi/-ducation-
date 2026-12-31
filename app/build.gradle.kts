@@ -19,7 +19,7 @@ android {
     buildFeatures { compose = true; buildConfig = true }
     androidResources { noCompress += listOf("onnx", "ogg", "webp") }
     packaging { jniLibs { excludes += listOf("**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so"); useLegacyPackaging = true } }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "2g"; it.maxParallelForks = 3; providers.gradleProperty("shotSpec").orNull?.let { v -> it.systemProperty("shotSpec", v); it.outputs.upToDateWhen { false } }; it.systemProperty("shots", rootProject.file("build/shots").path); it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.SHORT } } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { it.maxHeapSize = "2g"; it.maxParallelForks = 3; providers.gradleProperty("shotSpec").orNull?.let { v -> it.systemProperty("shotSpec", v); it.outputs.upToDateWhen { false } }; it.systemProperty("shots", rootProject.file("build/shots").path); it.systemProperty("robolectric.graphicsMode", "NATIVE"); it.testLogging { events("failed"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } } } }
     lint { abortOnError = true; disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi"); textReport = true }
 }
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }

@@ -31,7 +31,7 @@ class ClassroomViewModel(private val app: Container, val id: String) : ViewModel
     init { viewModelScope.launch { profile = app.settings.now().profileId; open(true) } }
     private suspend fun open(resume: Boolean) { val lib = app.content.lib(); val cat = ClassCatalog(lib, app.content::hasAudio); val s = cat.find(id); if (s == null) { missing = true; return }; val all = app.dao.lessonsNow(profile); val step = all.find { it.lessonId == id }?.step ?: 0
         val before = all.filter { it.done && isClass(it.lessonId) && it.lessonId != id }.maxByOrNull { it.updatedAt }?.let { cat.find(it.lessonId) }
-        val known = (s.wordIds + (before?.wordIds ?: emptyList())).mapNotNull { lib.wordById[it] }; val seed = Random(System.nanoTime())
+        val known = (s.wordIds + (before?.wordIds ?: emptyList())).mapNotNull { lib.wordById[it] }; val seed = chance()
         engine = ClassroomEngine(s, lib.classPhrases, lib.words, before?.recall ?: emptyList(), { cat.quiz.question(known.ifEmpty { lib.words.filter { it.level == 1 } }, seed) }, app.settings.now().shortClass, if (resume) s.beats.getOrNull(step)?.id?.takeIf { step > 0 } else null, seed)
         session = s; saved = 0; token = -1; done = false; checkpoint = null; send(ClassEvent.Start) }
     fun restart() { viewModelScope.launch { open(false) } }
@@ -51,5 +51,6 @@ class ClassroomViewModel(private val app: Container, val id: String) : ViewModel
     fun second() { if (view.state == ClassState.PAUSED || done) return; pending++; if (pending >= 15) flush() }
     private fun flush() { val s = pending; pending = 0; if (s > 0) app.scope.launch { app.progress.addTime(profile, s) } }
     override fun onCleared() { flush(); app.speaker.stop(); app.coach.stop() }
-    companion object { /** Une séance finie vaut toujours au moins une étoile. */ fun stars(r: List<ClassResult>): Int { val g = r.filter { it.ok != null }; val k = g.count { it.ok == true && it.help <= 1 }; return when { g.size >= 3 && k >= g.size * .8 -> 3; g.isNotEmpty() && k >= g.size * .5 -> 2; else -> 1 } } }
+    companion object { /** Remplacé par les tests pour rejouer la même séance. */ var chance: () -> Random = { Random(System.nanoTime()) }
+        /** Une séance finie vaut toujours au moins une étoile. */ fun stars(r: List<ClassResult>): Int { val g = r.filter { it.ok != null }; val k = g.count { it.ok == true && it.help <= 1 }; return when { g.size >= 3 && k >= g.size * .8 -> 3; g.isNotEmpty() && k >= g.size * .5 -> 2; else -> 1 } } }
 }
