@@ -8,7 +8,7 @@ android {
     namespace = "tn.monfrancais.intelligent"
     compileSdk = 36
     defaultConfig {
-        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 2; versionName = "1.1.0"
+        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 3; versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Un APK par type de processeur, et un APK universel si l'on ne sait pas lequel prendre. -Px86 ajoute les émulateurs Android TV 32 bits.

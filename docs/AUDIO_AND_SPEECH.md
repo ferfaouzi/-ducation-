@@ -2,7 +2,7 @@
 
 ## Écouter
 
-2 016 enregistrements Opus avec la voix de femme Piper `fr_FR-siwis-medium`, et 730 avec la voix d'homme `fr_FR-upmc-medium` (Pierre) pour la classe virtuelle. Sans fichier pour l'homme, la voix de femme prend le relais. Le nom du fichier est dérivé du texte (`audioKey`), donc aucune table ne peut se désynchroniser. Un test vérifie que chaque lettre, son, mot, exemple, phrase, réponse et consigne lue a son fichier. Pour un contenu importé, la synthèse du système prend le relais. L'arabe est lu seulement si l'appareil possède une voix arabe.
+2 451 enregistrements Opus avec la voix de femme Piper `fr_FR-siwis-medium`, et 1 170 avec la voix d'homme `fr_FR-upmc-medium` (Pierre) pour la classe virtuelle. Sans fichier pour l'homme, la voix de femme prend le relais. Le nom du fichier est dérivé du texte (`audioKey`), donc aucune table ne peut se désynchroniser. Un test vérifie que chaque lettre, son, mot, exemple, phrase, réponse et consigne lue a son fichier. Pour un contenu importé, la synthèse du système prend le relais. L'arabe est lu seulement si l'appareil possède une voix arabe.
 
 622 phrases ont été relues par le moteur vocal ; 12 sont à réécouter par une personne (`audio_check.json`). Les sons isolés n'ont pas été contrôlés à l'oreille.
 

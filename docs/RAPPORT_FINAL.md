@@ -1,4 +1,4 @@
-# Rapport final, version 1.1.0
+# Rapport final, version 1.2.0
 
 Les essais ont eu lieu sur ordinateur et sur émulateur. **Rien n'a encore été essayé sur un téléphone ou une TV réels, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
@@ -18,11 +18,11 @@ Tests automatiques ou émulateur.
 | Liaison TV-téléphone chiffrée | TERMINÉ ET TESTÉ sur une seule machine ; deux appareils : IMPLÉMENTÉ, NON TESTÉ |
 | Rapport PDF français et arabe | TERMINÉ ET TESTÉ (fichier produit) |
 
-### Classe virtuelle (1.1.0)
+### Classe virtuelle (1.1.0, puis 13 séances en 1.2.0)
 
 | Fonction | Statut |
 |---|---|
-| Deux séances complètes, 10 phases, 5 niveaux d'aide, 12 demandes de l'enfant | TERMINÉ ET TESTÉ (moteur et écrans simulés) |
+| Treize séances complètes, 10 phases, 5 niveaux d'aide, 12 demandes de l'enfant | TERMINÉ ET TESTÉ (moteur et écrans simulés), contenu non relu par un enseignant |
 | Professeur animé, tableau, sous-titres, arabe ou tunisien, voix de femme et d'homme | TERMINÉ ET TESTÉ |
 | Mouvement de la bouche | PARTIEL : suit le volume de la voix, pas la forme de chaque son |
 | Séances de vocabulaire assemblées depuis les leçons | IMPLÉMENTÉ, contenu non relu |

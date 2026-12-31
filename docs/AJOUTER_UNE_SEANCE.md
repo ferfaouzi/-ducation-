@@ -12,7 +12,7 @@ Une séance est une donnée. Aucune ligne de Kotlin n'est nécessaire.
 ```json
 { "schema": 1, "id": "mon_pack", "version": 1, "titleFr": "Mes séances", "titleAr": "حصصي",
   "classes": [ {
-    "id": "classe_an", "version": 1, "titleFr": "Le son AN", "titleAr": "الصوت AN",
+    "id": "classe_exemple", "version": 1, "titleFr": "Le son AN", "titleAr": "الصوت AN",
     "level": 2, "minutes": 12, "image": "1f9c1",
     "objectiveFr": "Entendre et dire le son « an »", "objectiveAr": "أسمع الصوت an وأنطقه",
     "prerequisites": ["classe_ou"],

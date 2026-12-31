@@ -1,5 +1,8 @@
 # Journal
 
+## 1.2.0
+La classe virtuelle passe de 2 à 13 séances écrites : les sons ON, AN, IN, OI et CH, « Ma famille », « Mon cartable et ma classe », « Au marché », la lecture « Lina et son chat », « Ma première dictée » et « J'écris mon premier texte ». 875 enregistrements ajoutés, voix de femme et voix d'homme. Corrigé : un mot dit sans son petit article (« poisson » pour « un poisson ») était compté comme une réponse entière ; sur les petits téléphones, les étiquettes du tableau étaient coupées.
+
 ## 1.1.0
 Ma classe virtuelle, dans la même application : professeur ou professeure animés, tableau vert, séances guidées par la voix, 5 niveaux d'aide, demandes de l'enfant, reprise, carnet de progrès, réglages pour les parents. Deux séances écrites en entier (« Le son OU », « Je me présente ») et des séances de vocabulaire assemblées à partir des leçons. Voix d'homme ajoutée. Corrigé : une image pouvait rester à l'écran quand la suivante la remplaçait.
 

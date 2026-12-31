@@ -1,10 +1,15 @@
 {
- "checked": 1460,
+ "checked": 2347,
  "to_listen": [
   {
    "voice": "audio",
    "text": "la dent",
    "similarity": 0.73
+  },
+  {
+   "voice": "audio",
+   "text": "L'orange est ronde.",
+   "similarity": 0.69
   },
   {
    "voice": "audio_m",
@@ -25,6 +30,21 @@
    "voice": "audio_m",
    "text": "Une roue.",
    "similarity": 0.55
+  },
+  {
+   "voice": "audio_m",
+   "text": "Une lune.",
+   "similarity": 0.73
+  },
+  {
+   "voice": "audio_m",
+   "text": "une orange",
+   "similarity": 0.71
+  },
+  {
+   "voice": "audio_m",
+   "text": "Un gant.",
+   "similarity": 0.67
   },
   {
    "voice": "audio_m",

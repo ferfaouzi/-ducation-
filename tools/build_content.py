@@ -9,7 +9,8 @@ import argparse, hashlib, json, os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'content'))
-import data1 as A, data2 as B, classe as K
+import data1 as A, data2 as B, classe as K, classe2 as K2
+K.CLASSES += K2.SUITE
 OUT = os.path.join(ROOT, 'app/src/main/assets')
 key = lambda s: hashlib.sha1(s.strip().encode()).hexdigest()[:12]
 rows = lambda s: [l.split('|') for l in s.strip().splitlines()]
@@ -333,6 +334,8 @@ def speech_texts(C, tun):
     return sorted(t)
 
 V = None
+# Mots courts que la voix d'homme dit mal : l'application prend la voix de femme.
+FEMALE_ONLY = {'quatre', 'l\'oiseau', 'cinq', 'recycler', 'août', 'l\'œil', 'triste'}
 VOICES = {'f': ('audio', '/siwis/vits-piper-fr_FR-siwis-medium/fr_FR-siwis-medium.onnx', None), 'm': ('audio_m', '/upmc/vits-piper-fr_FR-upmc-medium/fr_FR-upmc-medium.onnx', 1)}
 def synth(job):
     global V
@@ -397,9 +400,9 @@ def main():
         for t in TX:
             for s in t['sentences']:
                 if key(s['fr']) in T: s['wordStartsMs'] = T[key(s['fr'])]
-    pack = dict(schema=1, id='base', version=2, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES)
+    pack = dict(schema=1, id='base', version=3, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES)
     json.dump(pack, open(OUT + '/content/base.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-    texts = speech_texts(C, tun); jobs = [(key(t), t, None, a.dl, 'f') for t in texts] + [(key(k), k, v, a.dl, 'f') for k, v in SPECIAL.items()]; men = [(key(t), t, SPECIAL.get(t), a.dl, 'm') for t in sorted(class_texts())]
+    texts = speech_texts(C, tun); jobs = [(key(t), t, None, a.dl, 'f') for t in texts] + [(key(k), k, v, a.dl, 'f') for k, v in SPECIAL.items()]; men = [(key(t), t, SPECIAL.get(t), a.dl, 'm') for t in sorted(class_texts()) if t not in FEMALE_ONLY]
     json.dump({j[0]: j[1] for j in jobs}, open(os.path.join(ROOT, 'tools/content/audio_index.json'), 'w'), ensure_ascii=False, indent=0)
     print({k: len(pack[k]) for k in ('words', 'phrases', 'letters', 'sounds', 'texts', 'dialogues', 'riddles', 'lessons')}, 'audios', len(jobs), 'voix d\'homme', len(men), 'pays', len(C), 'images', len(IMAGES))
     if 'img' in on: images(a.dl)

@@ -26,12 +26,12 @@ def job(j):
     if os.path.exists(tmp): os.remove(tmp)
     return folder, text, first, best
 if __name__ == '__main__':
-    ap = argparse.ArgumentParser(); ap.add_argument('--dl', required=True); ap.add_argument('--model', required=True); a = ap.parse_args(); z = a.model.rstrip('/') + '/'
-    idx = json.load(open(W.ROOT + '/tools/content/audio_index.json')); keys = sorted(f[:-4] for f in os.listdir(W.A + '/audio_m')); jobs = [(f, k, idx[k], z, a.dl) for f in VOICES for k in keys if ':' not in idx[k][:7]]
+    ap = argparse.ArgumentParser(); ap.add_argument('--dl', required=True); ap.add_argument('--model', required=True); ap.add_argument('--after', type=float, default=0, help='seulement les fichiers écrits après cette date (secondes)'); a = ap.parse_args(); z = a.model.rstrip('/') + '/'
+    idx = json.load(open(W.ROOT + '/tools/content/audio_index.json')); keys = sorted(f[:-4] for f in os.listdir(W.A + '/audio_m')); jobs = [(f, k, idx[k], z, a.dl) for f in VOICES for k in keys if ':' not in idx[k][:7] and os.path.getmtime(f'{W.A}/{f}/{k}.ogg') > a.after]
     with ProcessPoolExecutor(3) as x: R = list(x.map(job, jobs, chunksize=6))
-    for f in VOICES: r = [q for q in R if q[0] == f]; print(f, len(r), 'moyenne', round(sum(q[2] for q in r) / len(r), 3), '->', round(sum(q[3] for q in r) / len(r), 3))
+    for f in VOICES: r = [q for q in R if q[0] == f]; print(f, len(r), 'moyenne', round(sum(q[2] for q in r) / max(1, len(r)), 3), '->', round(sum(q[3] for q in r) / max(1, len(r)), 3))
     for q in R:
         if q[3] < .75: print(q)
     best = {(f, t): b for f, t, _, b in R}
     for f, k, t, *_ in jobs:   # mot trop flou dit par l'homme et clair dit par la femme : l'application prend alors la voix de femme
-        if f == 'audio_m' and best[f, t] < .5 and best['audio', t] >= .75: os.remove(f'{W.A}/{f}/{k}.ogg'); print('voix de femme :', t)
+        if f == 'audio_m' and best[f, t] < .5 and best.get(('audio', t), 0) >= .75: os.remove(f'{W.A}/{f}/{k}.ogg'); print('voix de femme :', t)

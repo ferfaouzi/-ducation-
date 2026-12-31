@@ -2,6 +2,26 @@
 
 Module ajouté à l'application existante, dans le même APK (version 1.1.0). Rien n'a été retiré. Les 167 leçons sont restées identiques, vérifié par comparaison du fichier de contenu avant et après.
 
+## Les 13 séances, dans l'ordre
+
+| | Séance | Ce que l'enfant apprend |
+|---|---|---|
+| 1 | Le son OU | loup, roue, poule, boule |
+| 2 | Je me présente | nom, âge, ville |
+| 3 | Le son ON | « Le mouton est dans la maison. » |
+| 4 | Le son AN | an ou en, « L'éléphant mange une orange. » |
+| 5 | Le son IN | in ou ain, « Le lapin mange du pain. » |
+| 6 | Le son OI | « L'oiseau regarde le poisson. » |
+| 7 | Le son CH | « Le chat est sur la chaise. » |
+| 8 | Ma famille | mon, ma, « Voici ma famille. » |
+| 9 | Mon cartable et ma classe | il y a, demander avec « s'il te plaît » |
+| 10 | Au marché | je voudrais, c'est combien ? |
+| 11 | Je lis : Lina et son chat | lire quatre phrases et répondre |
+| 12 | Ma première dictée | quatre mots, deux phrases, majuscule et point |
+| 13 | J'écris mon premier texte | trois phrases, puis copie au cahier |
+
+Dans « Ma famille », l'enfant peut inventer une famille ; rien de ce qu'il dit n'est gardé.
+
 ## 1. Audit de l'existant
 
 | Besoin du cahier des charges | Avant | Décision |
@@ -57,7 +77,7 @@ Pas de compte, pas d'Internet, pas de service d'IA distant. La voix reste en mé
 
 - Le professeur suit une séance écrite à l'avance. Il répond aux 12 demandes prévues et aux questions sur les mots du dictionnaire, pas à une question libre quelconque.
 - L'application compare des mots reconnus. Elle ne mesure pas l'articulation et ne donne pas de note de prononciation. Un mot très court ou le son « ou » seul est souvent mal reconnu : après deux doutes, l'enfant peut toucher sa réponse ou appuyer sur « J'ai répété », ce qui n'est pas compté comme une réussite.
-- Seules deux séances sont écrites en entier. Les séances de vocabulaire sont assemblées automatiquement et signalées comme telles.
+- Treize séances sont écrites en entier. Aucune n'a été relue par un enseignant : elles suivent un ordre pédagogique courant, pas un texte officiel vérifié. Les séances de vocabulaire sont assemblées automatiquement et signalées comme telles.
 - L'explication arabe et tunisienne est écrite. Elle n'est pas dite à voix haute : aucune voix arabe n'est fournie.
 - Les voix sont des voix de synthèse. La voix d'homme est moins nette sur les mots isolés.
 - Contenu non relu par un enseignant tunisien, et aucun essai avec un enfant.

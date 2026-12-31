@@ -7,7 +7,7 @@
 4. Clé de signature et version release.
 
 ## Classe virtuelle
-- Après l'essai des deux premières séances par des enfants : écrire les sons « on », « an », « oi », « ch », puis la famille, l'école, la lecture d'un petit texte et la dictée.
+- Faire relire les 13 séances de classe par un enseignant et les essayer avec des enfants, puis écrire la suite : sons « j », « gn », « eu » et « ill », le corps, les vêtements, le temps qu'il fait, un deuxième texte.
 - Niveau 9 : écrire un petit texte avec le professeur.
 - Explication arabe dite à voix haute.
 

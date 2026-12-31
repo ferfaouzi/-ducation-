@@ -78,6 +78,8 @@ object AnswerJudge {
         if (h.isEmpty()) return Judgement(AnswerKind.UNCERTAIN)
         // Une faute de grammaire connue est cherchée au mot près, avant la ressemblance des sons : « un pomme » ressemble à « une pomme ».
         if (conf == null || conf >= .6f) a.errors.firstOrNull { French.words(it.text) == h }?.let { return Judgement(it.kind, it.line, rec.text) }
+        // Le mot seul, prévu comme début de réponse : on félicite et on demande le reste, même s'il ressemble déjà à la réponse entière (« poisson » et « un poisson »).
+        if (a.accept.none { French.words(it) == h }) a.partial.firstOrNull { it.text != "*" && French.words(it.text) == h }?.let { return Judgement(AnswerKind.PARTIAL, it.line, rec.text) }
         val best = a.accept.mapIndexed { i, t -> i to said(t, rec) }
         best.firstOrNull { it.second.verdict == Verdict.SUCCESS }?.let { (i, r) -> return Judgement(if (i == 0) AnswerKind.CORRECT else AnswerKind.CORRECT_OTHER, null, rec.text, r) }
         a.frames.forEach { f -> val s = French.words(f.start); if (h.size > s.size && said(f.start, rec).verdict == Verdict.SUCCESS && (f.end == null || said(f.end, rec).verdict == Verdict.SUCCESS) && (!f.number || h.any { it in numbers })) return Judgement(AnswerKind.CORRECT, null, rec.text) }

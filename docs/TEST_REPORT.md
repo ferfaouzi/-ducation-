@@ -32,10 +32,11 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 ## Classe virtuelle
 
 - **Moteur** : séances entières avec réussite, erreurs, doutes, silences ou micro absent ; 5 niveaux d'aide ; faute connue (« un poule »), réponse partielle, réponse dite autrement ; 12 demandes de l'enfant ; pause et reprise ; doubles appuis ; des milliers d'actions au hasard sans état bloqué. Chaque phrase du professeur a sa traduction et ses deux voix.
+- **Les 13 séances** (1.2.0) : chacune est jouée en entier par le moteur ; chaque réponse prévue, réponse partielle et faute connue est soumise au correcteur, qui doit la juger comme prévu ; les séances forment une seule suite. Les écrans les plus chargés ont été regardés sur une TV 720p et un petit téléphone simulés. Les essais sur émulateur ci-dessous datent de la 1.1.0 et n'ont pas été refaits.
 - **Dans l'application, écrans simulés** : la séance « Le son OU » du début au diplôme sur une TV 1080p, avec la seule touche OK et le micro refusé ; quitter puis reprendre au même endroit ; correction à voix haute avec silence, « je n'ai pas compris », « un poule », « poule », « c'est une poule » (la voix y est remplacée par un texte connu) ; le prénom dit par l'enfant n'est ni enregistré ni exporté ; remise à zéro.
 - **Mise à jour**, sur Android 11 émulé (téléphone) : profil créé dans la version 1.0.0, version 1.1.0 installée par-dessus, profil et niveau gardés ; page de la classe, entrée en classe, passage en paysage sans plantage.
 - **Android TV 11 émulée**, 1080p, avec les seules touches de télécommande et le son réellement lu par Android : installation par-dessus la 1.0.0, premier démarrage, profil, accueil, page de la classe, début de la séance « Le son OU », mise en veille puis réveil : la séance est en pause, et OK la reprend. L'APK livré diffère de celui essayé par deux retouches : une protection contre un appui trop rapide sur « Parler », et la taille des réponses au tableau.
-- **Voix** : 1 460 enregistrements des deux voix relus par le moteur vocal, 6 à réécouter (`audio_check_classe.json`). 7 mots trop flous avec la voix d'homme sont dits par la voix de femme.
+- **Voix** : 2 347 enregistrements des deux voix relus par le moteur vocal, 10 à réécouter (`audio_check_classe.json`). 7 mots trop flous avec la voix d'homme sont dits par la voix de femme.
 
 ## Précision vocale
 
@@ -43,6 +44,8 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 
 ## Défauts trouvés par ces tests et corrigés
 
+- Classe (1.2.0) : « poisson » dit pour « un poisson » était compté comme une réponse entière. Trouvé en soumettant au correcteur toutes les réponses prévues ; l'enfant est maintenant félicité puis invité à ajouter le petit mot.
+- Classe (1.2.0) : étiquettes du tableau coupées sur un petit téléphone, et touche d'effacement coupée sur une TV 720p.
 - Classe : après une pause, OK remettait la séance en pause sans fin sur TV. Trouvé par GitHub Actions, reproduit, corrigé, puis 18 séances entières rejouées avec des tirages différents, toutes finies.
 - Le professeur saluait sans s'arrêter et faisait travailler l'appareil en continu. Un geste dure maintenant moins de trois secondes.
 - Classe : après une réponse, la sélection de la télécommande tombait sur « Pause » ; elle revient sur « Continuer ».
@@ -66,7 +69,7 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 | Élément | Créé | Contrôle automatique | Relecture humaine |
 |---|---|---|---|
 | 167 leçons, 220 mots, 70 phrases | oui | cohérence, traductions et audios présents | **à faire par un enseignant tunisien** |
-| 2 séances de classe, et les séances de vocabulaire assemblées | oui | validateur, séances jouées en entier | **à faire par un enseignant tunisien** |
+| 13 séances de classe, et les séances de vocabulaire assemblées | oui | validateur, séances jouées en entier | **à faire par un enseignant tunisien** |
 | Traductions arabes et aide en tunisien | oui | présence | **à faire** |
 | 2 746 enregistrements | oui | 622 phrases relues par le moteur, 12 à réécouter | **à faire, surtout les sons isolés** |
 | Statut du programme | 5 leçons alignées, 162 complémentaires, 0 officielle | affiché dans l'application | **à faire** |
