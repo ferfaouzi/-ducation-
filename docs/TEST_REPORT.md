@@ -1,18 +1,21 @@
 # Rapport de test
 
-Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décembre et n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun téléphone, aucune TV et aucun enfant réels n'ont participé.**
+Version 1.3.0, 1er janvier 2027. Les lignes marquées d'un autre numéro de version n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun appareil réel et aucun enfant n'ont participé aux essais de la 1.3.0.**
 
 ## Résultats
 
 | Série | Commande | Résultat |
 |---|---|---|
-| Moteur pédagogique, contenus, protocole | `:domain:test` | 53 réussis, dont 20 pour la classe virtuelle |
-| Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 15 réussis |
+| Moteur pédagogique, contenus, protocole | `:domain:test` | 86 réussis |
+| Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 16 réussis |
 | Classe virtuelle dans l'application | ClassTest | 4 réussis |
+| Compréhension, professeur, cahier, photo entre téléphone et TV | ExtensionTest | 7 réussis |
 | Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis |
 | Écrans téléphone et tablette | ScreensTouchTest | 6 réussis, 6 sans objet (télécommande) |
 | Parler, être corrigé | SpeakingTest | 1 réussi |
-| Analyse statique | `:app:lintDebug` | 0 erreur, 17 avertissements |
+| Analyse statique | `:app:lintDebug` | 0 erreur, 22 avertissements |
+| Sur Android TV 9 émulé, lecture du cahier | InkTest | 2 réussis |
+| Sur Android TV 9 émulé, ouverture de tous les écrans | EveryScreenTest | TOUSECRANS |
 | Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
 | Sur Android TV 11 émulé (1080p), 1.0.0 | parcours manuel à la télécommande | réussi après correction |
 | GitHub Actions | tests, lint et APK optimisé | réussi le 31 décembre 2026 (run 52993346640) ; partie « clé de signature » non testée |
@@ -28,6 +31,15 @@ Version 1.1.0, 31 décembre 2026. Les lignes marquées 1.0.0 datent du 28 décem
 - **Version optimisée** (celle livrée), sur Android 11 émulé : installation, choix de la langue, profil, niveau, accueil, trois étapes de la première leçon, demande d'autorisation du micro, message de silence, moteur vocal chargé en mémoire (330 Mo pour l'application). La reconnaissance d'une phrase n'a été faite que dans la version de développement, qui a le même code non réduit.
 - **Android TV émulé**, avec la version optimisée et les seules touches de télécommande : lancement depuis l'entrée TV, langue, profil, clavier TV, niveau, accueil, première leçon jusqu'à l'étape du micro, autorisation, écoute, message de silence. L'image TV disponible est en x86 : l'APK a été construit pour ce processeur avec le même code.
 - **Contraste** : au moins 4,5:1 sur les 10 thèmes.
+
+## Classe intelligente (1.3.0)
+
+- **Sens des mots** : chaque mot des contenus et chaque consigne écrite dans un écran a son sens ; les sens changent avec la phrase ; la question à trou ne cache que le mot demandé. Contrôle de présence, pas de justesse : un enseignant doit relire.
+- **Écrans** : ouvrir « Je comprends », une fiche, revenir à la leçon ; mot cherché remis en révision le lendemain ; les trois modes.
+- **Cahier** : photos fabriquées avec angle, ombre, flou, lignes. Les photos sombres, floues, coupées, trop loin ou vides sont refusées. 13 lettres isolées sur 13 lues. Avec de la cursive très déformée et des lignes, 6 phrases sur 12 : l'application dit alors qu'elle n'est pas sûre et ne compte pas de faute.
+- **Vrai moteur sur Android TV 9 émulé** : « Je mange une pomme. » lu correctement, page vide refusée. 139 s par ligne sans accélération matérielle, sans rapport avec un appareil réel.
+- **Téléphone et TV** : demande, refus d'une photo floue, nouvelle photo, résultat et image de plus de 64 Ko reçus. Une seule machine, photo remplacée par une image connue.
+- **Voix** : 2 487 enregistrements de la classe relus par le moteur vocal, 10 à réécouter.
 
 ## Classe virtuelle
 
@@ -48,6 +60,9 @@ TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parle
 
 ## Défauts trouvés par ces tests et corrigés
 
+- 1.3.0 : chercher « قط » dans le dictionnaire donnait « chats » avant « le chat ». Les pluriels sont maintenant signalés.
+- 1.3.0 : les consignes du cahier étaient expliquées mot à mot, sans traduction de la phrase entière.
+- 1.3.0 : le modèle de lecture était exclu du dépôt ; la version construite par GitHub ne l'aurait pas contenu.
 - Classe (1.2.0) : « poisson » dit pour « un poisson » était compté comme une réponse entière. Trouvé en soumettant au correcteur toutes les réponses prévues ; l'enfant est maintenant félicité puis invité à ajouter le petit mot.
 - Classe (1.2.0) : étiquettes du tableau coupées sur un petit téléphone, et touche d'effacement coupée sur une TV 720p.
 - Classe : après une pause, OK remettait la séance en pause sans fin sur TV. Trouvé par GitHub Actions, reproduit, corrigé, puis 18 séances entières rejouées avec des tirages différents, toutes finies.
@@ -61,6 +76,7 @@ TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parle
 
 ## Non testé
 
+- une vraie photo de cahier, une vraie écriture d'enfant, l'appareil photo lui-même, deux vrais appareils reliés ;
 - la classe virtuelle avec un enfant, et la durée réelle d'une séance ;
 - micro réel, casque Bluetooth, micro de télécommande, micro USB ;
 - vitesse et mémoire sur un appareil réel ;
@@ -72,8 +88,8 @@ TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parle
 
 | Élément | Créé | Contrôle automatique | Relecture humaine |
 |---|---|---|---|
-| 167 leçons, 220 mots, 70 phrases | oui | cohérence, traductions et audios présents | **à faire par un enseignant tunisien** |
+| 189 leçons, 221 mots, 70 phrases | oui | cohérence, traductions et audios présents | **à faire par un enseignant tunisien** |
 | 13 séances de classe, et les séances de vocabulaire assemblées | oui | validateur, séances jouées en entier | **à faire par un enseignant tunisien** |
 | Traductions arabes et aide en tunisien | oui | présence | **à faire** |
-| 2 746 enregistrements | oui | 622 phrases relues par le moteur, 12 à réécouter | **à faire, surtout les sons isolés** |
-| Statut du programme | 5 leçons alignées, 162 complémentaires, 0 officielle | affiché dans l'application | **à faire** |
+| 4 697 enregistrements | oui | 2 487 relus par le moteur, 10 à réécouter | **à faire, surtout les sons isolés** |
+| Statut du programme | 5 leçons alignées, 184 complémentaires, 0 officielle | affiché dans l'application | **à faire** |
