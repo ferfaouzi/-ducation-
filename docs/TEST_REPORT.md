@@ -1,6 +1,6 @@
 # Rapport de test
 
-Version 1.3.0, 1er janvier 2027. Les lignes marquées d'un autre numéro de version n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun appareil réel et aucun enfant n'ont participé aux essais de la 1.3.0.**
+Version 1.3.1, 1er janvier 2027. Les lignes marquées d'un autre numéro de version n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun appareil réel et aucun enfant n'ont participé aux essais de la 1.3.1.**
 
 ## Résultats
 
@@ -9,14 +9,15 @@ Version 1.3.0, 1er janvier 2027. Les lignes marquées d'un autre numéro de vers
 | Moteur pédagogique, contenus, protocole | `:domain:test` | 88 réussis |
 | Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 16 réussis |
 | Classe virtuelle dans l'application | ClassTest | 4 réussis |
-| Compréhension, professeur, cahier, photo entre téléphone et TV | ExtensionTest | 7 réussis |
-| Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis |
+| Compréhension, professeur, cahier, photo entre téléphone et TV | ExtensionTest | 9 réussis, dont la frappe lettre par lettre dans le dictionnaire |
+| Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis (3 d'abord en échec à cause du passage en arrière-plan, corrigés puis relancés seuls) |
 | Écrans téléphone et tablette | ScreensTouchTest | 6 réussis, 6 sans objet (télécommande) |
 | Parler, être corrigé | SpeakingTest | 1 réussi |
-| Analyse statique | `:app:lintDebug` | 0 erreur, 22 avertissements |
-| Sur Android TV 9 émulé, lecture du cahier | InkTest | 2 réussis |
+| Analyse statique | `:app:lintDebug`, 1.3.0 | 0 erreur, 22 avertissements |
+| Sur Android TV 9 émulé, lecture du cahier | InkTest, 1.3.0 | 2 réussis |
 | Sur Android TV 9 émulé, ouverture de tous les écrans | EveryScreenTest | réussi, 92 écrans et étapes |
 | Version optimisée 1.3.0 sur Android TV 9 émulé | installation par-dessus la version de développement, lancement, accueil | réussi |
+| Version optimisée 1.3.1 sur Android TV 9 émulé | dictionnaire ouvert à la télécommande, « a », « s » tapés au clavier TV, recherche validée | réussi ; plus long arrêt de l'affichage pendant la frappe : moins d'une seconde, sur un émulateur lent |
 | Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
 | Sur Android TV 11 émulé (1080p), 1.0.0 | parcours manuel à la télécommande | réussi après correction |
 | GitHub Actions | tests, lint et APK optimisé | réussi le 31 décembre 2026 (run 52993346640) ; partie « clé de signature » non testée |
@@ -59,7 +60,11 @@ Mesurée sur ordinateur avec des voix de synthèse adultes : 80 mots avec articl
 
 TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parler » s'affichaient, puis l'application se fermait en ouvrant « Bonjour ! ». Reproduit sur Android TV 9 émulé : `\p{IsArabic}` est refusé par les expressions régulières d'Android 9 (`PatternSyntaxException`). Les tests sur ordinateur et l'émulateur Android 11 l'acceptaient. Un nouveau test, `EveryScreenTest`, ouvre tous les écrans sur le système Android lui-même.
 
+Deuxième panne, 1er janvier 2027, version 1.3.0, signalée par Faouzi avec deux photos : l'application se ferme pendant la frappe dans le dictionnaire parlant. Sur Android TV 9 émulé, la même version a cessé de répondre dans cet écran dès les premières lettres ; la pile du fil de l'affichage montrait la recherche du dictionnaire. Android ferme une application qui ne répond plus pendant cinq secondes. La fermeture elle-même sur la TV de Faouzi n'a pas laissé de journal que nous ayons lu : la cause est donc déduite de cette reproduction. `EveryScreenTest` mesure maintenant aussi le plus long arrêt de l'affichage sur chaque écran.
+
 ## Défauts trouvés par ces tests et corrigés
+
+- 1.3.1 : la recherche du dictionnaire, les réponses du professeur et la préparation des séances se faisaient sur le fil de l'affichage. Le champ de recherche sortait aussi de l'écran quand une fiche s'ouvrait.
 
 - 1.3.0 : trouvé en regardant la version optimisée sur Android 9 : « lettre » voulait dire رسالة (courrier) même dans « la lettre A », et « je parle » était traduit à la 3e personne. Les verbes de tous les textes ont ensuite été relus dans leur phrase par Claude, pas par un enseignant.
 - 1.3.0 : chercher « قط » dans le dictionnaire donnait « chats » avant « le chat ». Les pluriels sont maintenant signalés.

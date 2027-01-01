@@ -113,6 +113,11 @@ class Library(private val packs: List<ContentPack>, disabledLessons: Set<String>
     /** Traduction naturelle, écrite à la main, de chaque phrase du contenu. */
     val translations: Map<String, String> by lazy { HashMap<String, String>().apply { frenchTexts { fr, ar -> if (!ar.isNullOrBlank()) putIfAbsent(fr.trim(), ar) } } }
     /** Phrases traduites qui contiennent un mot, rangées par forme de base : elles servent d'exemples. */
+    /** Textes et sens déjà simplifiés pour la recherche du professeur. */
+    val phraseKeys: List<Pair<String, String>> by lazy { translations.keys.filter { ' ' in it && it.length > 6 }.map { it to Tutor.plain(it) } }
+    val arabicKeys: List<Pair<Sense, String>> by lazy { glossary.senses.map { it to Tutor.plain(it.ar) } }
+    /** À appeler en arrière-plan : construit d'avance les index longs à préparer. */
+    fun warm() { glossary; sentencesByWord; phraseKeys; arabicKeys }
     private val sentencesByWord: Map<String, List<String>> by lazy { val out = HashMap<String, ArrayList<String>>(); translations.keys.filter { it.length in 8..70 && ' ' in it && it.last() in ".!?" }.sortedBy { kotlin.math.abs(it.length - 24) }.forEach { t -> glossary.read(t).mapNotNull { it.sense }.map { it.base ?: it.fr }.distinct().forEach { b -> out.getOrPut(b) { ArrayList() }.let { l -> if (l.size < 12) l += t } } }; out }
     /** Exemples pour un mot : d'abord ceux qui portent la même forme, du plus court au plus long. */
     fun examples(s: Sense, except: String? = null, limit: Int = 3): List<Line> { val own = s.word?.takeIf { it.exampleFr.isNotBlank() && !it.exampleAr.isNullOrBlank() }?.let { Line(it.exampleFr, it.exampleAr!!) }

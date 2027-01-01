@@ -1,5 +1,8 @@
 # Journal
 
+## 1.3.1
+Corrigé : l'application pouvait se fermer pendant la frappe dans le dictionnaire parlant, surtout sur une TV peu puissante. Chaque lettre lançait une recherche longue sur le fil de l'affichage. Les recherches du dictionnaire, du professeur et la préparation des séances se font maintenant en arrière-plan. Pendant la frappe, le dictionnaire montre une liste de mots ; la fiche s'ouvre quand on choisit un mot ou qu'on valide. Le champ reste en haut de l'écran.
+
 ## 1.3.0
 Ma classe intelligente : le bouton « Je comprends » explique chaque mot de l'écran en arabe et en tunisien, avec trois modes choisis par le parent ; dictionnaire parlant avec exemples, contraires, familles et conjugaison ; « Mon cahier » montre le geste de chaque lettre, donne copies, dictées et sujets, et lit la photo du cahier sans Internet ; depuis la TV, le téléphone relié sert d'appareil photo ; 10 histoires bilingues, 12 leçons de réflexion ; « Je demande au professeur » répond à 9 demandes. Écriture cursive remplacée par un modèle scolaire à boucles. Limites dans [CLASSE_INTELLIGENTE](CLASSE_INTELLIGENTE.md).
 

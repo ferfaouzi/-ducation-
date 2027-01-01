@@ -43,7 +43,8 @@ object Games {
         val good = lib.wordById[s.words.random(r)]!!; val bad = lib.words.filter { it.level == 1 && !contains(s, it) }.shuffled(r).take(2)
         return mix(Option(good.fr, say = good.display), bad.map { Option(it.fr, say = it.display) }, r) { o, c -> Choice("Quel mot contient le son « ${s.id} » ?", "أي كلمة فيها الصوت ${s.id}؟", o, c, say = "sound:${s.id}", skill = "sound:${s.id}") }
     }
-    private fun tokens(s: String) = Regex("[^ ]+(?: [?!:;])?").findAll(s).map { it.value }.toList()
+    private val token = Regex("[^ ]+(?: [?!:;])?")
+    private fun tokens(s: String) = token.findAll(s).map { it.value }.toList()
 
     /** [level] de 1 à 3 : plus de choix et des mots plus longs. */
     fun build(type: GameType, lib: Library, world: World?, level: Int, r: Random = Random.Default, count: Int = 6): List<Step> {

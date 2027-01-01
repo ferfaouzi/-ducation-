@@ -9,7 +9,7 @@ android {
     compileSdk = 36; ndkVersion = "28.2.13676358"
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" } }
     defaultConfig {
-        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 5; versionName = "1.3.0"
+        applicationId = "tn.monfrancais.intelligent"; minSdk = 24; targetSdk = 36; versionCode = 6; versionName = "1.3.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     // Un APK par type de processeur, et un APK universel si l'on ne sait pas lequel prendre. -Px86 ajoute les émulateurs Android TV 32 bits.

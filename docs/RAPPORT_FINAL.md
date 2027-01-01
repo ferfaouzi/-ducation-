@@ -1,6 +1,6 @@
-# Rapport final, version 1.3.0
+# Rapport final, version 1.3.1
 
-Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; **la 1.3.0 n'a encore été essayée sur aucun appareil réel, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
+Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; la 1.3.0 s'y ouvre aussi, mais s'est fermée pendant la frappe dans le dictionnaire. **La correction (1.3.1) n'a été essayée que sur émulateur, et jamais avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
 ## A. Terminé et testé
 
@@ -120,7 +120,7 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).
 
 ## P. Taille
-APK optimisés (1.3.0) : 183 Mo (arm64), 182 Mo (armv7), 217 Mo (universel). Le modèle vocal en représente environ 130.
+APK optimisés (1.3.1) : 183 Mo (arm64), 182 Mo (armv7), 217 Mo (universel). Le modèle vocal en représente environ 130.
 
 ## Q, R et S. Compilation, fichiers, installation
 Voir [BUILD_AND_INSTALL](BUILD_AND_INSTALL.md).

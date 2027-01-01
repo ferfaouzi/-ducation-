@@ -4,16 +4,17 @@ import java.text.Normalizer
 
 /** Normalisation du français et passage approximatif des lettres aux sons (règles, sans modèle). */
 object French {
-    private val apostrophes = Regex("[’`´]")
+    // Une seule fois : sur Android, créer une expression régulière coûte cher, et ces fonctions servent à des milliers de textes.
+    private val apostrophes = Regex("[’`´]"); private val notWord = Regex("[^\\p{L}\\p{M}'\\- ]"); private val spaces = Regex("\\s+"); private val accents = Regex("\\p{M}+"); private val points = Regex("[.!?,;:]")
     fun words(text: String): List<String> = text.lowercase().replace(apostrophes, "'").replace("œ", "oe")
-        .replace(Regex("[^\\p{L}\\p{M}'\\- ]"), " ").replace("-", " ").replace("'", "' ").split(Regex("\\s+")).filter { it.isNotBlank() && it != "'" }
+        .replace(notWord, " ").replace("-", " ").replace("'", "' ").split(spaces).filter { it.isNotBlank() && it != "'" }
 
-    fun stripAccents(s: String) = Normalizer.normalize(s.replace("œ", "oe").replace("Œ", "Oe"), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+    fun stripAccents(s: String) = Normalizer.normalize(s.replace("œ", "oe").replace("Œ", "Oe"), Normalizer.Form.NFD).replace(accents, "")
 
     /** Comparaison d'une réponse écrite : majuscules, espaces et ponctuation finale ne comptent pas, les accents comptent. */
     fun sameWriting(a: String, b: String) = clean(a) == clean(b)
     fun sameExceptAccents(a: String, b: String) = stripAccents(clean(a)) == stripAccents(clean(b))
-    private fun clean(s: String) = s.lowercase().replace(apostrophes, "'").replace("œ", "oe").replace(Regex("[.!?,;:]"), " ").trim().replace(Regex("\\s+"), " ")
+    private fun clean(s: String) = s.lowercase().replace(apostrophes, "'").replace("œ", "oe").replace(points, " ").trim().replace(spaces, " ")
 
     // Sons : voyelles a i o u(=ou) y(=u) e(=é) E(=è) @(=e) 2(=eu) O~ A~ E~ ; consonnes S(=ch) Z(=j) J(=gn) j w H
     private val exceptions = mapOf(

@@ -21,13 +21,15 @@ class SessionViewModel(private val app: Container, val kind: String, val id: Str
     var profile = 0L; private set; var seconds = 0L; private set; private var stepStart = System.currentTimeMillis(); private var pendingSeconds = 0L; private var saving: Job? = null
 
     init { viewModelScope.launch { profile = app.settings.now().profileId; val l = app.content.lib(); lib = l; start(l, true) } }
+    /** Préparer une séance peut être long sur une TV : pas sur le fil de l'affichage. */
+    private suspend fun <T> off(f: () -> T): T = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { f() }
     private suspend fun start(l: Library, resume: Boolean) {
         val steps: List<Step> = when (kind) {
             "lesson" -> { val x = l.lessonById[id]; lesson = x; titleFr = x?.titleFr ?: ""; titleAr = x?.titleAr ?: ""; x?.steps?.map { LessonRunner.shuffled(it, Random) } ?: emptyList() }
-            "game" -> { val g = GameType.valueOf(id); titleFr = g.fr; titleAr = g.ar; Games.build(g, l, app.content.world, level) }
-            "skill" -> { titleFr = "Je m'entraîne"; titleAr = "أتدرب"; Recommender(l).revision(id.split(",")) }
-            "sounds" -> { titleFr = "Mes sons difficiles"; titleAr = "الأصوات الصعبة"; val weak = app.dao.skillsNow(profile).map { it.state() }.filter { it.skill.startsWith("sound:") && it.rate < .75f }.sortedBy { it.rate }.take(3); Recommender(l).revision(weak.map { it.skill }) }
-            else -> { titleFr = "Révision du jour"; titleAr = "مراجعة اليوم"; val due = Recommender(l).due(app.dao.skillsNow(profile).map { it.state() }.filterNot { it.skill.startsWith("country:") || it.skill.startsWith("say:") }, tn.monfrancais.intelligent.data.today(), 6); Recommender(l).revision(due.map { it.skill }) }
+            "game" -> { val g = GameType.valueOf(id); titleFr = g.fr; titleAr = g.ar; off { Games.build(g, l, app.content.world, level) } }
+            "skill" -> { titleFr = "Je m'entraîne"; titleAr = "أتدرب"; off { Recommender(l).revision(id.split(",")) } }
+            "sounds" -> { titleFr = "Mes sons difficiles"; titleAr = "الأصوات الصعبة"; val weak = app.dao.skillsNow(profile).map { it.state() }.filter { it.skill.startsWith("sound:") && it.rate < .75f }.sortedBy { it.rate }.take(3); off { Recommender(l).revision(weak.map { it.skill }) } }
+            else -> { titleFr = "Révision du jour"; titleAr = "مراجعة اليوم"; val due = Recommender(l).due(app.dao.skillsNow(profile).map { it.state() }.filterNot { it.skill.startsWith("country:") || it.skill.startsWith("say:") }, tn.monfrancais.intelligent.data.today(), 6); off { Recommender(l).revision(due.map { it.skill }) } }
         }
         val r = LessonRunner(steps); if (steps.isEmpty()) { empty = true; return }
         if (kind == "lesson" && resume) app.dao.lesson(profile, id)?.takeIf { !it.done || it.step > 0 }?.let { r.restore(it.step) }

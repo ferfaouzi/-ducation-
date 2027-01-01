@@ -22,13 +22,13 @@ class Tutor(private val lib: Library) {
 
     fun understand(heard: String, current: Sense? = null): Asked {
         val t = plain(heard); val request = ASKS.firstOrNull { (k, _) -> k.any { it in t } }?.second; val sense = subject(heard, request != null)
-        val phrase = lib.translations.keys.filter { ' ' in it && it.length > 6 }.let { all -> val k = phraseKey(heard.substringAfter(':')); all.find { phraseKey(it) == k } ?: if (request == Request.TRANSLATE) all.filter { phraseKey(it).let { p -> p.length > 8 && p in phraseKey(heard) } }.maxByOrNull { it.length } else null }
+        val phrase = lib.phraseKeys.let { all -> val k = plain(heard.substringAfter(':')); all.find { it.second == k }?.first ?: if (request == Request.TRANSLATE) all.filter { (_, p) -> p.length > 8 && p in t }.maxByOrNull { it.first.length }?.first else null }
         return Asked(request ?: if (phrase != null && sense == null) Request.TRANSLATE else if (sense != null || phrase != null) Request.MEANING else null, sense ?: current, phrase)
     }
     /** Mot dont parle l'enfant : entre guillemets, sinon le plus long mot qui ne fait pas partie de la question. */
     private fun subject(heard: String, asked: Boolean): Sense? {
-        Regex("[«\"“]\\s*([^»\"”]+?)\\s*[»\"”]").find(heard)?.let { m -> lib.glossary.sense(m.groupValues[1])?.let { return it } }
-        if (heard.any { it in '\u0600'..'\u06FF' } && heard.none { it in 'a'..'z' || it in 'A'..'Z' }) { val ws = plain(heard).split(' ').filter { it.length > 2 && it !in AR_CARRIER }; return lib.glossary.senses.firstOrNull { s -> val a = plain(s.ar); ws.any { it == a || it == "ال$a" } } }
+        QUOTED.find(heard)?.let { m -> lib.glossary.sense(m.groupValues[1])?.let { return it } }
+        if (heard.any { it in '\u0600'..'\u06FF' } && heard.none { it in 'a'..'z' || it in 'A'..'Z' }) { val ws = plain(heard).split(' ').filter { it.length > 2 && it !in AR_CARRIER }; return lib.arabicKeys.firstOrNull { (_, a) -> ws.any { it == a || it == "ال$a" } }?.first }
         val ps = lib.glossary.read(heard).filter { it.sense != null }
         val rest = if (!asked) ps else ps.filter { it.text.split(' ').any { w -> plain(w).trimEnd('\'') !in CARRIER } }
         return (rest.filter { it.sense!!.cls !in SMALL }.ifEmpty { rest }).maxByOrNull { it.text.length }?.sense }
@@ -54,9 +54,9 @@ class Tutor(private val lib: Library) {
     companion object {
         /** Lettres d'un mot avec leur nom, et la clé audio de la lettre sans accent. */
         fun spelled(w: String): List<Pair<String, String?>> = w.map { c -> val b = French.stripAccents(c.toString()).lowercase(); when { c == ' ' -> "espace" to null; c == '-' -> "trait d'union" to null; c == '\'' || c == '’' -> "apostrophe" to null; else -> (c.toString() + when (c.lowercaseChar()) { 'é' -> " (accent aigu)"; 'è', 'à', 'ù' -> " (accent grave)"; 'ê', 'â', 'î', 'ô', 'û' -> " (accent circonflexe)"; 'ç' -> " (cédille)"; 'ë', 'ï' -> " (tréma)"; else -> "" }) to b.takeIf { it.length == 1 && it[0] in 'a'..'z' }?.let { "letter:$it" } } }
+        private val SPACES = Regex(" +"); private val QUOTED = Regex("[«\"“]\\s*([^»\"”]+?)\\s*[»\"”]")
         private val MARKS = Regex("[\u064B-\u065F\u0670\u0640]")
-        fun plain(s: String) = French.stripAccents(MARKS.replace(s, "").lowercase()).replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه').replace('’', '\'').map { if (it.isLetter() || it == '\'') it else ' ' }.joinToString("").replace(Regex(" +"), " ").trim()
-        private fun phraseKey(s: String) = plain(s)
+        fun plain(s: String) = French.stripAccents(MARKS.replace(s, "").lowercase()).replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا').replace('ى', 'ي').replace('ة', 'ه').replace('’', '\'').map { if (it.isLetter() || it == '\'') it else ' ' }.joinToString("").replace(SPACES, " ").trim()
         private val ASKS = listOf(listOf("revis", "راجع", "مراجعه") to Request.REVISE, listOf("exercice", "تمرين") to Request.EXERCISE, listOf("exemple", "مثال") to Request.EXAMPLE, listOf("ecrire", "ecrit", "epelle", "نكتب", "تكتب", "يتكتب") to Request.SPELL, listOf("prononc", "ننطق", "تنطق", "يتنطق") to Request.PRONOUNCE, listOf("pourquoi", "علاش", "لماذا") to Request.WHY, listOf("tradui", "ترجم") to Request.TRANSLATE, listOf("explique", "اشرح", "فسر", "وضح") to Request.SIMPLER, listOf("signifie", "veut dire", "c'est quoi", "qu'est ce que", "معن") to Request.MEANING)
         private val CARRIER = setOf("que", "qu", "quoi", "signifie", "veut", "dire", "ce", "c", "est", "ca", "mot", "comment", "on", "ecrit", "ecrire", "s", "se", "prononce", "prononcer", "pourquoi", "utilise", "t", "dit", "donne", "moi", "un", "une", "exemple", "avec", "traduis", "traduire", "cette", "phrase", "explique", "plus", "simplement", "exercice", "sur", "le", "la", "l", "les", "pour", "de", "d", "du", "je", "tu", "peux", "fais", "s'il", "te", "plait", "qu'est", "c'est")
         private val AR_CARRIER = setOf("شنوه", "شنيه", "معناها", "معنى", "معني", "الكلمه", "كلمه", "هاذي", "هذه", "كيفاش", "كيف", "نكتب", "تتكتب", "ننطق", "علاش", "لماذا", "نستعمل", "اعطيني", "اعطني", "مثال", "تمرين", "ترجم", "ترجملي", "الجمله")

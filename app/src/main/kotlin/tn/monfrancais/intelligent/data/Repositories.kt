@@ -24,7 +24,10 @@ class ContentRepository(private val context: Context, private val dao: AppDao, s
     val packs = dao.packs()
     val library: StateFlow<Library?> = combine(dao.packs(), dao.disabled()) { p, off ->
         Library(listOf(base) + p.filter { it.enabled }.mapNotNull { r -> runCatching { ContentJson.decodeFromString(ContentPack.serializer(), r.json) }.getOrNull() }, off.toSet())
+        // Le glossaire est prêt avant l'affichage : aucun écran n'a à le construire.
+            .also { it.glossary; it.translations }
     }.flowOn(Dispatchers.Default).stateIn(scope, SharingStarted.Eagerly, null)
+    init { scope.launch(Dispatchers.Default) { library.filterNotNull().collect { it.warm() } } }
     suspend fun lib() = library.filterNotNull().first()
 
     sealed interface Import { data class Ready(val pack: ContentPack, val issues: List<ContentValidator.Issue>) : Import; data class Invalid(val message: String) : Import }

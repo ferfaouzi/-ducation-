@@ -43,7 +43,7 @@ class Speaker(private val context: Context, private val scope: CoroutineScope) {
     suspend fun say(text: String, speed: Float = 1f, lang: String = "fr-FR", voice: String = VOICE_F): Boolean = withContext(Dispatchers.Main) {
         if (text.isBlank()) return@withContext true
         playing.value = text; positionMs.value = 0
-        try { val ok = (voice == VOICE_SYSTEM && lang.startsWith("fr") && !text.matches(Regex("(letter|sound|syll):.*")) && tts.speak(text, lang, speed)) || (lang.startsWith("fr") && ((voice == VOICE_M && asset(text, speed, "audio_m")) || asset(text, speed, "audio"))) || tts.speak(text.substringAfter(':', text).takeIf { text.matches(Regex("(letter|sound|syll):.*")) } ?: text, lang, speed); unavailable.value = !ok; ok } finally { if (playing.value == text) playing.value = null }
+        try { val ok = (voice == VOICE_SYSTEM && lang.startsWith("fr") && !text.matches(SPELLED) && tts.speak(text, lang, speed)) || (lang.startsWith("fr") && ((voice == VOICE_M && asset(text, speed, "audio_m")) || asset(text, speed, "audio"))) || tts.speak(text.substringAfter(':', text).takeIf { text.matches(SPELLED) } ?: text, lang, speed); unavailable.value = !ok; ok } finally { if (playing.value == text) playing.value = null }
     }
     private suspend fun asset(text: String, speed: Float, folder: String): Boolean {
         val fd = runCatching { context.assets.openFd("$folder/${audioKey(text)}.ogg") }.getOrNull() ?: return false
@@ -68,3 +68,5 @@ class Speaker(private val context: Context, private val scope: CoroutineScope) {
         try { t.write(s, 0, s.size); t.play(); delay(s.size * 1000L / rate + 150) } finally { t.release() }
     }
 }
+
+private val SPELLED = Regex("(letter|sound|syll):.*")

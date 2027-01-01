@@ -2,6 +2,8 @@ package tn.monfrancais.domain
 
 import kotlin.random.Random
 
+private val TOKEN = Regex("[^ ]+(?: [?!:;])?")
+
 /** Fabrique les 24 types d'activités orales à partir des mots, sons, textes et dialogues du contenu. Rend null quand le contenu ne s'y prête pas. */
 class QuizGenerator(private val lib: Library, private val hasAudio: (String) -> Boolean = { true }) {
     private val pool = lib.words.filter { it.image != null && it.cls == "nom" && (it.display.startsWith("le ") || it.display.startsWith("la ")) && it.fr.length > 2 }
@@ -29,7 +31,7 @@ class QuizGenerator(private val lib: Library, private val hasAudio: (String) -> 
             QuizType.FILL_SYLLABLE -> { if (w.syllables.size < 2) return null; val s = w.syllables[0]; val x = pool.filter { it.syllables.size > 1 }.map { it.syllables[0] }.filter { it != s }.distinct().shuffled(r).take(2); act(Domain.READ, hear.on(board(w, "[…]" + w.syllables.drop(1).joinToString(""))), q("syllable"), listOf(Option(s)) + x.map { Option(it) }) }
             QuizType.FILL_WORD -> { val i = w.fr.indices.firstOrNull { it > 0 && w.fr[it] in "aeiou" && w.fr.length > 3 } ?: return null; val c = w.fr[i].toString(); val x = "aeiou".map { it.toString() }.filter { it != c }.shuffled(r).take(2); act(Domain.WRITE, hear.on(board(w, w.fr.replaceRange(i, i + 1, "[_]"))), q("missing"), listOf(Option(c)) + x.map { Option(it) }) }
             QuizType.ORDER_LETTERS, QuizType.DICTATION -> if (w.fr.length !in 3..7) null else act(Domain.WRITE, hear.on(if (t == QuizType.DICTATION) Board() else board(w)), q(if (t == QuizType.DICTATION) "dictation" else "letters"), pieces = w.fr.map { it.toString() }, answer = w.fr, sep = "", level = if (t == QuizType.DICTATION) 3 else 2)
-            QuizType.ORDER_WORDS -> { val p = Regex("[^ ]+(?: [?!:;])?").findAll(w.exampleFr).map { it.value }.toList(); if (p.size !in 3..7) null else act(Domain.WRITE, ex.on(board(w)), q("words"), pieces = p, answer = w.exampleFr, level = 2, model = ex.copy(slow = true)) }
+            QuizType.ORDER_WORDS -> { val p = TOKEN.findAll(w.exampleFr).map { it.value }.toList(); if (p.size !in 3..7) null else act(Domain.WRITE, ex.on(board(w)), q("words"), pieces = p, answer = w.exampleFr, level = 2, model = ex.copy(slow = true)) }
             QuizType.FILL_SENTENCE -> { val gap = Regex("\\b${Regex.escape(w.fr)}\\b", RegexOption.IGNORE_CASE); if (!gap.containsMatchIn(w.exampleFr)) null else act(Domain.READ, q("gap").on(board(w, gap.replaceFirst(w.exampleFr, "[…]"))), options = listOf(Option(w.fr)) + o.map { Option(it.fr) }, level = 2, model = ex) }
             QuizType.ANSWER, QuizType.TEACHER_QUESTION -> act(Domain.SPEAK, (if (t == QuizType.ANSWER) q("who") else q("see")).on(board(w)), accept = listOf(w.display, un(w), "c'est " + un(w), "je vois " + un(w), "je vois " + w.display), partial = listOf(Partial(w.fr, q("article"))), options = written, level = 2)
             QuizType.TRUE_FALSE -> { val yes = r.nextBoolean(); val shown = if (yes) w else o.first(); act(Domain.LISTEN, hear.on(board(shown)), q("true"), listOf(Option("Vrai"), Option("Faux")), correct = if (yes) 0 else 1) }

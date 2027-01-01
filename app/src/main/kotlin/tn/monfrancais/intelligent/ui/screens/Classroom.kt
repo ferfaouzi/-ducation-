@@ -83,7 +83,7 @@ private object Chalk { val board = Color(0xFF1C4534); val edge = Color(0xFF8A5A3
 
 /** Texte à la craie : ce qui est entre crochets est en couleur, le mot en train d'être dit est souligné. */
 @Composable private fun chalk(text: String, now: Int): AnnotatedString { var pulse by remember { mutableFloatStateOf(1f) }; val still = LocalSettings.current.reduceMotion || '[' !in text; LaunchedEffect(still) { if (still) pulse = 1f else while (true) { delay(120); pulse = .86f + .14f * kotlin.math.sin(android.os.SystemClock.uptimeMillis() % 1400 / 1400f * 6.2832f) } }
-    return buildAnnotatedString { var n = 0; var hot = false; text.split(Regex("(?<=[ \n])|(?=[ \n])")).forEach { w -> val isWord = w.any { it.isLetter() }; withStyle(SpanStyle(textDecoration = if (isWord && n == now) TextDecoration.Underline else null)) { w.forEach { ch -> when (ch) { '[' -> hot = true; ']' -> hot = false; else -> if (hot) withStyle(SpanStyle(color = Chalk.yellow.copy(alpha = pulse), fontWeight = FontWeight.Bold)) { append(ch) } else append(ch) } } }; if (isWord) n++ } } }
+    return buildAnnotatedString { var n = 0; var hot = false; text.split(AROUND_SPACE).forEach { w -> val isWord = w.any { it.isLetter() }; withStyle(SpanStyle(textDecoration = if (isWord && n == now) TextDecoration.Underline else null)) { w.forEach { ch -> when (ch) { '[' -> hot = true; ']' -> hot = false; else -> if (hot) withStyle(SpanStyle(color = Chalk.yellow.copy(alpha = pulse), fontWeight = FontWeight.Bold)) { append(ch) } else append(ch) } } }; if (isWord) n++ } } }
 
 @Composable private fun ClassBoard(vm: ClassroomViewModel, modifier: Modifier, low: Boolean, lastKey: LongArray) { val v = vm.view; val app = LocalApp.current; val b = v.board; val a = v.activity; val pos by app.speaker.positionMs.collectAsState(); val playing by app.speaker.playing.collectAsState(); val lib = library()
     val answers = a != null && (v.waiting || v.state == ClassState.CORRECT_ANSWER || v.state == ClassState.INCORRECT_ANSWER || (v.state in setOf(ClassState.EXERCISE, ClassState.EVALUATION, ClassState.GIVING_HINT, ClassState.REMEDIATION))) && (a.mode != Mode.SPEAK || (v.tiles && a.options.isNotEmpty()))
@@ -168,3 +168,5 @@ private object Chalk { val board = Color(0xFF1C4534); val edge = Color(0xFF8A5A3
     Section(tr("Traduction en classe", "الترجمة في القسم")); Picker(listOf(Help.AR to "العربية", Help.TN to "تونسي", Help.NONE to tr("Sans traduction", "بلا ترجمة")), s.help) { v -> up { it.copy(help = v) } }
     Section(tr("Durée de la séance", "مدة الحصة")); Picker(listOf(false to tr("Complète, 10 à 15 min", "كاملة، 10 إلى 15 دق"), true to tr("Courte, environ 8 min", "قصيرة، حوالي 8 دق")), s.shortClass) { v -> up { it.copy(shortClass = v) } }
     Toggle(tr("Professeur animé", "أستاذ متحرك"), s.teacherMoves) { v -> up { it.copy(teacherMoves = v) } } }
+
+private val AROUND_SPACE = Regex("(?<=[ \n])|(?=[ \n])")

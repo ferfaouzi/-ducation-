@@ -29,8 +29,10 @@ class ClassroomViewModel(private val app: Container, val id: String) : ViewModel
     private var engine: ClassroomEngine? = null; private var profile = 0L; private var token = -1; private var talk: Job? = null; private var wait: Job? = null; private var saved = 0; private var checkpoint: String? = null; private var saving: Job? = null; private var pending = 0L; private var act: String? = null
 
     init { viewModelScope.launch { profile = app.settings.now().profileId; open(true) } }
-    private suspend fun open(resume: Boolean) { val lib = app.content.lib(); val cat = ClassCatalog(lib, app.content::hasAudio); val s = cat.find(id); if (s == null) { missing = true; return }; val all = app.dao.lessonsNow(profile); val step = all.find { it.lessonId == id }?.step ?: 0
-        val before = all.filter { it.done && isClass(it.lessonId) && it.lessonId != id }.maxByOrNull { it.updatedAt }?.let { cat.find(it.lessonId) }
+    /** Construire une séance peut être long sur une TV : pas sur le fil de l'affichage. */
+    private suspend fun <T> off(f: () -> T): T = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { f() }
+    private suspend fun open(resume: Boolean) { val lib = app.content.lib(); val (cat, s) = off { ClassCatalog(lib, app.content::hasAudio).let { it to it.find(id) } }; if (s == null) { missing = true; return }; val all = app.dao.lessonsNow(profile); val step = all.find { it.lessonId == id }?.step ?: 0
+        val before = all.filter { it.done && isClass(it.lessonId) && it.lessonId != id }.maxByOrNull { it.updatedAt }?.let { x -> off { cat.find(x.lessonId) } }
         val known = (s.wordIds + (before?.wordIds ?: emptyList())).mapNotNull { lib.wordById[it] }; val seed = chance()
         engine = ClassroomEngine(s, lib.classPhrases, lib.words, before?.recall ?: emptyList(), { cat.quiz.question(known.ifEmpty { lib.words.filter { it.level == 1 } }, seed) }, app.settings.now().shortClass, if (resume) s.beats.getOrNull(step)?.id?.takeIf { step > 0 } else null, seed)
         session = s; saved = 0; token = -1; done = false; checkpoint = null; send(ClassEvent.Start) }
