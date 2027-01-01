@@ -15,7 +15,8 @@ Version 1.3.0, 1er janvier 2027. Les lignes marquées d'un autre numéro de vers
 | Parler, être corrigé | SpeakingTest | 1 réussi |
 | Analyse statique | `:app:lintDebug` | 0 erreur, 22 avertissements |
 | Sur Android TV 9 émulé, lecture du cahier | InkTest | 2 réussis |
-| Sur Android TV 9 émulé, ouverture de tous les écrans | EveryScreenTest | TOUSECRANS |
+| Sur Android TV 9 émulé, ouverture de tous les écrans | EveryScreenTest | réussi, 92 écrans et étapes |
+| Version optimisée 1.3.0 sur Android TV 9 émulé | installation par-dessus la version de développement, lancement, accueil | réussi |
 | Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
 | Sur Android TV 11 émulé (1080p), 1.0.0 | parcours manuel à la télécommande | réussi après correction |
 | GitHub Actions | tests, lint et APK optimisé | réussi le 31 décembre 2026 (run 52993346640) ; partie « clé de signature » non testée |
