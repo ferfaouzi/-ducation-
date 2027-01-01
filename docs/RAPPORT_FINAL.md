@@ -105,7 +105,7 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 |---|---|
 | 26 lettres | 26 |
 | 10 leçons phonétiques | 20 sons, plus 10 leçons de syllabes |
-| 150 mots | 221, et 1 657 sens dans le glossaire |
+| 150 mots | 221, et un glossaire de 1 253 formes et 159 expressions |
 | 60 phrases | 70 |
 | 15 textes | 25 |
 | 10 leçons de grammaire | 12, plus 8 de conjugaison |

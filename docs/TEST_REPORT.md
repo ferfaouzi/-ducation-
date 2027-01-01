@@ -6,7 +6,7 @@ Version 1.3.0, 1er janvier 2027. Les lignes marquées d'un autre numéro de vers
 
 | Série | Commande | Résultat |
 |---|---|---|
-| Moteur pédagogique, contenus, protocole | `:domain:test` | 86 réussis |
+| Moteur pédagogique, contenus, protocole | `:domain:test` | 88 réussis |
 | Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 16 réussis |
 | Classe virtuelle dans l'application | ClassTest | 4 réussis |
 | Compréhension, professeur, cahier, photo entre téléphone et TV | ExtensionTest | 7 réussis |
@@ -61,6 +61,7 @@ TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parle
 
 ## Défauts trouvés par ces tests et corrigés
 
+- 1.3.0 : trouvé en regardant la version optimisée sur Android 9 : « lettre » voulait dire رسالة (courrier) même dans « la lettre A », et « je parle » était traduit à la 3e personne. Les verbes de tous les textes ont ensuite été relus dans leur phrase par Claude, pas par un enseignant.
 - 1.3.0 : chercher « قط » dans le dictionnaire donnait « chats » avant « le chat ». Les pluriels sont maintenant signalés.
 - 1.3.0 : les consignes du cahier étaient expliquées mot à mot, sans traduction de la phrase entière.
 - 1.3.0 : le modèle de lecture était exclu du dépôt ; la version construite par GitHub ne l'aurait pas contenu.
@@ -92,5 +93,5 @@ TV ECON M387_QL, Android 9, 31 décembre 2026, par Faouzi. L'accueil et « Parle
 | 189 leçons, 221 mots, 70 phrases | oui | cohérence, traductions et audios présents | **à faire par un enseignant tunisien** |
 | 13 séances de classe, et les séances de vocabulaire assemblées | oui | validateur, séances jouées en entier | **à faire par un enseignant tunisien** |
 | Traductions arabes et aide en tunisien | oui | présence | **à faire** |
-| 4 697 enregistrements | oui | 2 487 relus par le moteur, 10 à réécouter | **à faire, surtout les sons isolés** |
+| 4 708 enregistrements | oui | 2 487 relus par le moteur, 10 à réécouter | **à faire, surtout les sons isolés** |
 | Statut du programme | 5 leçons alignées, 184 complémentaires, 0 officielle | affiché dans l'application | **à faire** |

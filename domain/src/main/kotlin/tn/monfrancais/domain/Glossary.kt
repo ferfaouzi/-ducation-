@@ -57,16 +57,34 @@ class Glossary(words: List<Word>, glosses: List<Gloss>, expressions: List<Gloss>
         val m = TOKEN.findAll(text).toList(); val out = ArrayList<Piece>(); var i = 0; var at = 0
         fun gap(to: Int) { if (to > at) out += Piece(at, to, text.substring(at, to), null, false); at = to }
         while (i < m.size) {
-            val k = key(m[i].value); var n = 1; var s: Sense? = null
+            gap(m[i].range.first); val k = key(m[i].value); var n = 1; var s: Sense? = null
             groups[k]?.firstOrNull { (g, _) -> i + g.size <= m.size && g.indices.all { key(m[i + it].value) == g[it] } && (1 until g.size).all { j -> text.substring(m[i + j - 1].range.last + 1, m[i + j].range.first).all { c -> c == ' ' || c == '-' || c == '\u00A0' } } }?.let { n = it.first.size; s = it.second }
-            if (s == null) s = if (alone(text, m, i)) null else forms[k]
+            if (s == null) s = if (alone(text, m, i)) null else (alphabet(text, m, i, k) ?: forms[k])?.let { inSentence(it, out) }
             val a = m[i].range.first; val b = m[i + n - 1].range.last + 1; gap(a); out += Piece(a, b, text.substring(a, b), s, true); at = b; i += n
         }
         gap(text.length); return out
     }
+    /** Le verbe arabe suit le sujet : « je parle » أتكلم, « elle parle » تتكلم, « il parle » يتكلم. Le glossaire donne la forme « il », toutes les autres s'en déduisent par la première lettre. */
+    private fun inSentence(s: Sense, before: List<Piece>): Sense { if (s.cls != WordClass.VERB || s.base == null || s.base == s.fr) return s
+        fun keep(t: String?, change: (String) -> String = { it }, ok: (String) -> Boolean): String? { val l = t?.split("،")?.map { it.trim() }?.filter(ok); return if (l.isNullOrEmpty()) t else l.joinToString("، ", transform = change) }
+        fun person(t: String?, first: Char): String? = keep(t, { v -> v.split(' ').joinToString(" ") { w -> if (w.length > 2 && w.startsWith("ي")) (if (first == 'أ' && w[1] == 'أ') "آ" + w.drop(2) else first + w.drop(1)) else w } }) { it.startsWith("ي") }
+        fun has(t: String?) = t != null && t.split("،").any { it.trim().startsWith("ي") }
+        fun start(t: String?): String? { val l = t?.split("،")?.map { it.trim() }?.filter { it[0] !in "يت" } ?: return t; return if (l.isEmpty()) t else (l.filter { it[0] !in "أآن" }.ifEmpty { l }).joinToString("، ") }
+        // Sujet : le mot d'avant, en sautant « ne », « me », « le »… Un signe de ponctuation coupe la recherche.
+        var subject: Piece? = null; for (x in before.asReversed()) { if (!x.isWord) { if (x.text.any { it in ".!?,;:…«»" }) break else continue }; if (key(x.text) in BETWEEN) continue; subject = x; break }
+        if (subject == null) return if (before.none { it.isWord } || before.last().let { !it.isWord && it.text.any { c -> c in ".!?:" } }) s.copy(ar = start(s.ar)!!, tn = start(s.tn)) else s
+        val who = key(subject.text); val n = subject.sense; val girl = n != null && n.cls == WordClass.NOUN && (n.gender == "f" && (n.ar.endsWith("ة") || n.ar in GIRLS) || n.note == "اسم بنت")
+        return when { who == "je" || who == "j'" -> s.copy(ar = if (has(s.ar)) person(s.ar, 'أ')!! else keep(s.ar) { it[0] in "أآ" }!!, tn = if (has(s.tn)) person(s.tn, 'ن') else keep(s.tn) { it.startsWith("ن") })
+            who == "tu" || who == "t'" -> { fun you(t: String?) = if (t != null && t.split("،").any { it.trim()[0] == 'ت' }) keep(t) { it[0] == 'ت' } else person(t, 'ت')
+                s.copy(ar = you(s.ar)!!, tn = you(s.tn)) }
+            who == "on" -> s.copy(ar = person(s.ar, 'ن')!!, tn = person(s.tn, 'ن')); who == "elle" || girl -> s.copy(ar = person(s.ar, 'ت')!!, tn = person(s.tn, 'ت'))
+            who == "il" || n?.cls == WordClass.NOUN -> s.copy(ar = person(s.ar, 'ي')!!, tn = person(s.tn, 'ي')); else -> s } }
+    /** « lettre » : celle de l'alphabet (حرف) ou celle qu'on envoie (رسالة). */
+    private fun alphabet(text: String, m: List<MatchResult>, i: Int, k: String): Sense? { if (k != "lettre" && k != "lettres" || m.size < 3) return null; val a = m.getOrNull(i - 1)?.let { key(it.value) }; val b = m.getOrNull(i + 1)?.let { key(it.value) }
+        return if (a in SPELLING || b in setOf("et", "rare", "muette")) sense("$k (alphabet)") else null }
     /** Lettre ou son cité pour lui-même (« la lettre A », « le son AN ») et listes de syllabes : ce ne sont pas des mots. */
     private fun alone(text: String, m: List<MatchResult>, i: Int): Boolean { val w = m[i].value; if (w.length > 3) return false
-        val before = m.getOrNull(i - 1)?.value?.lowercase(); if (before in CITED) return true; if (before in CITED_LETTER && w.length == 1) return true
+        val before = m.getOrNull(i - 1)?.value?.lowercase(); if (before in CITED) return w !in LINKS; if (before in CITED_LETTER && w.length == 1) return true
         val list = text.substringAfter(':', "").ifEmpty { text.removePrefix("Lire ") }.split(','); return list.size >= 4 && list.all { it.trim().trimEnd('.').length <= 3 } }
 
     /** Mots que l'application ne sait pas expliquer. Sert au contrôle du contenu. */
@@ -74,6 +92,8 @@ class Glossary(words: List<Word>, glosses: List<Gloss>, expressions: List<Gloss>
 
     companion object {
         private val TOKEN = Regex("[\\p{L}\\p{M}]+(?:['’])?"); private val CITED = setOf("lettre", "son", "sons", "lettres"); private val CITED_LETTER = setOf("majuscule", "minuscule")
+        private val SPELLING = setOf("la", "les", "mes", "tes", "quelle", "quelles", "dernière", "première")
+        private val LINKS = setOf("et", "de", "du", "des", "qui", "que", "est"); private val BETWEEN = setOf("ne", "n'", "me", "m'", "te", "t'", "se", "s'", "le", "la", "l'", "les", "lui", "y", "en"); private val GIRLS = setOf("بنت", "أم", "أمي", "أخت", "ماما", "البنت")
         fun key(t: String) = t.lowercase().replace('’', '\'').replace("œ", "oe")
         fun keys(t: String) = TOKEN.findAll(t).map { key(it.value) }.toList()
     }

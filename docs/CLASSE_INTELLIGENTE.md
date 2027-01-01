@@ -5,6 +5,7 @@ Extension de la même application. Rien n'a été retiré de la 1.2.1.
 ## Traduction et compréhension
 
 - **Glossaire** : `tools/content/glossaire.tsv` (formes et sens), `expressions.tsv`, `relations.tsv` (contraires, synonymes, familles), `verbes.tsv`. Écrit à la main, sans traduction automatique. `Glossary.read(texte)` donne le sens de chaque mot **dans sa phrase** (« son livre » et « le son OU » n'ont pas le même sens), et les groupes passent avant les mots (« il y a », « j'ai faim »).
+- **Accord** : le glossaire donne l'impératif et la forme « il ». `Glossary.inSentence` accorde ensuite le verbe arabe et tunisien avec son sujet (« je parle » أتكلم, « elle parle » تتكلم, « Ferme… » أغلق). Les pluriels sont écrits à la main (« chats » قطط).
 - **Contrôle** : un test échoue si un seul mot affiché par les contenus n'a pas de sens, ou si une consigne écrite dans un écran n'a pas de traduction complète.
 - **Ajouter un mot** : une ligne dans `glossaire.tsv`, puis `tools/build_content.py --only json,audio`, puis `:domain:test`. Le numéro de version du glossaire est en tête du fichier : l'augmenter après chaque relecture, et noter qui a relu.
 - **Trois modes**, choisis par le parent : sens sous chaque mot, phrase traduite avec mots à la demande, français d'abord. Le bouton « Je comprends » (أفهم) existe dans les trois. L'application propose au parent le mode suivant après au moins 30 exercices en deux semaines, 80 % réussis et peu de mots cherchés. Elle ne change jamais de mode seule.

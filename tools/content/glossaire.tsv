@@ -30,7 +30,7 @@ adjectif||nm|صفة|صفة|كلمة تصف شخصا أو شيئا
 adore|adorer|verbe|يحب كثيرا|يحب برشا|
 adresse||nf|عنوان|عنوان|
 adulte||nom|شخص كبير|واحد كبير|
-aide|aider|verbe|يساعد|يعاون|
+aide|aider|verbe|ساعد، يساعد|عاون، يعاون|
 aider||verbe|يساعد|يعاون|
 aime|aimer|verbe|يحب|يحب|
 aimes|aimer|verbe|تحب|تحب|
@@ -74,7 +74,7 @@ arrive|arriver|verbe|يصل|يوصل|
 arrives|arriver|verbe|تصل|توصل|
 arrivent|arriver|verbe|يصلون|يوصلو|
 arrondis|arrondir|verbe|دوّر|دوّر|
-arrose|arroser|verbe|أسقي|نسقي|
+arrose|arroser|verbe|اسقِ، يسقي|اسقي، يسقي|
 arrêtés|arrêter|verbe|توقفنا|وقفنا|
 assis||adj|جالس|قاعد|
 associe|associer|verbe|اربط|اربط|
@@ -89,7 +89,7 @@ autorisé||adj|مسموح به|مسموح|
 autour||adv|حول|داير بـ|
 autre||adj|آخر|آخر|
 autres|autre|adj|آخرون، أخرى|الأخرين|
-avance|avancer|verbe|يتقدم|يقدّم|
+avance|avancer|verbe|قدّم، يتقدم|قدّم، يتقدّم|
 avancent|avancer|verbe|يتقدمون|يقدّمو|
 avancer||verbe|يتقدم|يقدّم|
 avant||prep|قبل|قبل|
@@ -140,7 +140,7 @@ chambre||nf|غرفة|بيت النوم|
 change|changer|verbe|يغيّر|يبدّل|
 changer||verbe|يغيّر|يبدّل|
 chant||nm|غناء|غناء|
-chante|chanter|verbe|يغني|يغني|
+chante|chanter|verbe|غنّ، يغني|غنّي، يغني|
 chaque||adj|كل|كل|
 chaud||adj|ساخن، حار|سخون|
 chemin||nm|طريق|ثنية|
@@ -154,7 +154,7 @@ chou||nm|كرنب|كرنب|
 chut||int|صه، سكوت|أُس|
 ciel||nm|سماء|سماء|
 classe||nf|قسم|قسم|
-colle|coller|verbe|ألصق|لصّق|
+colle|coller|verbe|ألصق، يلصق|لصّق، يلصّق|
 combien||adv|كم، بكم|قدّاش|
 comme||conj|مثل، كـ|كيف، كي|
 commence|commencer|verbe|يبدأ|يبدا|
@@ -162,7 +162,7 @@ commencer||verbe|يبدأ|يبدا|
 comment||adv|كيف|كيفاش|
 communication||nf|تواصل|تواصل|
 compare|comparer|verbe|قارن|قارن|
-complète|compléter|verbe|أكمل|كمّل|
+complète|compléter|verbe|أكمل، يكمل|كمّل، يكمّل|
 complément||nm|متمم|متمم|كلمة تكمّل معنى الفعل
 comprendre||verbe|يفهم|يفهم|
 comprends|comprendre|verbe|أفهم|نفهم|
@@ -175,7 +175,7 @@ construire||verbe|يبني، يكوّن|يبني|
 contente|content|adj|سعيدة|فرحانة|
 contient|contenir|verbe|يحتوي على|فيه|
 continue|continuer|verbe|يواصل|يكمّل|
-copie|copier|verbe|أنسخ، أنقل|ننقل|
+copie|copier|verbe|انسخ، ينسخ|انقل، ينقل|
 copier||verbe|ينسخ، ينقل|ينقل|
 corps||nm|جسم|بدن|
 cou||nm|رقبة|رقبة|
@@ -205,7 +205,7 @@ dernière|dernier|adj|أخيرة|لخّرة|
 derrière||prep|وراء|ورا|
 des||art|أداة نكرة للجمع، أو «من الـ»|شوية|des livres: كتب
 dessin||nm|رسم|تصويرة|
-dessine|dessiner|verbe|أرسم|نصوّر|
+dessine|dessiner|verbe|ارسم، يرسم|ارسم، يرسم|
 dessiner||verbe|يرسم|يصوّر|
 dessous||adv|تحت|لوطة|
 dessus||adv|فوق|الفوق|
@@ -219,14 +219,14 @@ difficile||adj|صعب|صعيب|
 dinar||nm|دينار|دينار|
 dinars|dinar|nm|دنانير|دينارات|
 dire||verbe|يقول|يقول|
-dis|dire|verbe|قل، تقول|قول|
+dis|dire|verbe|قل، أقول، تقول|قول، نقول، تقول|
 dit|dire|verbe|يقول|يقول|
 disparu|disparaître|verbe|اختفى|غاب|
 doigts|doigt|nm|أصابع|صوابع|
 donne|donner|verbe|يعطي|يعطي|
 dont||pron|الذي، التي|اللي|
 dors|dormir|verbe|أنام|نرقد|
-dort|dormir|verbe|ينام|راقد|
+dort|dormir|verbe|ينام|يرقد|
 dos||nm|ظهر|ظهر|
 doucement||adv|بلطف، ببطء|بالشوية|
 doux||adj|حلو، ناعم|حلو، رطب|
@@ -261,7 +261,7 @@ entier||adj|كامل|كامل|
 entière|entier|adj|كاملة|كاملة|
 entre||prep|بين|بين|
 environnement||nm|البيئة|البيئة|
-essaie|essayer|verbe|حاول|جرّب|
+essaie|essayer|verbe|حاول، يحاول|جرّب، يجرّب|
 essayant|essayer|verbe|بالمحاولة|كي تجرّب|
 essayons|essayer|verbe|لنحاول|هيا نجرّبو|
 et||conj|و|و|
@@ -272,7 +272,7 @@ fabrique|fabriquer|verbe|يصنع|يصنع|
 facile||adj|سهل|ساهل|
 faim||nf|جوع|شر|j'ai faim: أنا جائع
 faire||verbe|يفعل، يصنع|يعمل|
-fais|faire|verbe|أفعل، اصنع|نعمل، اعمل|
+fais|faire|verbe|اصنع، أفعل، تفعل|اعمل، نعمل، تعمل|
 fait|faire|verbe|يفعل، يصنع|يعمل|
 faisons|faire|verbe|نفعل|نعملو|
 faites|faire|verbe|تفعلون|تعملو|
@@ -280,7 +280,7 @@ font|faire|verbe|يفعلون|يعملو|
 fausse|faux|adj|خاطئة|غالطة|
 faux||adj|خطأ|غالط|
 façon||nf|طريقة|طريقة|
-ferme|fermer|verbe|يغلق|يسكّر|ferme قد تعني أيضا: مزرعة
+ferme|fermer|verbe|أغلق، يغلق|سكّر، يسكّر|ferme قد تعني أيضا: مزرعة
 fermée|fermé|adj|مغلقة|مسكّرة|
 feuilles|feuille|nf|أوراق|أوراق|
 fier||adj|فخور|فرحان بروحو|
@@ -347,11 +347,11 @@ inventée|inventer|verbe|متخيَّلة|مخترعة|
 j'|je|pron|أنا|آنا|j' أمام حرف صوتي
 je||pron|أنا|آنا|
 jardin||nm|حديقة|جنينة|
-jette|jeter|verbe|أرمي|نلوّح|
+jette|jeter|verbe|ارمِ، يرمي|ارمي، يرمي|
 jeune||adj|صغير السن|صغير|
 joli||adj|جميل|مزيان|
 jolie|joli|adj|جميلة|مزيانة|
-joue|jouer|verbe|يلعب|يلعب|
+joue|jouer|verbe|العب، يلعب|العب، يلعب|
 joues|jouer|verbe|تلعب|تلعب|
 jouons|jouer|verbe|نلعب|نلعبو|
 jouez|jouer|verbe|تلعبون|تلعبو|
@@ -367,7 +367,7 @@ les|le|art|الـ (جمع)|الـ|
 laine||nf|صوف|صوف|
 laisse|laisser|verbe|اترك|خلّي|
 laquelle||pron|أيّها، أيّ واحدة|أنهي وحدة|
-lave|laver|verbe|أغسل|نغسل|
+lave|laver|verbe|اغسل، يغسل|اغسل، يغسل|
 lendemain||nm|اليوم التالي|غدوتها|
 lent||adj|بطيء|ثقيل|
 lentement||adv|ببطء|بالشوية|
@@ -377,7 +377,7 @@ librement||adv|بحرية|بالحرية|
 lieu||nm|مكان|بلاصة|
 ligne||nf|سطر، خط|سطر|
 lina||nom|لينا|لينا|اسم بنت
-lis|lire|verbe|أقرأ، اقرأ|نقرا، اقرا|
+lis|lire|verbe|اقرأ، أقرأ، تقرأ|اقرا، نقرا، تقرا|
 lisent|lire|verbe|يقرؤون|يقراو|
 lisons|lire|verbe|نقرأ|نقراو|
 loin||adv|بعيد|بعيد|
@@ -388,7 +388,7 @@ longtemps||adv|طويلا، مدة طويلة|برشا وقت|
 lourd||adj|ثقيل|رزين|
 lui||pron|له|ليه|
 là||adv|هناك، هنا|غادي، هنا|
-lève|lever|verbe|أرفع|نهزّ|
+lève|lever|verbe|ارفع، يرفع|هزّ، يهزّ|
 lèvre||nf|شفة|شفّة|
 lèvres|lèvre|nf|شفتان|شفايف|
 légume||nm|خضرة|خضرة|
@@ -403,7 +403,7 @@ mais||conj|لكن|أما|
 majuscule||nf|حرف كبير|حرف كبير|
 mal||nom|ألم|وجيعة|j'ai mal: أشعر بألم
 manges|manger|verbe|تأكل|تاكل|
-mange|manger|verbe|يأكل|ياكل|
+mange|manger|verbe|كل، يأكل|كول، ياكل|
 mangeons|manger|verbe|نأكل|ناكلو|
 mangez|manger|verbe|تأكلون|تاكلو|
 mangent|manger|verbe|يأكلون|ياكلو|
@@ -416,8 +416,8 @@ marché||nm|سوق|مرشي، سوق|
 masculin||nom|المذكر|المذكر|
 mauvaise|mauvais|adj|سيئة، خاطئة|خايبة، غالطة|
 merci||int|شكرا|يعيشك|
-met|mettre|verbe|نضع، يضع|نحطّو|
-mets|mettre|verbe|أضع، ضع|نحط، حط|
+met|mettre|verbe|يضع|يحطّ|
+mets|mettre|verbe|ضع، أضع، تضع|حطّ، نحطّ، تحطّ|
 mettre||verbe|يضع|يحط|
 meuh||int|موه (صوت البقرة)|صوت البقرة|
 miaou||int|مياو (صوت القط)|صوت القطوس|
@@ -430,10 +430,10 @@ minuscule||nf|حرف صغير|حرف صغير|
 moi||pron|أنا، ـني|آنا|
 mois||nm|شهر|شهر|
 monte|monter|verbe|يصعد|يطلع|
-montre|montrer|verbe|أرِ، بيّن|ورّي|
+montre|montrer|verbe|أرِ، يُري|ورّي، يورّي|
 mot||nm|كلمة|كلمة|
 mots|mot|nm|كلمات|كلمات|
-mouille|mouiller|verbe|أبلّل|نبلّ|
+mouille|mouiller|verbe|بلّل، يبلّل|بلّ، يبلّ|
 mouillé||adj|مبلّل|مبلول|
 moyens|moyen|nm|وسائل|وسايل|
 muet||adj|صامت، لا ينطق|ساكت، ما ينطقش|
@@ -499,7 +499,7 @@ passe|passer|verbe|يمر، يحدث|يتعدى، صاير|
 passer||verbe|يمر|يتعدى|
 pays||nm|بلد|بلاد|
 pendant||prep|خلال، أثناء|في وقت|
-pense|penser|verbe|أفكر|نخمّم|
+pense|penser|verbe|فكّر، يفكّر|خمّم، يخمّم|
 perdu||adj|ضائع|ضايع|
 personne||nf|شخص|شخص، واحد|
 personnes|personne|nf|أشخاص|عباد|
@@ -538,7 +538,7 @@ premier||adj|أول|الأول|
 premiers|premier|adj|الأوائل، الأولى|الأولانين|
 première|premier|adj|أولى|الأولى|
 prend|prendre|verbe|يأخذ|ياخذ|
-prends|prendre|verbe|خذ، آخذ|خوذ، ناخذ|
+prends|prendre|verbe|خذ، آخذ، تأخذ|خوذ، ناخذ، تاخذ|
 prennent|prendre|verbe|يأخذون|ياخذو|
 presque||adv|تقريبا|تقريب|
 principale|principal|adj|رئيسية|الأهم|
@@ -558,7 +558,7 @@ préparer||verbe|يحضّر، يعدّ|يحضّر|
 préparé|préparer|verbe|محضَّر، جاهز|حاضر|
 présent||nom|الحاضر|توّا|
 présentation||nf|تقديم، تعريف|تقديم|
-présente|présenter|verbe|يقدّم، أقدّم|نقدّم|
+présente|présenter|verbe|قدّم، يقدّم|قدّم، يقدّم|
 présenter||verbe|يقدّم|يقدّم|
 prêts|prêt|adj|مستعدون|حاضرين|
 puis||adv|ثم|مبعد|
@@ -603,7 +603,7 @@ repas||nm|وجبة|ماكلة|
 repose|reposer|verbe|يستريح|يرتاح|
 reprend|reprendre|verbe|نعود ونواصل|نعاودو|
 reprenons|reprendre|verbe|لنعد|هيا نعاودو|
-respire|respirer|verbe|تنفّس|تنفّس|
+respire|respirer|verbe|تنفّس، يتنفّس|تنفّس، يتنفّس|
 restaurant||nm|مطعم|مطعم|
 retenu|retenir|verbe|حفظ، تذكّر|شد في مخو|
 retiens|retenir|verbe|احفظ، تذكّر|شدّ في مخك|
@@ -620,7 +620,7 @@ réponds|répondre|verbe|أجب|جاوب|
 répondre||verbe|يجيب|يجاوب|
 répondu|répondre|verbe|أجاب|جاوب|ماضي répondre
 réponse||nf|جواب|جواب|
-répète|répéter|verbe|كرّر، يكرر|عاود|
+répète|répéter|verbe|كرّر، يكرر|عاود، يعاود|
 répéter||verbe|يكرر|يعاود|
 répété|répéter|verbe|كرّر|عاود|ماضي répéter
 réveille|réveiller|verbe|أستيقظ|نقوم|
@@ -698,11 +698,11 @@ tombent|tomber|verbe|يسقطون، تسقط|يطيحو|
 touche|toucher|verbe|يلمس، المس|يمسّ، مس|
 touchent|toucher|verbe|يلمسون، تلمس|يمسّو|
 toujours||adv|دائما|ديما|
-tourne|tourner|verbe|انعطف، يدور|دور|
+tourne|tourner|verbe|انعطف، يدور|دور، يدور|
 tout||adj|كل، كله|الكل|
 toute|tout|adj|كل، كلها|الكل|
 tozeur||nom|توزر|توزر|مدينة في الجنوب التونسي
-trace|tracer|verbe|أرسم (خطا)|نسطّر|
+trace|tracer|verbe|ارسم (خطا)، يرسم (خطا)|ارسم، يرسم|
 transport||nm|نقل|نقل|
 travaille|travailler|verbe|يعمل|يخدم|
 trompe||nf|خرطوم|خرطوم|
@@ -714,7 +714,7 @@ tu||pron|أنت|إنت|
 tunisie||nom|تونس|تونس|بلادنا
 tunisien||adj|تونسي|تونسي|
 une|un|art|أداة نكرة للمؤنث|وحدة|une pomme: تفاحة
-utilise|utiliser|verbe|استعمل|استعمل|
+utilise|utiliser|verbe|استعمل، يستعمل|استعمل، يستعمل|
 utiliser||verbe|يستعمل|يستعمل|
 vacances||nom|عطلة|فاكونس|
 veau||nm|عجل|عجل|
@@ -736,7 +736,7 @@ viens|venir|verbe|تعال، تأتي|إيجا، تجي|
 vient|venir|verbe|يأتي|يجي|
 vin||nm|خمر|شراب|
 violette|violet|adj|بنفسجية|موف|
-visite|visiter|verbe|أزور|نزور|
+visite|visiter|verbe|يزور|يزور|
 vit|vivre|verbe|يعيش|يعيش|
 vite||adv|بسرعة|فيسع|
 voeu||nm|أمنية|أمنية|
@@ -760,8 +760,8 @@ y||pron|هناك، فيه|فيه|نجدها في il y a: يوجد
 âge||nm|عمر|عمر|
 ça||pron|هذا، ذلك|هذا|
 éclaire|éclairer|verbe|يضيء|يضوّي|
-écoute|écouter|verbe|استمع، يستمع|اسمع|
-écris|écrire|verbe|أكتب، اكتب|نكتب، اكتب|
+écoute|écouter|verbe|استمع، يستمع|اسمع، يسمع|
+écris|écrire|verbe|اكتب، أكتب، تكتب|اكتب، نكتب، تكتب|
 écrit|écrire|verbe|يكتب، مكتوب|يكتب، مكتوب|
 écrite|écrire|verbe|مكتوبة|مكتوبة|
 écrivons|écrire|verbe|لنكتب|هيا نكتبو|
@@ -774,7 +774,7 @@ affaires|affaire|nf|أغراض، أشياء|دبش، حوايج|
 affamé||adj|جائع جدا|ميت بالشر|
 aimable||adj|لطيف|ظريف|
 aliment||nm|طعام|ماكلة|
-allume|allumer|verbe|أشعل|نشعل|
+allume|allumer|verbe|أشعل، يشعل|اشعل، يشعل|
 amie|ami|nf|صديقة|صاحبة|
 amies|ami|nf|صديقات|صاحبات|
 amitié||nf|صداقة|صحبة|
@@ -863,7 +863,7 @@ homme||nm|رجل|راجل|
 indices|indice|nm|علامات، دلائل|علامات|
 institutrice||nf|معلمة|معلمة|
 intrus||nm|دخيل، مختلف|الدخيل|
-invente|inventer|verbe|أتخيل، اخترع|اخترع|
+invente|inventer|verbe|اخترع، يتخيل|اخترع، يتخيّل|
 jamais||adv|أبدا|عمري ما|
 japon||nom|اليابان|اليابان|بلد
 jardinier||nm|بستاني|جنايني|
@@ -891,7 +891,7 @@ montrer||verbe|يُري، يبيّن|يورّي|
 méchant||adj|شرير، مؤذ|شرّير|
 natation||nf|سباحة|عومان|
 nouvelle|nouveau|adj|جديدة|جديدة|
-observe|observer|verbe|ألاحظ|نلاحظ|
+observe|observer|verbe|لاحظ، يلاحظ|لاحظ، يلاحظ|
 ouverture||nf|فتحة، افتتاح|فتحة|
 ouvrir||verbe|يفتح|يحل|
 pages|page|nf|صفحات|صفحات|
@@ -907,16 +907,16 @@ peureux||adj|خوّاف|خوّاف|
 pierres|pierre|nf|حجارة|حجر|
 pleine|plein|adj|مليئة|معبّية|
 porter||verbe|يحمل، يلبس|يهز، يلبس|
-pose|poser|verbe|تضع، اطرح|يحط، اسأل|
+pose|poser|verbe|ضع، يضع|حطّ، يحطّ|
 poussent|pousser|verbe|تنبت|تطلع|
 pouvoir||verbe|يستطيع|ينجّم|
 prendre||verbe|يأخذ|ياخذ|
 problème||nm|مشكلة|مشكلة|
 propres|propre|adj|خاصة بك، نظيفة|متاعك|
 près||adv|قرب|قريب|
-préfère|préférer|verbe|أفضّل|نحب خير|
+préfère|préférer|verbe|يفضّل|يفضّل|
 questionner||verbe|يسأل|يسأل|
-range|ranger|verbe|أرتّب|نرتّب|
+range|ranger|verbe|رتّب، يرتّب|رتّب، يرتّب|
 ranger||verbe|يرتّب|يرتّب|
 rapidement||adv|بسرعة|فيسع|
 reposer||verbe|يستريح|يرتاح|
@@ -980,3 +980,134 @@ doigt||nm|إصبع|صبع|
 accents|accent|nm|العلامات فوق الحروف (é, è, ê)|العلامات فوق الحروف|
 tous|tout|adj|كل|الكلّ|
 posées|poser|adj|موضوعة|محطوطة|
+lettre (alphabet)||nf|حرف|حرف|الحرف الذي نكتب به: a, b, c
+lettres (alphabet)|lettre (alphabet)|nf|حروف|حروف|الحروف التي نكتب بها: a, b, c
+écoles|école|nom|مدارس||
+livres|livre|nm|كتب||
+cahiers|cahier|nm|كراسات||
+cartables|cartable|nm|محافظ||
+crayons|crayon|nm|أقلام رصاص||
+stylos|stylo|nm|أقلام حبر||
+règles|règle|nf|مساطر||
+maîtresses|maîtresse|nf|معلمات||
+élèves|élève|nom|تلاميذ||
+mamans|maman|nf|أمهات||
+papas|papa|nm|آباء||
+bébés|bébé|nm|رضّع||
+garçons|garçon|nm|أولاد||
+filles|fille|nf|بنات||
+grands-mères|grand-mère|nf|جدات||
+grands-pères|grand-père|nm|أجداد||
+familles|famille|nf|عائلات||
+amis|ami|nom|أصدقاء||
+maisons|maison|nf|منازل||
+portes|porte|nf|أبواب||
+fenêtres|fenêtre|nf|نوافذ||
+lits|lit|nm|أسرّة||
+chaises|chaise|nf|كراسي||
+clés|clé|nf|مفاتيح||
+lampes|lampe|nf|مصابيح||
+téléphones|téléphone|nm|هواتف||
+ordinateurs|ordinateur|nom|حواسيب||
+télévisions|télévision|nf|تلفازات||
+paniers|panier|nm|سلال||
+têtes|tête|nf|رؤوس||
+mains|main|nf|أيد، يدان||
+pieds|pied|nm|أقدام||
+jambes|jambe|nf|سيقان||
+bouches|bouche|nf|أفواه||
+oreilles|oreille|nom|آذان||
+dents|dent|nf|أسنان||
+langues|langue|nf|ألسنة||
+chats|chat|nm|قطط||
+chiens|chien|nm|كلاب||
+oiseaux|oiseau|nom|عصافير||
+poissons|poisson|nm|أسماك||
+lapins|lapin|nm|أرانب||
+poules|poule|nf|دجاجات||
+loups|loup|nm|ذئاب||
+vaches|vache|nf|أبقار||
+moutons|mouton|nm|خرفان||
+chevaux|cheval|nm|أحصنة||
+ânes|âne|nom|حمير||
+lions|lion|nm|أسود||
+éléphants|éléphant|nom|فيلة||
+singes|singe|nm|قردة||
+girafes|girafe|nf|زرافات||
+chameaux|chameau|nm|جمال||
+abeilles|abeille|nom|نحل||
+papillons|papillon|nm|فراشات||
+tortues|tortue|nf|سلاحف||
+canards|canard|nm|بط||
+pommes|pomme|nf|تفاحات||
+bananes|banane|nf|موزات||
+oranges|orange|nom|برتقالات||
+carottes|carotte|nf|جزر||
+œufs|œuf|nom|بيض||
+gâteaux|gâteau|nm|كعكات||
+olives|olive|nom|زيتون||
+fromages|fromage|nm|أجبان||
+chemises|chemise|nf|قمصان||
+pantalons|pantalon|nm|سراويل||
+robes|robe|nf|فساتين||
+chaussures|chaussure|nf|أحذية||
+chaussettes|chaussette|nf|جوارب||
+manteaux|manteau|nm|معاطف||
+chapeaux|chapeau|nm|قبعات||
+gants|gant|nm|قفازات||
+matins|matin|nm|صباحات||
+nuits|nuit|nf|ليال||
+étoiles|étoile|nom|نجوم||
+nuages|nuage|nm|سحب||
+arbres|arbre|nom|أشجار||
+fleurs|fleur|nf|أزهار||
+montagnes|montagne|nf|جبال||
+mers|mer|nf|بحار||
+déserts|désert|nm|صحارى||
+feux|feu|nm|نيران||
+terres|terre|nf|أراض||
+palmiers|palmier|nm|نخيل||
+voitures|voiture|nf|سيارات||
+trains|train|nm|قطارات||
+avions|avion|nom|طائرات||
+bateaux|bateau|nm|سفن||
+vélos|vélo|nm|دراجات||
+motos|moto|nf|دراجات نارية||
+camions|camion|nm|شاحنات||
+taxis|taxi|nm|سيارات أجرة||
+roues|roue|nf|عجلات||
+médecins|médecin|nm|أطباء||
+policiers|policier|nm|رجال الشرطة||
+pompiers|pompier|nm|رجال الإطفاء||
+cuisiniers|cuisinier|nm|طباخون||
+agriculteurs|agriculteur|nom|فلاحون||
+peintres|peintre|nm|رسامون||
+mécaniciens|mécanicien|nm|ميكانيكيون||
+brosses à dents|brosse à dents|nf|فرش أسنان||
+médicaments|médicament|nm|أدوية||
+hôpitaux|hôpital|nom|مستشفيات||
+malades|malade|nom|مرضى||
+ballons|ballon|nm|كرات||
+jeux|jeu|nm|ألعاب||
+poupées|poupée|nf|دمى||
+robots|robot|nm|روبوتات||
+piscines|piscine|nf|مسابح||
+photos|photo|nf|صور||
+fêtes|fête|nf|حفلات||
+cadeaux|cadeau|nm|هدايا||
+bougies|bougie|nf|شموع||
+drapeaux|drapeau|nm|أعلام||
+mosquées|mosquée|nf|مساجد||
+cœurs|cœur|nm|قلوب||
+journaux|journal|nm|جرائد||
+lettres|lettre|nf|رسائل||
+magasins|magasin|nm|متاجر||
+sacs|sac|nm|أكياس||
+parapluies|parapluie|nm|مظلات||
+plantes|plante|nf|نباتات||
+villages|village|nm|قرى||
+villes|ville|nf|مدن||
+wagons|wagon|nm|عربات القطار||
+zèbres|zèbre|nm|حمير وحشية||
+champignons|champignon|nm|فطر||
+tables|table|nf|طاولات||
