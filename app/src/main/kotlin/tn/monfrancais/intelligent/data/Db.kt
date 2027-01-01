@@ -68,6 +68,8 @@ data class Lookup(val profileId: Long, val query: String, val favorite: Boolean,
     @Insert suspend fun add(r: Recording)
     @Delete suspend fun delete(r: Recording)
     @Query("SELECT * FROM Lookup WHERE profileId=:p ORDER BY favorite DESC, at DESC LIMIT 60") fun lookups(p: Long): Flow<List<Lookup>>
+    @Query("SELECT * FROM Lookup WHERE profileId=:p AND `query`=:q") suspend fun lookup(p: Long, q: String): Lookup?
+    @Query("SELECT COUNT(*) FROM Lookup WHERE profileId=:p AND at>=:since") suspend fun lookupsSince(p: Long, since: Long): Int
     @Upsert suspend fun save(l: Lookup)
     @Query("SELECT * FROM PackRow ORDER BY importedAt") fun packs(): Flow<List<PackRow>>
     @Upsert suspend fun save(p: PackRow)

@@ -10,9 +10,12 @@
 | Drapeaux | region-flags | domaine public |
 | Cartes | Natural Earth | domaine public |
 | Pays, capitales, langues, monnaies | mledoze/countries | ODbL 1.0 |
-| Polices | Andika, Baloo Bhaijaan 2, Playwrite France | SIL OFL 1.1 |
+| Polices | Andika, Baloo Bhaijaan 2, Playwrite France Traditionnelle | SIL OFL 1.1 |
 | Moteur vocal | sherpa-onnx | Apache 2.0 |
 | Modèle français | sherpa-onnx-streaming-zipformer-fr-2023-04-14 | Apache 2.0 |
+| Lecture du cahier | PaddleOCR, PP-OCRv6 rec small, réduit par `tools/build_reader.py` | Apache 2.0 |
+| Moteur de calcul | ONNX Runtime | MIT |
+| Gestes des lettres | calculés par `tools/build_strokes.py` depuis Andika et Playwrite France | SIL OFL 1.1 |
 | Code QR | ZXing | Apache 2.0 |
 | Bibliothèques Android | AndroidX, Kotlin | Apache 2.0 |
 

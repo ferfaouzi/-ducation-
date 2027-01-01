@@ -17,7 +17,7 @@ class ContentTest {
         val issues = ContentValidator.check(base, null, ::hasImage, ::hasAudio)
         assertTrue(issues.joinToString("\n"), issues.isEmpty())
         assertEquals(26, base.letters.size); assertTrue(base.words.size >= 150); assertTrue(base.phrases.size >= 60)
-        assertEquals(listOf(5, 5, 5), (1..3).map { l -> base.texts.count { it.level == l } })
+        assertEquals(listOf(5, 9, 11), (1..3).map { l -> base.texts.count { it.level == l } })
         assertTrue(lib.module("phonetique").size >= 10); assertTrue(lib.module("grammaire").size >= 10); assertTrue(base.dialogues.size >= 10)
     }
     @Test fun `tout texte lu a son enregistrement`() {

@@ -10,6 +10,10 @@ def E(text, kind, line): return dict(text=text, kind=kind, line=line)
 
 # ---------- Phrases du professeur, utilisées par le moteur
 PHRASES = {
+ # Consignes écrites dans les écrans du cahier : elles ont aussi leur sens et leur voix.
+ 'cahier': [L('Copie la phrase.', 'انقل الجملة.', 'انقل الجملة.'), L('Écris ce que tu entends.', 'اكتب ما تسمعه.', 'اكتب اللي تسمعو.'), L('Écris une ligne dans ton cahier.', 'اكتب سطرا في كراسك.', 'اكتب سطر في كرّاسك.'),
+  L('Regarde comment on écrit la lettre.', 'انظر كيف نكتب الحرف.', 'شوف كيفاش نكتبو الحرف.'), L('Suis la lettre avec ton doigt.', 'اتبع الحرف بإصبعك.', 'تبّع الحرف بصبعك.'), L('Écoute, puis écris dans ton cahier.', 'اسمع ثم اكتب في كراسك.', 'اسمع ومن بعد اكتب في كرّاسك.'),
+  L('Copie dans ton cahier, avec ton stylo.', 'انقل في كراسك بالقلم.', 'انقل في كرّاسك بالستيلو.'), L('J\'ai écrit tous les mots.', 'كتبت كل الكلمات.', 'كتبت الكلمات الكلّ.'), L('Mes lettres sont posées sur la ligne.', 'حروفي موضوعة على السطر.', 'حروفي محطوطة على السطر.'), L('J\'ai mis les accents et le point.', 'وضعت العلامات والنقطة.', 'حطّيت العلامات والنقطة.')],
  'praise': [L('Très bien !', 'جيد جدا!', 'برافو!'), L('Excellent ! Bravo !', 'ممتاز! أحسنت!', 'ممتاز! برافو عليك!'), L('Oui, c\'est ça !', 'نعم، هذا هو!', 'إي، هكّاكة!'), L('Bravo, tu as bien répondu !', 'أحسنت، أجبت جيدا!', 'برافو، جاوبت مليح!')],
  'praiseEffort': [L('Bravo pour tes efforts !', 'أحسنت على مجهودك!', 'يعطيك الصحة على المجهود!'), L('Tu vois, en essayant encore, tu y arrives !', 'أرأيت؟ بالمحاولة تنجح!', 'شفت؟ كي تعاود تنجّم!')],
  'encourage': [L('Ce n\'est pas grave de se tromper.', 'لا بأس أن نخطئ.', 'ما فيها باس كان تغلط.', mood='CARE'), L('Essayons encore une fois.', 'لنحاول مرة أخرى.', 'هيّا نعاودو مرّة أخرى.', mood='CARE'), L('Presque ! On continue ensemble.', 'تقريبا! نواصل معا.', 'قريب! نكمّلو مع بعضنا.', mood='CARE')],

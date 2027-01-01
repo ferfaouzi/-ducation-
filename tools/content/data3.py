@@ -1,0 +1,130 @@
+"""Version 1.3 : histoires bilingues et exercices de réflexion. Textes originaux, à relire par un enseignant."""
+# même format que TEXTS (data2.py) ; en plus : travail au cahier et phrase de résumé
+STORIES = [
+("saisons",2,"Les quatre saisons","الفصول الأربعة","1f343",
+ [("Au printemps, les fleurs poussent.","في الربيع تنبت الأزهار."),("En été, il fait chaud et je vais à la plage.","في الصيف يكون الجو حارا وأذهب إلى الشاطئ."),("En automne, les feuilles tombent.","في الخريف تسقط الأوراق."),("En hiver, il pleut et il fait froid.","في الشتاء تمطر ويكون الجو باردا."),("Chaque saison est belle.","كل فصل جميل.")],
+ ["printemps","été","automne"],
+ [("qcm","Quand les feuilles tombent-elles ?","متى تسقط الأوراق؟",["en automne","en été","au printemps"],0,"En automne, les feuilles tombent."),("vf","En hiver, il fait chaud.","في الشتاء يكون الجو حارا.",False,"Non : en hiver, il fait froid."),("qcm","Où va l'enfant en été ?","أين يذهب الطفل في الصيف؟",["à la plage","à l'école","à l'hôpital"],0,"En été, il va à la plage.")],
+ "Il y a quatre saisons. Chaque saison est différente."),
+("couscous",2,"Le couscous du vendredi","كسكسي يوم الجمعة","1f372",
+ [("C'est vendredi, toute la famille est à la maison.","إنه يوم الجمعة، كل العائلة في المنزل."),("Maman prépare un couscous avec des légumes.","أمي تحضّر الكسكسي بالخضر."),("Papa coupe les carottes et les tomates.","أبي يقطع الجزر والطماطم."),("Lina met les assiettes sur la table.","لينا تضع الصحون على الطاولة."),("Ça sent bon !","الرائحة طيبة!"),("Nous mangeons ensemble et nous sommes contents.","نأكل معا ونحن سعداء.")],
+ ["tomate","carotte","table"],
+ [("qcm","Qui prépare le couscous ?","من يحضّر الكسكسي؟",["maman","Lina","papa"],0,"Maman prépare un couscous."),("qcm","Que fait Lina ?","ماذا تفعل لينا؟",["Elle met les assiettes.","Elle coupe les carottes.","Elle dort."],0,"Lina met les assiettes sur la table."),("ordre","Remets l'histoire en ordre.","رتّب القصة.",["Maman prépare un couscous.","Lina met les assiettes.","Nous mangeons ensemble."])],
+ "La famille prépare un couscous et mange ensemble."),
+("match",2,"Le match de Sami","مباراة سامي","26bd",
+ [("Samedi, Sami joue au ballon avec ses amis.","يوم السبت، يلعب سامي بالكرة مع أصدقائه."),("Sami court vite, mais il tombe.","سامي يجري بسرعة لكنه يسقط."),("Son ami Ali s'arrête et l'aide.","صديقه علي يتوقف ويساعده."),("« Merci, Ali ! » dit Sami.","قال سامي: «شكرا يا علي!»"),("Son équipe perd le match.","فريقه يخسر المباراة."),("Mais Sami est content, car il a un vrai ami.","لكن سامي سعيد لأن له صديقا حقيقيا.")],
+ ["ballon","ami"],
+ [("qcm","Pourquoi Ali s'arrête-t-il ?","لماذا يتوقف علي؟",["pour aider Sami","pour manger","pour dormir"],0,"Sami tombe, alors Ali s'arrête et l'aide."),("vf","L'équipe de Sami gagne le match.","فريق سامي يربح المباراة.",False,"Non : son équipe perd le match."),("qcm","Pourquoi Sami est-il content ?","لماذا سامي سعيد؟",["Il a un vrai ami.","Il a gagné.","Il a un ballon neuf."],0,"Il est content, car il a un vrai ami.")],
+ "Sami tombe pendant le match et son ami l'aide."),
+("nouvelle_amie",2,"La nouvelle élève","التلميذة الجديدة","1f467",
+ [("Une nouvelle élève arrive dans la classe.","تلميذة جديدة تصل إلى القسم."),("Elle s'appelle Salma et elle est timide.","اسمها سلمى وهي خجولة."),("À la récréation, elle est seule.","في الاستراحة هي وحدها."),("Lina lui dit : « Tu veux jouer avec moi ? »","تقول لها لينا: «هل تريدين اللعب معي؟»"),("Salma sourit et dit oui.","سلمى تبتسم وتقول نعم."),("Maintenant, elles sont amies.","الآن هما صديقتان.")],
+ ["élève","jouer"],
+ [("qcm","Comment est Salma au début ?","كيف كانت سلمى في البداية؟",["timide","fâchée","malade"],0,"Salma est timide."),("rep","Que dit Lina ?","ماذا تقول لينا؟","Tu veux jouer avec moi ?"),("vf","À la fin, Salma est seule.","في النهاية، سلمى وحدها.",False,"Non : à la fin, elles sont amies.")],
+ "Salma est seule. Lina joue avec elle et elles deviennent amies."),
+("graine",3,"La petite graine","البذرة الصغيرة","1f331",
+ [("Sami met une graine dans la terre.","سامي يضع بذرة في التراب."),("Chaque jour, il donne un peu d'eau.","كل يوم يعطيها قليلا من الماء."),("Le soleil chauffe la terre.","الشمس تدفئ التراب."),("Une semaine passe, mais il ne voit rien.","يمر أسبوع لكنه لا يرى شيئا."),("Il attend encore.","ينتظر أكثر."),("Un matin, une petite feuille verte sort de la terre !","ذات صباح، تخرج ورقة خضراء صغيرة من التراب!"),("Une plante a besoin de terre, d'eau, de lumière et de temps.","النبتة تحتاج إلى التراب والماء والضوء والوقت.")],
+ ["plante","eau","soleil"],
+ [("qcm","De quoi la plante a-t-elle besoin ?","ماذا تحتاج النبتة؟",["d'eau et de lumière","de lait","de jouets"],0,"Une plante a besoin de terre, d'eau, de lumière et de temps."),("ordre","Remets les étapes dans le bon ordre.","رتّب المراحل.",["Sami met une graine dans la terre.","Il donne un peu d'eau.","Une feuille sort de la terre."]),("qcm","Qu'est-ce que Sami apprend ?","ماذا يتعلم سامي؟",["à attendre","à nager","à conduire"],0,"La plante pousse doucement : il faut attendre.")],
+ "Sami plante une graine. Il attend et une feuille sort."),
+("glacon",3,"Où est le glaçon ?","أين قطعة الثلج؟","1f9ca",
+ [("Lina prend un glaçon et le met sur une assiette.","لينا تأخذ قطعة ثلج وتضعها في صحن."),("Elle pose l'assiette au soleil.","تضع الصحن في الشمس."),("Elle revient plus tard : le glaçon a disparu !","ترجع فيما بعد: قطعة الثلج اختفت!"),("Il y a seulement de l'eau.","يوجد فقط الماء."),("« La chaleur change la glace en eau », dit la maîtresse.","قالت المعلمة: «الحرارة تحوّل الثلج إلى ماء.»"),("Lina est curieuse : elle veut essayer encore.","لينا فضولية: تريد أن تجرّب مرة أخرى.")],
+ ["eau","soleil"],
+ [("qcm","Pourquoi le glaçon a-t-il disparu ?","لماذا اختفت قطعة الثلج؟",["à cause de la chaleur","un chat l'a mangé","Lina l'a jeté"],0,"La chaleur change la glace en eau."),("vf","Dans l'assiette, il y a de l'eau.","في الصحن يوجد ماء.",True,"Oui : la glace est devenue de l'eau."),("qcm","Où Lina pose-t-elle l'assiette ?","أين تضع لينا الصحن؟",["au soleil","au frigo","sous le lit"],0,"Elle pose l'assiette au soleil.")],
+ "La chaleur du soleil change la glace en eau."),
+("carthage",3,"Une journée à Carthage","يوم في قرطاج","1f3db",
+ [("Aujourd'hui, la classe visite Carthage.","اليوم، يزور القسم قرطاج."),("Carthage est une ville très ancienne, près de Tunis.","قرطاج مدينة قديمة جدا، قرب تونس العاصمة."),("Les enfants voient de vieilles pierres et la mer bleue.","يرى الأطفال حجارة قديمة والبحر الأزرق."),("« Qui habitait ici ? » demande Ali.","يسأل علي: «من كان يسكن هنا؟»"),("« Des gens, il y a très longtemps », répond la maîtresse.","تجيب المعلمة: «أناس، منذ زمن بعيد جدا.»"),("Ali dessine une maison de Carthage dans son cahier.","يرسم علي منزلا من قرطاج في كراسه.")],
+ ["mer","cahier"],
+ [("qcm","Où est Carthage ?","أين تقع قرطاج؟",["près de Tunis","dans le désert","en France"],0,"Carthage est près de Tunis."),("qcm","Que dessine Ali ?","ماذا يرسم علي؟",["une maison","un bateau","un chameau"],0,"Ali dessine une maison de Carthage."),("vf","Carthage est une ville nouvelle.","قرطاج مدينة جديدة.",False,"Non : Carthage est une ville très ancienne.")],
+ "La classe visite Carthage, une ville très ancienne."),
+("lettre_monde",3,"Une lettre de loin","رسالة من بعيد","2709",
+ [("Lina reçoit une lettre de Yuki.","لينا تستلم رسالة من يوكي."),("Yuki habite au Japon, très loin de la Tunisie.","يوكي يسكن في اليابان، بعيدا جدا عن تونس."),("Il écrit : « Ici, je mange du riz et du poisson. »","يكتب: «هنا آكل الأرز والسمك.»"),("Lina cherche le Japon sur la carte du monde.","لينا تبحث عن اليابان في خريطة العالم."),("Elle répond : « Ici, nous mangeons du couscous ! »","تجيب: «هنا نأكل الكسكسي!»"),("Ils sont loin, mais ils sont amis.","هما بعيدان، لكنهما صديقان.")],
+ ["lettre","riz","poisson"],
+ [("qcm","Où habite Yuki ?","أين يسكن يوكي؟",["au Japon","en Tunisie","en France"],0,"Yuki habite au Japon."),("qcm","Que mange Yuki ?","ماذا يأكل يوكي؟",["du riz et du poisson","du couscous","des gâteaux"],0,"Il mange du riz et du poisson."),("rep","Que cherche Lina sur la carte ?","عمّ تبحث لينا في الخريطة؟","Elle cherche le Japon.")],
+ "Lina a un ami au Japon. Ils écrivent des lettres."),
+("abeilles",3,"Les abeilles travaillent","النحل يعمل","1f41d",
+ [("Dans le jardin, une abeille vole de fleur en fleur.","في الحديقة، نحلة تطير من زهرة إلى زهرة."),("Ali a peur et crie.","علي خائف ويصرخ."),("« Ne bouge pas », dit son grand-père.","يقول جده: «لا تتحرك.»"),("« Elle travaille : elle prépare le miel. »","«هي تعمل: تحضّر العسل.»"),("Ali regarde l'abeille sans bouger.","ينظر علي إلى النحلة دون أن يتحرك."),("Maintenant, il n'a plus peur et il aime les abeilles.","الآن لم يعد خائفا وهو يحب النحل.")],
+ ["abeille","fleur","miel"],
+ [("qcm","Que prépare l'abeille ?","ماذا تحضّر النحلة؟",["le miel","le lait","le pain"],0,"L'abeille prépare le miel."),("qcm","Pourquoi Ali n'a plus peur ?","لماذا لم يعد علي خائفا؟",["Il comprend son travail.","Il dort.","L'abeille est partie."],0,"Il comprend que l'abeille travaille."),("ordre","Remets l'histoire en ordre.","رتّب القصة.",["Ali a peur et crie.","Grand-père explique.","Ali aime les abeilles."])],
+ "Ali a peur d'une abeille. Son grand-père explique et Ali n'a plus peur."),
+("velo_lina",3,"Lina apprend le vélo","لينا تتعلم الدراجة","1f6b2",
+ [("Lina a un vélo neuf.","لينا عندها دراجة جديدة."),("Elle monte et elle tombe.","تركب وتسقط."),("« C'est trop difficile ! » dit-elle.","تقول: «هذا صعب جدا!»"),("« Essaie encore, je tiens le vélo », répond papa.","يجيب أبي: «حاولي مرة أخرى، أنا أمسك الدراجة.»"),("Elle essaie une fois, deux fois, dix fois.","تحاول مرة، مرتين، عشر مرات."),("Enfin, elle roule toute seule !","أخيرا، تقود وحدها!"),("Lina est très fière.","لينا فخورة جدا.")],
+ ["vélo","papa"],
+ [("qcm","Que fait Lina quand elle tombe ?","ماذا تفعل لينا عندما تسقط؟",["Elle essaie encore.","Elle dort.","Elle vend le vélo."],0,"Elle essaie une fois, deux fois, dix fois."),("vf","Papa aide Lina.","أبي يساعد لينا.",True,"Oui : il tient le vélo."),("ordre","Remets l'histoire en ordre.","رتّب القصة.",["Lina tombe.","Elle essaie encore.","Elle roule toute seule."])],
+ "Lina tombe, mais elle essaie encore et elle réussit."),
+]
+
+# Réflexion : (id, titre fr, titre ar, niveau, image, objectif fr, objectif ar, étapes)
+# étapes : ("qcm", fr, ar, [choix], bon, explication, image?) ; ("img", fr, ar, [mots illustrés], bon, explication) ; ("ordre", fr, ar, [phrases]) ;
+#          ("libre", fr, ar, image, [débuts de phrase], exemple, exemple ar)
+REFLEXION = [
+("observe","J'observe et je raconte","ألاحظ وأحكي",1,"1f50d","Décrire ce qu'on voit","أصف ما أرى",[
+ ("libre","Regarde l'image. Que vois-tu ?","انظر إلى الصورة. ماذا ترى؟","1f3d6",["Je vois …","Il y a …"],"Je vois la mer et un parasol. Il fait beau.","أرى البحر وشمسية. الطقس جميل."),
+ ("qcm","Où sommes-nous ?","أين نحن؟",["à la plage","à l'école","à l'hôpital"],0,"Je vois la mer et un parasol : c'est la plage.","1f3d6"),
+ ("libre","Regarde la famille. Raconte.","انظر إلى العائلة. احكِ.","1f46a",["Voici …","Ils sont …"],"Voici une famille. Ils sont contents.","هذه عائلة. هم سعداء."),
+ ("libre","À ton avis, que fait cet homme ?","في رأيك، ماذا يفعل هذا الرجل؟","1f9d1-200d-1f692",["Il …","C'est …"],"C'est un pompier. Il éteint le feu.","هذا رجل إطفاء. يطفئ النار.")]),
+("intrus","Je trouve l'intrus","أجد الدخيل",1,"1f3af","Trouver ce qui est différent et dire pourquoi","أجد المختلف وأقول لماذا",[
+ ("img","Quel objet est différent des autres ?","ما الشيء المختلف عن الآخرين؟",["pomme","banane","orange","vélo"],3,"La pomme, la banane et l'orange sont des fruits. Le vélo n'est pas un fruit."),
+ ("img","Quel objet est différent des autres ?","ما الشيء المختلف عن الآخرين؟",["chat","table","chien","lion"],1,"Le chat, le chien et le lion sont des animaux. La table n'est pas un animal."),
+ ("img","Quel objet est différent des autres ?","ما الشيء المختلف عن الآخرين؟",["bus","train","avion","chapeau"],3,"Le bus, le train et l'avion transportent les gens. Le chapeau est un vêtement."),
+ ("img","Quel objet est différent des autres ?","ما الشيء المختلف عن الآخرين؟",["avion","voiture","camion","vélo"],0,"L'avion vole dans le ciel. Les autres roulent."),
+ ("libre","Chat, chien, lion, table : explique pourquoi la table est différente.","قط، كلب، أسد، طاولة: اشرح لماذا الطاولة مختلفة.","1f914",["La table est différente, parce que …"],"La table est différente, parce que ce n'est pas un animal.","الطاولة مختلفة لأنها ليست حيوانا.")]),
+("classer","Je range par familles","أصنّف",1,"1f9fa","Classer des mots par catégories","أصنّف الكلمات",[
+ ("img","Lequel se mange ?","أيّها يؤكل؟",["fromage","savon","livre"],0,"Le fromage est un aliment."),
+ ("qcm","Dans quelle famille range-t-on : la chemise, la robe, le manteau ?","في أيّ عائلة نضع: القميص، الفستان، المعطف؟",["les vêtements","les animaux","les métiers"],0,"On porte la chemise, la robe et le manteau : ce sont des vêtements."),
+ ("qcm","Dans quelle famille range-t-on : le médecin, le pompier, le peintre ?","في أيّ عائلة نضع: الطبيب، رجل الإطفاء، الرسام؟",["les métiers","les fruits","les couleurs"],0,"Médecin, pompier et peintre sont des métiers."),
+ ("qcm","Quel mot va avec : rouge, bleu, vert ?","أيّ كلمة تناسب: أحمر، أزرق، أخضر؟",["jaune","lundi","chaise"],0,"Rouge, bleu, vert et jaune sont des couleurs."),
+ ("libre","Dis trois choses qu'on trouve dans une école.","قل ثلاثة أشياء نجدها في المدرسة.","1f3eb",["Il y a …"],"Il y a un livre, un cahier et un stylo.","يوجد كتاب وكراس وقلم.")]),
+("etapes","Dans le bon ordre","بالترتيب الصحيح",2,"1f522","Retrouver les étapes d'une action","أجد مراحل العمل",[
+ ("ordre","Comment se laver les mains ?","كيف نغسل اليدين؟",["J'ouvre l'eau.","Je prends le savon.","Je lave mes mains.","Je ferme l'eau."]),
+ ("ordre","Comment pousse une plante ?","كيف تنمو النبتة؟",["On met une graine dans la terre.","On donne de l'eau.","Une feuille sort.","Une fleur pousse."]),
+ ("ordre","Le matin de Sami","صباح سامي",["Sami se réveille.","Il mange.","Il prend son cartable.","Il arrive à l'école."]),
+ ("libre","Raconte ta matinée, dans l'ordre.","احكِ صباحك بالترتيب.","1f305",["D'abord, je …","Ensuite, je …","Enfin, je …"],"D'abord, je me réveille. Ensuite, je mange. Enfin, je vais à l'école.","أولا أستيقظ. ثم آكل. وأخيرا أذهب إلى المدرسة.")]),
+("cause","Pourquoi ? Parce que…","لماذا؟ لأن...",2,"1f914","Associer une cause et une conséquence","أربط السبب بالنتيجة",[
+ ("qcm","Le sol est mouillé. Pourquoi ?","الأرض مبللة. لماذا؟",["Parce qu'il pleut.","Parce qu'il fait nuit.","Parce que c'est lundi."],0,"La pluie mouille le sol.","1f327"),
+ ("qcm","Lina met un manteau. Pourquoi ?","لينا تلبس معطفا. لماذا؟",["Parce qu'il fait froid.","Parce qu'il fait chaud.","Parce qu'elle a faim."],0,"On met un manteau quand il fait froid.","1f9e5"),
+ ("qcm","Sami oublie son parapluie et il pleut. Que se passe-t-il ?","نسي سامي مظلته وهي تمطر. ماذا يحدث؟",["Il est mouillé.","Il est grand.","Il est bleu."],0,"Sans parapluie, la pluie mouille Sami.","2614"),
+ ("qcm","La plante n'a pas d'eau. Que se passe-t-il ?","النبتة بلا ماء. ماذا يحدث؟",["Elle devient sèche.","Elle chante.","Elle court."],0,"Une plante a besoin d'eau pour vivre.","1f331"),
+ ("libre","Pourquoi va-t-on à l'école ?","لماذا نذهب إلى المدرسة؟","1f3eb",["On va à l'école pour …","Parce que …"],"On va à l'école pour apprendre et pour voir ses amis.","نذهب إلى المدرسة لنتعلم ولنرى أصدقاءنا.")]),
+("probleme","Je trouve une solution","أجد حلا",2,"1f4a1","Résoudre un petit problème","أحل مشكلة صغيرة",[
+ ("qcm","Ton ami n'a pas de crayon. Que fais-tu ?","صديقك ليس عنده قلم. ماذا تفعل؟",["Je lui donne un crayon.","Je ris.","Je dors."],0,"Aider un ami est une bonne solution.","270f"),
+ ("qcm","Il fait nuit et tu veux lire. Que fais-tu ?","الليل وأنت تريد القراءة. ماذا تفعل؟",["J'allume la lampe.","Je ferme les yeux.","Je prends un manteau."],0,"Pour lire, il faut de la lumière.","1f303"),
+ ("qcm","Tu as deux pommes et un ami. Comment partager ?","عندك تفاحتان وصديق. كيف تقسم؟",["une pomme pour chacun","deux pommes pour moi","zéro pomme pour moi"],0,"Deux pommes pour deux enfants : une pomme pour chacun.","1f34e"),
+ ("libre","Tu es perdu dans un grand magasin. Que fais-tu ?","تهت في متجر كبير. ماذا تفعل؟","1f3ea",["Je demande …","Je dis …"],"Je demande de l'aide à un adulte du magasin.","أطلب المساعدة من شخص كبير يعمل في المتجر."),
+ ("libre","Le ballon est dans l'arbre. Trouve une idée.","الكرة في الشجرة. جد فكرة.","1f333",["On peut …"],"On peut demander à un adulte de prendre le ballon.","يمكن أن نطلب من شخص كبير أن يأخذ الكرة.")]),
+("indices","Devine avec trois indices","احزر بثلاث علامات",1,"2753","Réunir des indices pour deviner","أجمع العلامات لأحزر",[
+ ("img","Je suis un animal. Je suis grand. J'ai une trompe. Qui suis-je ?","أنا حيوان. أنا كبير. عندي خرطوم. من أنا؟",["lion","éléphant","poule"],1,"L'éléphant a une longue trompe."),
+ ("img","Je suis jaune. Je brille. Je suis dans le ciel le jour. Qui suis-je ?","أنا أصفر. ألمع. أنا في السماء نهارا. من أنا؟",["soleil","lune","citron"],0,"Le soleil brille dans le ciel le jour."),
+ ("img","J'ai des pages. Je n'ai pas de bouche. Je raconte des histoires. Qui suis-je ?","عندي صفحات. ليس لي فم. أحكي القصص. من أنا؟",["radio","livre","chat"],1,"Le livre raconte des histoires avec ses pages."),
+ ("img","Je suis rond. On joue avec moi. Je roule. Qui suis-je ?","أنا مستدير. يلعبون بي. أتدحرج. من أنا؟",["ballon","table","lit"],0,"Le ballon est rond et il roule."),
+ ("libre","À toi ! Choisis un animal et donne trois indices.","دورك! اختر حيوانا وأعط ثلاث علامات.","1f4ac",["Je suis …","J'ai …","Je mange …"],"Je suis petit. J'ai de longues oreilles. Je mange des carottes.","أنا صغير. عندي أذنان طويلتان. آكل الجزر.")]),
+("enigmes","Petites énigmes","ألغاز صغيرة",3,"1f9e9","Chercher, essayer, vérifier","أبحث وأجرّب وأتحقق",[
+ ("qcm","Lundi, mardi, mercredi… Quel jour vient après ?","الاثنين، الثلاثاء، الأربعاء... أيّ يوم يأتي بعد ذلك؟",["jeudi","dimanche","lundi"],0,"Après mercredi, c'est jeudi.","1f4c5"),
+ ("qcm","Deux, quatre, six… Quel nombre vient après ?","اثنان، أربعة، ستة... أيّ عدد يأتي بعد ذلك؟",["huit","sept","dix"],0,"On ajoute deux chaque fois : six et deux font huit.","1f522"),
+ ("qcm","Ali est plus grand que Lina. Lina est plus grande que Sami. Qui est le plus petit ?","علي أطول من لينا. لينا أطول من سامي. من هو الأقصر؟",["Sami","Lina","Ali"],0,"Sami est plus petit que Lina, et Lina est plus petite qu'Ali.","1f914"),
+ ("qcm","Il y a trois oiseaux sur un arbre. Un oiseau part. Combien reste-t-il d'oiseaux ?","ثلاثة عصافير على شجرة. عصفور يذهب. كم بقي؟",["deux","trois","un"],0,"Trois moins un font deux.","1f426"),
+ ("qcm","Le père de Sami a un fils et une fille. La fille s'appelle Lina. Comment s'appelle le fils ?","أبو سامي له ابن وبنت. البنت اسمها لينا. ما اسم الابن؟",["Sami","Ali","Papa"],0,"C'est le père de Sami : le fils est donc Sami.","1f46a")]),
+("erreurs","Je trouve l'erreur","أجد الخطأ",2,"1f50e","Relire et corriger une phrase","أراجع الجملة وأصححها",[
+ ("qcm","Quelle phrase est bien écrite ?","أيّ جملة مكتوبة جيدا؟",["Le chat dort.","le chat dort","le Chat dort."],0,"Une phrase commence par une majuscule et finit par un point."),
+ ("qcm","« La garçon mange. » Comment corriger ?","كيف نصحح هذه الجملة؟",["Le garçon mange.","La garçon mangent.","Les garçon mange."],0,"Garçon est masculin : on dit le garçon."),
+ ("qcm","« Les chat dort. » Comment corriger ?","كيف نصحح هذه الجملة؟",["Les chats dorment.","Les chats dort.","Le chats dorment."],0,"Plusieurs chats : chats prend un s et le verbe change aussi."),
+ ("qcm","« Le poisson vole dans le ciel. » Quel mot n'est pas logique ?","أيّ كلمة غير منطقية؟",["vole","le","dans"],0,"Un poisson ne vole pas : il nage dans l'eau.","1f41f")]),
+("comparer","Je compare","أقارن",2,"2696","Dire ce qui est pareil et différent","أقول المتشابه والمختلف",[
+ ("qcm","Le chat et le lion : qu'est-ce qui est pareil ?","القط والأسد: ما المتشابه؟",["Ce sont des animaux.","Ils sont petits.","Ils habitent à la maison."],0,"Le chat et le lion sont deux animaux."),
+ ("qcm","Le vélo et la voiture : qu'est-ce qui est différent ?","الدراجة والسيارة: ما المختلف؟",["le nombre de roues","ils roulent","ils sont utiles"],0,"Un vélo a deux roues, une voiture a quatre roues."),
+ ("libre","Compare le jour et la nuit.","قارن بين النهار والليل.","1f305",["Le jour, …","La nuit, …"],"Le jour, il y a le soleil. La nuit, il y a la lune et les étoiles.","في النهار توجد الشمس. وفي الليل يوجد القمر والنجوم.")]),
+("histoire_libre","J'invente la suite","أتخيل البقية",3,"2728","Terminer et résumer une histoire","أكمل قصة وألخصها",[
+ ("libre","Un soir, Sami trouve une petite boîte devant la porte. Il l'ouvre et… Termine l'histoire.","ذات مساء، يجد سامي علبة صغيرة أمام الباب. يفتحها و... أكمل القصة.","1f381",["Dans la boîte, il y a …","Sami est …","À la fin, …"],"Dans la boîte, il y a un petit chat. Sami est content. À la fin, il lui donne du lait.","في العلبة قط صغير. سامي سعيد. في النهاية يعطيه الحليب."),
+ ("libre","Invente une phrase avec : soleil, fleur, abeille.","كوّن جملة فيها: شمس، زهرة، نحلة.","1f33a",["Le soleil …"],"Le soleil brille et l'abeille est sur la fleur.","الشمس تلمع والنحلة على الزهرة."),
+ ("libre","Raconte une histoire que tu aimes en trois phrases : le début, le milieu, la fin.","احكِ قصة تحبها في ثلاث جمل: البداية، الوسط، النهاية.","1f4d6",["Au début, …","Ensuite, …","À la fin, …"],"Au début, un chien est perdu. Ensuite, Sami l'aide. À la fin, le chien retrouve sa maison.","في البداية كلب ضائع. ثم يساعده سامي. في النهاية يجد الكلب منزله.")]),
+("avis","Je donne mon avis","أعطي رأيي",3,"1f5e3","Dire ce qu'on pense et pourquoi","أقول رأيي ولماذا",[
+ ("libre","Quel animal préfères-tu ? Pourquoi ?","أيّ حيوان تفضّل؟ لماذا؟","1f408",["Je préfère …, parce que …"],"Je préfère le chat, parce qu'il est doux.","أفضّل القط لأنه ناعم."),
+ ("libre","Est-ce qu'il faut ranger sa chambre ? Explique.","هل يجب ترتيب الغرفة؟ اشرح.","1f6cf",["Oui, parce que …","Non, parce que …"],"Oui, parce qu'on retrouve ses affaires plus vite.","نعم، لأننا نجد أشياءنا أسرع."),
+ ("libre","Pose une question à ton professeur ou à tes parents.","اطرح سؤالا على معلمك أو على والديك.","2753",["Pourquoi … ?","Comment … ?","Est-ce que … ?"],"Pourquoi le ciel est-il bleu ?","لماذا السماء زرقاء؟"),
+ ("libre","Explique le mot « ami » avec tes propres mots.","اشرح كلمة «صديق» بكلماتك.","1f91d",["Un ami, c'est …"],"Un ami, c'est une personne qui joue avec moi et qui m'aide.","الصديق هو شخص يلعب معي ويساعدني.")]),
+]
+
+STORY_AR = {
+"saisons": "توجد أربعة فصول. كل فصل مختلف.", "couscous": "العائلة تحضّر الكسكسي وتأكل معا.", "match": "سامي يسقط أثناء المباراة وصديقه يساعده.",
+"nouvelle_amie": "سلمى وحدها. لينا تلعب معها وتصبحان صديقتين.", "graine": "سامي يزرع بذرة. ينتظر فتخرج ورقة.", "glacon": "حرارة الشمس تحوّل الثلج إلى ماء.",
+"carthage": "القسم يزور قرطاج، مدينة قديمة جدا.", "lettre_monde": "لينا لها صديق في اليابان. يكتبان رسائل.", "abeilles": "علي يخاف من نحلة. جده يشرح له فلا يعود خائفا.", "velo_lina": "لينا تسقط، لكنها تحاول مرة أخرى وتنجح.",
+}

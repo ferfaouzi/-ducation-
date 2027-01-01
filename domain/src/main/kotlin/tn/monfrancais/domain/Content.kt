@@ -16,6 +16,7 @@ data class ContentPack(
     val words: List<Word> = emptyList(), val phrases: List<Phrase> = emptyList(), val letters: List<Letter> = emptyList(),
     val sounds: List<Sound> = emptyList(), val themes: List<Theme> = emptyList(), val texts: List<ReadingText> = emptyList(),
     val dialogues: List<Dialogue> = emptyList(), val riddles: List<Riddle> = emptyList(), val lessons: List<Lesson> = emptyList(), val classes: List<ClassSession> = emptyList(), val classPhrases: Map<String, List<Line>> = emptyMap(),
+    val glossary: List<Gloss> = emptyList(), val expressions: List<Gloss> = emptyList(), val relations: List<Relation> = emptyList(), val verbs: List<VerbTable> = emptyList(),
 )
 
 @Serializable data class SourceInfo(val status: String, val reference: String, val year: String? = null) {
@@ -66,6 +67,11 @@ enum class SourceKind { OFFICIAL, ALIGNED, COMPLEMENTARY }
 @Serializable @SerialName("spell") data class Spell(val answer: String, val say: String = answer, val hintAr: String? = null, val image: String? = null, override val skill: String? = null) : Step()
 @Serializable @SerialName("copy") data class Copy(val text: String, val ar: String? = null) : Step()
 @Serializable @SerialName("answer") data class Answer(val questionFr: String, val questionAr: String, val expected: String, override val skill: String? = null) : Step()
+/** Question ouverte : l'enfant parle librement, rien n'est noté. [starters] aide à commencer, [exampleFr] est un exemple parmi d'autres. */
+@Serializable @SerialName("open") data class Open(val promptFr: String, val promptAr: String, val image: String? = null, val starters: List<String> = emptyList(), val exampleFr: String, val exampleAr: String) : Step()
+enum class PaperKind { COPY, DICTATION }
+/** Travail au stylo, sur le vrai cahier. */
+@Serializable @SerialName("paper") data class Paper(val text: String, val ar: String? = null, val kind: PaperKind = PaperKind.COPY) : Step()
 @Serializable @SerialName("trace") data class Trace(val letter: String) : Step()
 @Serializable @SerialName("read") data class Read(val textId: String) : Step()
 @Serializable @SerialName("dialogue") data class Talk(val dialogueId: String) : Step()
@@ -102,9 +108,33 @@ class Library(private val packs: List<ContentPack>, disabledLessons: Set<String>
     val classById = merge({ it.classes }, { it.id }); val classes = classById.values.toList()
     val classPhrases: Map<String, List<Line>> = LinkedHashMap<String, List<Line>>().apply { packs.forEach { putAll(it.classPhrases) } }
     val lessonById = allLessons.associateBy { it.id }
+    /** Sens de chaque mot écrit dans l'application. */
+    val glossary by lazy { Glossary(words, merge({ it.glossary }, { it.fr }).values.toList(), merge({ it.expressions }, { it.fr }).values.toList(), merge({ it.relations }, { it.fr }), merge({ it.verbs }, { it.verb })) }
+    /** Traduction naturelle, écrite à la main, de chaque phrase du contenu. */
+    val translations: Map<String, String> by lazy { HashMap<String, String>().apply { frenchTexts { fr, ar -> if (!ar.isNullOrBlank()) putIfAbsent(fr.trim(), ar) } } }
+    /** Phrases traduites qui contiennent un mot, rangées par forme de base : elles servent d'exemples. */
+    private val sentencesByWord: Map<String, List<String>> by lazy { val out = HashMap<String, ArrayList<String>>(); translations.keys.filter { it.length in 8..70 && ' ' in it && it.last() in ".!?" }.sortedBy { kotlin.math.abs(it.length - 24) }.forEach { t -> glossary.read(t).mapNotNull { it.sense }.map { it.base ?: it.fr }.distinct().forEach { b -> out.getOrPut(b) { ArrayList() }.let { l -> if (l.size < 12) l += t } } }; out }
+    /** Exemples pour un mot : d'abord ceux qui portent la même forme, du plus court au plus long. */
+    fun examples(s: Sense, except: String? = null, limit: Int = 3): List<Line> { val own = s.word?.takeIf { it.exampleFr.isNotBlank() && !it.exampleAr.isNullOrBlank() }?.let { Line(it.exampleFr, it.exampleAr!!) }
+        val others = (sentencesByWord[s.base ?: s.fr] ?: emptyList()).filter { it != except }.sortedBy { t -> if (glossary.read(t).any { it.sense?.fr == s.fr }) 0 else 1 }.map { Line(it, translations.getValue(it)) }
+        return (listOfNotNull(own?.takeIf { it.fr != except }) + others).distinctBy { it.fr }.take(limit) }
+    /** Passe sur chaque texte français montré à l'enfant, avec sa traduction quand elle existe. */
+    /** Phrase à trou construite avec un exemple où le mot est écrit une seule fois, avec ce sens. */
+    fun cloze(s: Sense, e: Line): Pair<String, Line>? { val r = glossary.read(e.fr); val hit = r.filter { it.sense?.let { x -> x.fr == s.fr || (x.base ?: x.fr) == (s.base ?: s.fr) } == true }; if (hit.size != 1 || r.count { it.isWord } < 3) return null; return r.joinToString("") { if (it === hit[0]) "_____" else it.text } to e }
+    fun frenchTexts(f: (String, String?) -> Unit) {
+        words.forEach { f(it.display, it.ar); f(it.fr, it.ar); if (it.exampleFr.isNotBlank()) f(it.exampleFr, it.exampleAr) }; phrases.forEach { f(it.fr, it.ar) }; letters.forEach { f(it.tipFr, it.tipAr) }; sounds.forEach { f(it.tipFr, it.tipAr) }; themes.forEach { f(it.fr, it.ar) }
+        texts.forEach { t -> f(t.titleFr, t.titleAr); t.sentences.forEach { f(it.fr, it.ar) } }; riddles.forEach { f(it.fr, it.ar) }
+        dialogues.forEach { d -> f(d.titleFr, d.titleAr); d.turns.forEach { t -> f(t.fr, t.ar); t.answers.forEach { f(it, null) }; f(t.wrong, null) } }
+        allLessons.forEach { l -> f(l.titleFr, l.titleAr); f(l.objectiveFr, l.objectiveAr); l.steps.forEach { s -> when (s) {
+            is Explain -> { f(s.textFr, s.textAr); s.example?.let { f(it, null) } }; is Repeat -> f(s.expected, s.ar); is Compare -> f(s.textFr, s.textAr); is Choice -> { f(s.promptFr, s.promptAr); s.options.forEach { o -> o.text?.let { f(it, null) } }; s.explainFr?.let { f(it, null) } }
+            is Order -> { f(s.promptFr, s.promptAr); if (s.sep.isNotEmpty()) s.answer.lines().forEach { f(it, null) } }; is Spell -> f(s.answer, s.hintAr); is Copy -> f(s.text, s.ar); is Answer -> { f(s.questionFr, s.questionAr); f(s.expected, null) }; is Conjugation -> s.forms.forEach { f(it, null) }; is Open -> { f(s.promptFr, s.promptAr); f(s.exampleFr, s.exampleAr); s.starters.forEach { f(it, null) } }; is Paper -> f(s.text, s.ar); else -> Unit } } }
+        fun line(l: Line) = f(l.fr, l.ar)
+        fun act(a: Activity) { (listOfNotNull(a.lead, a.ask, a.simple, a.confirm, a.model) + a.hints + a.explain + a.notes.filterNotNull() + a.partial.map { it.line } + a.errors.map { it.line }).forEach(::line); a.options.forEach { o -> o.text?.let { f(it, null) } }; a.review?.let { act(it) } }
+        classPhrases.values.flatten().forEach(::line); classes.forEach { c -> f(c.titleFr, c.titleAr); f(c.objectiveFr, c.objectiveAr); c.beats.forEach { b -> (b.lines + b.again).forEach(::line); b.activity?.let { act(it) } }; c.recall.forEach { act(it) } }
+    }
     fun module(vararg m: String) = lessons.filter { it.module in m }
 
-    companion object { val MODULE_ORDER = listOf("decouverte", "alphabet", "syllabes", "phonetique", "vocabulaire", "phrases", "grammaire", "conjugaison", "lecture", "ecriture", "conversation") }
+    companion object { val MODULE_ORDER = listOf("decouverte", "alphabet", "syllabes", "phonetique", "vocabulaire", "phrases", "grammaire", "conjugaison", "lecture", "histoires", "ecriture", "conversation", "reflexion") }
 }
 
 object ContentValidator {

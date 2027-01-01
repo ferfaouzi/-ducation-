@@ -1,6 +1,6 @@
-# Rapport final, version 1.2.1
+# Rapport final, version 1.3.0
 
-Les essais ont eu lieu sur ordinateur et sur émulateur. **Rien n'a encore été essayé sur un téléphone ou une TV réels, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
+Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; **la 1.3.0 n'a encore été essayée sur aucun appareil réel, ni avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
 ## A. Terminé et testé
 
@@ -9,7 +9,7 @@ Tests automatiques ou émulateur.
 | Fonction | Statut |
 |---|---|
 | Démarrage sans compte, français, arabe, changement de sens de lecture | TERMINÉ ET TESTÉ |
-| 167 leçons, 22 jeux, exercices, progression, badges | TERMINÉ ET TESTÉ |
+| 189 leçons, 22 jeux, exercices, progression, badges | TERMINÉ ET TESTÉ |
 | Navigation à la télécommande, 720p à 4K | TERMINÉ ET TESTÉ (écrans simulés et émulateur Android TV) |
 | Reconnaissance vocale hors ligne | TERMINÉ ET TESTÉ avec des enregistrements ; micro réel : IMPLÉMENTÉ, NON TESTÉ |
 | Correction pédagogique sans score inventé | TERMINÉ ET TESTÉ |
@@ -17,6 +17,22 @@ Tests automatiques ou émulateur.
 | Sauvegarde, restauration, import de packs, code parental | TERMINÉ ET TESTÉ |
 | Liaison TV-téléphone chiffrée | TERMINÉ ET TESTÉ sur une seule machine ; deux appareils : IMPLÉMENTÉ, NON TESTÉ |
 | Rapport PDF français et arabe | TERMINÉ ET TESTÉ (fichier produit) |
+
+### Classe intelligente (1.3.0)
+
+| Fonction | Statut |
+|---|---|
+| Sens de chaque mot en arabe, trois modes, fiche complète, question à trou avec réponse modèle | TERMINÉ ET TESTÉ (écrans simulés), glossaire non relu par un enseignant |
+| Dictionnaire parlant | TERMINÉ ET TESTÉ ; recherche vocale en arabe NON DISPONIBLE |
+| Gestes des lettres, copies, dictées, sujets d'écriture | TERMINÉ ET TESTÉ (écrans simulés) |
+| Lecture de la photo du cahier | IMPLÉMENTÉ, testé sur des images fabriquées ; vraie photo et vraie écriture d'enfant : NON TESTÉ |
+| Téléphone comme appareil photo de la TV | TERMINÉ ET TESTÉ sur une seule machine, photo simulée ; deux appareils : NON TESTÉ |
+| « Je demande au professeur », 9 demandes | TERMINÉ ET TESTÉ avec des textes connus ; micro réel : NON TESTÉ |
+| 10 histoires, 12 leçons de réflexion | TERMINÉ ET TESTÉ, contenu non relu |
+| Dialogue et résumé séparés pour chaque histoire, 15 thèmes complets | PARTIEL |
+| Mathématiques, encyclopédie, laboratoire, histoires qui se parlent, webcam USB sur TV | À FAIRE |
+
+Détail : [CLASSE_INTELLIGENTE](CLASSE_INTELLIGENTE.md).
 
 ### Classe virtuelle (1.1.0, puis 13 séances en 1.2.0)
 
@@ -41,7 +57,7 @@ Détail : [CLASSE_VIRTUELLE](CLASSE_VIRTUELLE.md).
 | Diagnostic du micro | IMPLÉMENTÉ, NON TESTÉ | écran testé, matériel non |
 | Import de PDF | PARTIEL | texte lu à partir d'Android 15 ; avant, l'adulte recopie depuis la page affichée |
 | Import d'image | PARTIEL | image affichée, texte à recopier |
-| Tracé des lettres | PARTIEL | vérifie que la lettre est couverte, pas l'ordre des traits |
+| Tracé des lettres dans les leçons | PARTIEL | vérifie que la lettre est couverte ; l'ordre des traits est montré, pas contrôlé |
 | Voix arabe | NÉCESSITE CONFIGURATION | voix arabe à installer dans Android |
 | Service vocal du système | NÉCESSITE CONFIGURATION | accord du parent |
 | GitHub Actions | TERMINÉ ET TESTÉ | la version signée avec votre clé reste à configurer |
@@ -56,7 +72,7 @@ Détail : [CLASSE_VIRTUELLE](CLASSE_VIRTUELLE.md).
 | Analyse phonétique des sons | NON DISPONIBLE |
 | Recherche vocale en arabe | NON DISPONIBLE |
 | Leçons propres aux niveaux 8 et 10 | À FAIRE |
-| Lecture automatique du texte d'une image | À FAIRE |
+| Lecture automatique d'une page de livre en photo | À FAIRE |
 | Synchronisation entre appareils, téléchargement de modules | À FAIRE |
 
 ## D. Hors ligne
@@ -89,16 +105,16 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 |---|---|
 | 26 lettres | 26 |
 | 10 leçons phonétiques | 20 sons, plus 10 leçons de syllabes |
-| 150 mots | 220 |
+| 150 mots | 221, et 1 657 sens dans le glossaire |
 | 60 phrases | 70 |
-| 15 textes | 15 |
+| 15 textes | 25 |
 | 10 leçons de grammaire | 12, plus 8 de conjugaison |
 | 10 dialogues | 12 |
 | 10 types de jeux | 22 jeux |
 | Cartes, drapeaux, capitales | Tunisie, Afrique, Europe, monde, 195 pays, 24 gouvernorats |
 
 ## N. Programme tunisien
-0 leçon officielle, 5 alignées sur un document du Ministère, 162 à relire par un enseignant. Le programme de 3e année n'a pas pu être récupéré. Voir [TUNISIAN_CURRICULUM](TUNISIAN_CURRICULUM.md).
+0 leçon officielle, 5 alignées sur un document du Ministère, 184 à relire par un enseignant. Le programme de 3e année n'a pas pu être récupéré. Voir [TUNISIAN_CURRICULUM](TUNISIAN_CURRICULUM.md).
 
 ## O. Sécurité
 Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).

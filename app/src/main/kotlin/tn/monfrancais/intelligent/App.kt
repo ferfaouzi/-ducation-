@@ -3,6 +3,8 @@ package tn.monfrancais.intelligent
 import android.app.Application
 import android.content.Context
 import kotlinx.coroutines.*
+import tn.monfrancais.domain.ContentJson
+import tn.monfrancais.domain.Gestures
 import tn.monfrancais.intelligent.audio.*
 import tn.monfrancais.intelligent.companion.CompanionManager
 import tn.monfrancais.intelligent.data.*
@@ -12,7 +14,8 @@ import java.io.File
 class Container(val context: Context, val db: AppDb = AppDb.open(context), val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)) {
     val dao = db.dao(); val settings = SettingsStore(context); val content = ContentRepository(context, dao, scope); val progress = ProgressRepository(dao); val backup = BackupService(dao)
     val speaker = Speaker(context, scope); val mic = Mic(context); val localEngine = LocalEngine(context); val systemSpeech = SystemRecognizer(context)
-    val companion = CompanionManager(context, dao, settings, scope); val coach = SpeechCoach(mic, localEngine, systemSpeech, companion, settings, scope); val journal = Journal(context)
+    val companion = CompanionManager(context, dao, settings, scope); val coach = SpeechCoach(mic, localEngine, systemSpeech, companion, settings, scope); val journal = Journal(context); val notebook = tn.monfrancais.intelligent.writing.NotebookReader(context)
+    val gestures by lazy { runCatching { ContentJson.decodeFromString(Gestures.serializer(), context.assets.open("content/gestes.json").use { it.readBytes().decodeToString() }) }.getOrDefault(Gestures(emptyMap(), emptyMap())) }
     val recordingsDir = File(context.filesDir, "recordings")
 
     init { companion.listen = { expected, level, analysing -> coroutineScope {

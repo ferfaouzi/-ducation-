@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.22)
+project(lecture C)
+add_library(lecture SHARED lecture.c)
+target_compile_options(lecture PRIVATE -O2 -Wall)
+target_link_options(lecture PRIVATE -Wl,-z,max-page-size=16384)
+target_link_libraries(lecture dl log)

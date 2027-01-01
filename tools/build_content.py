@@ -9,13 +9,14 @@ import argparse, hashlib, json, os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'content'))
-import data1 as A, data2 as B, classe as K, classe2 as K2
+import data1 as A, data2 as B, data3 as D, classe as K, classe2 as K2
 K.CLASSES += K2.SUITE
 OUT = os.path.join(ROOT, 'app/src/main/assets')
 key = lambda s: hashlib.sha1(s.strip().encode()).hexdigest()[:12]
 rows = lambda s: [l.split('|') for l in s.strip().splitlines()]
 slug = lambda s: re.sub(r'[^a-z0-9]+', '_', __import__('unicodedata').normalize('NFD', s.lower().replace('œ', 'oe')).encode('ascii', 'ignore').decode()).strip('_')
 
+full = lambda **k: {a: b for a, b in k.items() if b}
 SRC_ORIG = dict(status='original_pending_curriculum_review', reference='Contenu original créé pour l\'application', year='2026')
 SRC_ALIGN = dict(status='aligned', reference='Contraste cité dans : Curriculum de français, 2ème année de l\'enseignement primaire, Ministère tunisien de l\'Éducation, septembre 2019. Leçon originale, à valider par un enseignant.', year='2019')
 
@@ -202,8 +203,8 @@ for v, em, ar, forms, qs, ex in B.VERBS:
     lesson('conj_' + slug(v), 'Le verbe ' + v, 'الفعل ' + v, 5, 'conjugaison', 'grammaire', 3 if v in ('faire', 'parler', 'manger', 'jouer') else 2, f'Conjuguer {v} au présent', 'تصريف الفعل في الحاضر', st, em)
 
 # Lecture
-TX = []
-for tid, lv, tf, ta, em, ss, voc, qs in B.TEXTS:
+TX = []; STORY_AR = D.STORY_AR
+for tid, lv, tf, ta, em, ss, voc, qs, *end in B.TEXTS + D.STORIES:
     for w in voc: assert w in BY, w
     TX.append(dict(id=tid, level=lv, titleFr=tf, titleAr=ta, image=img(em), sentences=[dict(fr=f, ar=a) for f, a in ss], vocab=[BY[w]['id'] for w in voc]))
     st = [word(BY[w]) for w in voc[:3]] + [dict(type='read', textId=tid)]
@@ -213,7 +214,20 @@ for tid, lv, tf, ta, em, ss, voc, qs in B.TEXTS:
         elif q[0] == 'ordre': st.append(order(q[1], q[2], q[3], '\n'.join(q[3]), '\n', skill='text:' + tid))
         else: st.append(dict(type='answer', questionFr=q[1], questionAr=q[2], expected=q[3], skill='text:' + tid))
     st.append(order('Mets les mots dans le bon ordre.', 'رتّب الكلمات.', sentence(ss[0][0]), ss[0][0], hint=ss[0][1]))
-    lesson('lire_' + tid, tf, ta, 6, 'lecture', 'lecture', lv, 'Lire et comprendre un texte ' + ['', 'très facile', 'facile', 'intermédiaire'][lv], 'أقرأ وأفهم نصا', st, em, skill='text:' + tid)
+    if end:   # histoire : raconter avec ses mots, puis écrire au cahier
+        st.append(full(type='open', promptFr='Raconte l\'histoire avec tes propres mots.', promptAr='احكِ القصة بكلماتك.', image=em, starters=['C\'est l\'histoire de …', 'D\'abord, …', 'À la fin, …'], exampleFr=end[0], exampleAr=STORY_AR[tid]))
+        st.append(dict(type='paper', text=end[0], ar=STORY_AR[tid], kind='COPY'))
+    lesson(('histoire_' if end else 'lire_') + tid, tf, ta, 6, 'histoires' if end else 'lecture', 'lecture', min(3, lv), 'Lire et comprendre un texte ' + ['', 'très facile', 'facile', 'intermédiaire'][lv], 'أقرأ وأفهم نصا', st, em, skill='text:' + tid)
+
+# Réflexion
+for rid, tf, ta, lv, em, of, oa, steps in D.REFLEXION:
+    st = []; sk = 'think:' + rid
+    for q in steps:
+        if q[0] == 'qcm': st.append(choice(q[1], q[2], [opt(x) for x in q[3]], q[4], say=None if '«' in q[1] or '…' in q[1] else q[1], image=q[6] if len(q) > 6 else None, exp=q[5], skill=sk)); q[6:] and img(q[6])
+        elif q[0] == 'img': st.append(choice(q[1], q[2], [dict(text=BY[x]['display'], image=BY[x]['image'], say=BY[x]['display']) for x in q[3]], q[4], say=q[1], exp=q[5], skill=sk))
+        elif q[0] == 'ordre': st.append(order(q[1], q[2], q[3], '\n'.join(q[3]), '\n', skill=sk))
+        else: img(q[3]); st.append(full(type='open', promptFr=q[1], promptAr=q[2], image=q[3], starters=q[4], exampleFr=q[5], exampleAr=q[6]))
+    lesson('reflexion_' + rid, tf, ta, 6, 'reflexion', 'reflexion', lv, of, oa, st, em, skill=sk)
 
 # Dictées
 for n, (lv, items) in enumerate([(1, ['chat', 'papa', 'lune', 'sac', 'bus']), (1, ['vélo', 'robe', 'ami', 'lapin', 'table']), (2, ['maman', 'école', 'poule', 'pomme', 'livre']), (2, ['maison', 'cartable', 'bateau', 'orange', 'tortue']), (3, ['chien', 'oiseau', 'poisson', 'cheval', 'chapeau'])]):
@@ -300,8 +314,37 @@ def world(dl):
     json.dump(dict(updated='2026-12', scale=50, tunisiaScale=500, countries=C, shapes=shapes, governorates=sorted(tun, key=lambda x: slug(x['fr']))), open(OUT + '/content/world.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     return C, tun
 
+def tsv(name, n):
+    for l in open(os.path.join(ROOT, 'tools/content', name), encoding='utf8'):
+        if l.strip() and l[0] != '#':
+            p = [x.strip() for x in l.rstrip('\n').split('|')]; assert len(p) == n, (name, l); yield p
+def conjugate(ar, i):
+    """Présent arabe à partir de « il » : je, tu, il, nous, vous, ils. Sert aux formes de verbes sans entrée écrite à la main."""
+    out = []
+    for v in ar.split('، '):
+        if not v.startswith('ي'): continue
+        r = v[1:]; weak = r[-1] in 'يى'; pl = (r[:-1] if weak else r[:-1] + 'ؤ' if r.endswith('أ') else r) + 'ون'
+        out.append([('أ' + r).replace('أأ', 'آ'), 'ت' + r, v, 'ن' + r, 'ت' + pl, 'ي' + pl][i])
+    return '، '.join(out)
+def glossary():
+    G = [full(fr=f, base=b, cls=c, ar=a, tn=t, note=n) for f, b, c, a, t, n in tsv('glossaire.tsv', 6)]; seen = {g['fr'] for g in G} | {w['fr'] for w in WORDS} | {w.get('plural') for w in WORDS}
+    VB = [dict(verb=v[0], ar=v[1], forms=v[2:]) for v in tsv('verbes.tsv', 8)]; who = ['أنا', 'أنت', 'هو، هي', 'نحن', 'أنتم', 'هم، هن']
+    for v in VB:
+        for i, f in enumerate(v['forms']):
+            w = f.split("'")[-1].split(' ')[-1]
+            if w not in seen: a = conjugate(v['ar'], i); assert a, (v, f); seen.add(w); G.append(dict(fr=w, base=v['verb'], cls='verbe', ar=f'{a}', note='مع ' + who[i]))
+    assert len({g['fr'] for g in G}) == len(G), [g['fr'] for g in G if sum(x['fr'] == g['fr'] for x in G) > 1]
+    return (G, [full(fr=f, ar=a, tn=t, note=n) for f, a, t, n in tsv('expressions.tsv', 4)],
+            [full(fr=f, opposite=o, synonym=s, feminine=fe, family=[x.strip() for x in fa.split(',') if x.strip()]) for f, o, s, fe, fa in tsv('relations.tsv', 5)], VB)
+
 def speech_texts(C, tun):
     t = set()
+    GL, EXP, REL, VB = glossary()
+    for g in GL: t.add(g['fr']); t.add(g.get('base') or g['fr'])
+    for g in EXP: t.add(g['fr'])
+    for r in REL: t.update(x for x in (r.get('opposite'), r.get('synonym'), r.get('feminine')) if x); t.update(r.get('family', []))
+    for v in VB: t.update(v['forms'])
+    for w in WORDS: t.update([w['plural']] if w.get('plural') else [])
     def add(s):
         if s and ':' in s[:8] and s.split(':')[0] in ('letter', 'sound', 'syll'): return
         if s: t.add(s.strip())
@@ -319,7 +362,9 @@ def speech_texts(C, tun):
     for l in LESSONS:
         add(l['titleFr'])
         for s in l['steps']:
-            for k in ('say', 'expected', 'textFr', 'example', 'questionFr', 'text'): add(s.get(k))
+            for k in ('say', 'expected', 'textFr', 'example', 'questionFr', 'text', 'exampleFr', 'explainFr') + (('promptFr',) if s['type'] == 'open' else ()): add(s.get(k))
+            for o in s.get('options', []):
+                if l['module'] in ('reflexion', 'histoires'): add(o.get('text'))
             if s['type'] == 'order' and s['sep'] != '\n': add(s['answer'])
             if s['type'] == 'order' and s['sep'] == '\n': [add(x) for x in s['pieces']]
             if s['type'] == 'choice' and '...' not in s['promptFr'] and '_' not in s['promptFr'] and '«' not in s['promptFr'] and 'minuscule' not in s['promptFr']: add(s['promptFr'])
@@ -400,7 +445,8 @@ def main():
         for t in TX:
             for s in t['sentences']:
                 if key(s['fr']) in T: s['wordStartsMs'] = T[key(s['fr'])]
-    pack = dict(schema=1, id='base', version=3, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES)
+    GL, EXP, REL, VB = glossary()
+    pack = dict(schema=1, id='base', version=4, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES, glossary=GL, expressions=EXP, relations=REL, verbs=VB)
     json.dump(pack, open(OUT + '/content/base.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     texts = speech_texts(C, tun); jobs = [(key(t), t, None, a.dl, 'f') for t in texts] + [(key(k), k, v, a.dl, 'f') for k, v in SPECIAL.items()]; men = [(key(t), t, SPECIAL.get(t), a.dl, 'm') for t in sorted(class_texts()) if t not in FEMALE_ONLY]
     json.dump({j[0]: j[1] for j in jobs}, open(os.path.join(ROOT, 'tools/content/audio_index.json'), 'w'), ensure_ascii=False, indent=0)

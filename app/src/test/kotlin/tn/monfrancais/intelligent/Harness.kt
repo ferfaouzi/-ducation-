@@ -36,5 +36,5 @@ class Harness(private val rule: Rule, qualifiers: String, settings: Settings = S
     }
     fun settle(ms: Long = 600) { repeat(4) { rule.waitForIdle(); rule.mainClock.advanceTimeBy(ms / 4); Thread.sleep(25) }; rule.waitForIdle() }
     fun go(route: String) { rule.runOnUiThread { nav.go(route) }; settle(900) }
-    fun shot(name: String) { val dir = File(System.getProperty("shots") ?: "build/shots").apply { mkdirs() }; rule.runOnUiThread { val v = rule.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b)); File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } } }
+    fun shot(name: String, dialog: Boolean = false) { val dir = File(System.getProperty("shots") ?: "build/shots").apply { mkdirs() }; rule.runOnUiThread { val v = if (dialog) org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView else rule.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(Canvas(b)); File(dir, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } } }
 }

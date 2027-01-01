@@ -25,6 +25,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.*
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import tn.monfrancais.intelligent.data.Help
+import tn.monfrancais.intelligent.data.Translation
 import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
@@ -66,7 +70,7 @@ private object Images { val cache = object : LruCache<String, ImageBitmap>(24 * 
     val scale by animateFloatAsState(if (focused && !still) 1.035f else 1f, tween(130), label = "focus"); if (onFocus != null) LaunchedEffect(focused) { if (focused) onFocus() }
     Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.zIndex(if (focused) 1f else 0f).defaultMinSize(minHeight = if (LocalTv.current) 44.dp else 52.dp, minWidth = 39.dp).clip(shape).background(if (enabled) color else color.copy(alpha = .45f))
         .border(if (focused) 5.dp else 1.5.dp, if (focused) p.focus else border ?: if (p.id == "contraste") p.ink else Color.Transparent, shape)
-        .clickable(src, ripple(), enabled, role = Role.Button, onClick = onClick).then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier).padding(padding), contentAlignment = align) { CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else contentColor.copy(alpha = .6f)) { content() } }
+        .clickable(src, ripple(), enabled, role = Role.Button, onClick = onClick).then(if (label != null) Modifier.semantics { contentDescription = label } else Modifier).padding(padding), contentAlignment = align) { CompositionLocalProvider(LocalContentColor provides if (enabled) contentColor else contentColor.copy(alpha = .6f), LocalInTile provides true) { content() } }
 }
 @Composable fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Ic? = null, primary: Boolean = false, enabled: Boolean = true) { val p = LocalPalette.current
     Tile(onClick, modifier, enabled, if (primary) p.primary else p.surface, if (primary) p.onPrimary else p.ink, 26.dp, if (primary) null else p.soft.copy(alpha = .45f)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { icon?.let { Glyph(it, 24.dp) }; Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center) } } }
@@ -75,7 +79,12 @@ private object Images { val cache = object : LruCache<String, ImageBitmap>(24 * 
 /** Texte arabe : toujours de droite à gauche, quelle que soit la langue de l'écran. */
 @Composable fun Ar(text: String?, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.titleMedium, color: Color = LocalPalette.current.soft, align: TextAlign = TextAlign.Center) { if (!text.isNullOrBlank()) Text(text, modifier, color, style = style.copy(fontFamily = Baloo, textDirection = TextDirection.Rtl), textAlign = align) }
 /** Texte français : toujours de gauche à droite. */
-@Composable fun Fr(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = LocalContentColor.current, align: TextAlign = TextAlign.Center) = Text(text, modifier, color, style = style.copy(textDirection = TextDirection.Ltr), textAlign = align)
+@Composable fun Fr(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge, color: Color = LocalContentColor.current, align: TextAlign = TextAlign.Center) { val shown = LocalTexts.current; val st = style.copy(textDirection = TextDirection.Ltr); if (shown == null) { Text(text, modifier, color, style = st, textAlign = align); return }
+    Known(text); val tile = LocalInTile.current; val set = LocalSettings.current; val lib = LocalApp.current.content.library.collectAsState().value
+    if (!tile && set.mode == Translation.FULL && set.help != Help.NONE && lib != null && text.length <= 110 && text.count { it == ' ' } >= 2 && ' ' in text.trim()) { Interlinear(text, modifier, st, color); return }
+    if (tile || lib == null || LocalTv.current) { Text(text, modifier, color, style = st, textAlign = align); return }
+    // Au doigt : toucher un mot ouvre sa fiche.
+    val layout = remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }; Text(text, modifier.pointerInput(text, lib) { detectTapGestures { o -> layout.value?.getOffsetForPosition(o)?.let { i -> lib.glossary.read(text).find { i >= it.start && i <= it.end && it.sense != null }?.let { shown.touched = text to it.sense!!; shown.open = true } } } }, color, style = st, textAlign = align, onTextLayout = { layout.value = it }) }
 
 /** « 6 / 26 » : l'ordre reste le même dans un texte arabe. */
 fun ratio(a: Any, b: Any) = "\u2066$a / $b\u2069"
@@ -103,13 +112,18 @@ fun DrawScope.zellige(center: Offset, r: Float, color: Color, stroke: Float? = n
 
 /** Cadre des écrans : zone de sécurité TV, titre, retour toujours visible. */
 @Composable fun Screen(title: String, onBack: (() -> Unit)?, modifier: Modifier = Modifier, scroll: Boolean = true, subtitle: String? = null, actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
-    val p = LocalPalette.current; val tv = LocalTv.current; if (onBack != null) BackHandler(onBack = onBack)
-    Column(modifier.fillMaxSize().background(p.bg).then(if (p.pattern) Modifier.drawBehind { val r = 46.dp.toPx(); val rtl = layoutDirection == LayoutDirection.Rtl; for (i in 0..3) for (j in 0..(3 - i)) zellige(Offset(if (rtl) i * r * 1.9f else size.width - i * r * 1.9f, size.height - j * r * 1.9f), r, p.primary.copy(alpha = .055f)) } else Modifier)
+    val p = LocalPalette.current; val tv = LocalTv.current; if (onBack != null) BackHandler(onBack = onBack); val parent = LocalTexts.current; val texts = remember { ShownTexts() }; val help = LocalHelpButton.current
+    CompositionLocalProvider(LocalTexts provides if (help) texts else parent) { Column(modifier.fillMaxSize().then(if (help) Modifier.onPreviewKeyEvent { e -> if (e.key in HELP_KEYS) { if (e.type == KeyEventType.KeyUp) { texts.touched = null; texts.open = true }; true } else false } else Modifier).background(p.bg).then(if (p.pattern) Modifier.drawBehind { val r = 46.dp.toPx(); val rtl = layoutDirection == LayoutDirection.Rtl; for (i in 0..3) for (j in 0..(3 - i)) zellige(Offset(if (rtl) i * r * 1.9f else size.width - i * r * 1.9f, size.height - j * r * 1.9f), r, p.primary.copy(alpha = .055f)) } else Modifier)
         .then(if (tv) Modifier.padding(horizontal = 48.dp, vertical = 26.dp) else Modifier.safeDrawingPadding().padding(horizontal = 16.dp, vertical = 10.dp))) {
-        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { if (onBack != null) IconBtn(Ic.BACK, tr("Retour", "رجوع"), onBack); Column(Modifier.weight(1f)) { Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis); subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = p.soft) } }; actions() }
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { if (onBack != null) IconBtn(Ic.BACK, tr("Retour", "رجوع"), onBack); Column(Modifier.weight(1f)) { Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium, maxLines = 2, overflow = TextOverflow.Ellipsis); subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = p.soft) } }; actions(); if (help) UnderstandButton(texts) }
         Column(Modifier.weight(1f).fillMaxWidth().then(if (scroll) Modifier.dpadScroll(rememberScrollState()).padding(6.dp) else Modifier), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
+    if (help) UnderstandDialog(texts) }
 }
+/** Touches de la télécommande qui ouvrent « أفهم » : bouton bleu, INFO ou AIDE. */
+private val HELP_KEYS = setOf(Key.ProgramBlue, Key.Info, Key.Help)
+/** Faux dans la fiche d'un mot elle-même. */
+val LocalHelpButton = compositionLocalOf { true }
 @Composable fun Panel(modifier: Modifier = Modifier, color: Color = LocalPalette.current.surface, content: @Composable ColumnScope.() -> Unit) = Column(modifier.clip(RoundedCornerShape(20.dp)).background(color).then(if (LocalPalette.current.id == "contraste") Modifier.border(1.5.dp, LocalPalette.current.ink, RoundedCornerShape(20.dp)) else Modifier).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
 @Composable fun Chip(text: String, color: Color = LocalPalette.current.tints[0], ink: Color = LocalPalette.current.ink) = Text(text, Modifier.clip(CircleShape).background(color).padding(horizontal = 12.dp, vertical = 4.dp), color = ink, style = MaterialTheme.typography.bodyMedium)
 @Composable fun Ask(title: String, text: String, yes: String, no: String, onYes: () -> Unit, onNo: () -> Unit) = Dialog(onNo) { Panel(Modifier.widthIn(max = 520.dp)) { Text(title, style = MaterialTheme.typography.headlineMedium); Text(text); FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Btn(no, onNo, Modifier.startFocus()); Btn(yes, onYes, primary = true) } } }

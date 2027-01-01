@@ -1,11 +1,13 @@
 .gradle/
 build/
+.cxx/
 local.properties
 *.iml
 .idea/
 .kotlin/
 __pycache__/
 /app/libs/*.aar
-/app/src/main/assets/asr/
+/app/src/main/assets/asr/*
+!/app/src/main/assets/asr/lecture/
 *.jks
 keystore.properties

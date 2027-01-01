@@ -51,7 +51,7 @@ fun isTv(c: Context) = c.getSystemService(UiModeManager::class.java).currentMode
 /** Texte d'interface dans la langue choisie : les deux versions sont écrites côte à côte pour rester en phase. */
 @Composable @ReadOnlyComposable fun tr(fr: String, ar: String) = if (LocalSettings.current.lang == Lang.AR) ar else fr
 /** Aide pour l'enfant : arabe ou tunisien selon le choix du parent, null si désactivée. */
-@Composable @ReadOnlyComposable fun aid(ar: String?, tn: String? = null): String? = when (LocalSettings.current.help) { Help.NONE -> null; Help.TN -> tn ?: ar; Help.AR -> ar }
+@Composable @ReadOnlyComposable fun aid(ar: String?, tn: String? = null): String? = if (LocalSettings.current.mode == Translation.IMMERSION && !LocalReveal.current) null else when (LocalSettings.current.help) { Help.NONE -> null; Help.TN -> tn ?: ar; Help.AR -> ar }
 
 /** Garde l'élément sélectionné visible avec un peu de marge, sans déplacer la page quand il l'est déjà (la TV recentre sinon à chaque pas). */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) private val Reveal = object : androidx.compose.foundation.gestures.BringIntoViewSpec { override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float { val m = minOf(containerSize * .12f, ((containerSize - size) / 2).coerceAtLeast(0f)); return when { offset < m -> offset - m; offset + size > containerSize - m -> offset + size - containerSize + m; else -> 0f } } }

@@ -1,5 +1,8 @@
 # Journal
 
+## 1.3.0
+Ma classe intelligente : le bouton « Je comprends » explique chaque mot de l'écran en arabe et en tunisien, avec trois modes choisis par le parent ; dictionnaire parlant avec exemples, contraires, familles et conjugaison ; « Mon cahier » montre le geste de chaque lettre, donne copies, dictées et sujets, et lit la photo du cahier sans Internet ; depuis la TV, le téléphone relié sert d'appareil photo ; 10 histoires bilingues, 12 leçons de réflexion ; « Je demande au professeur » répond à 9 demandes. Écriture cursive remplacée par un modèle scolaire à boucles. Limites dans [CLASSE_INTELLIGENTE](CLASSE_INTELLIGENTE.md).
+
 ## 1.2.1
 Corrigé : sur Android 9 et avant, l'application se fermait dès qu'on ouvrait une leçon ou « Je répète ». Signalé par le premier essai sur une vraie TV. Le moteur vocal a maintenant son propre processus et ne se charge plus dès l'accueil : l'application est plus légère et reste ouverte si ce moteur s'arrête. Après une erreur, l'application montre au lancement suivant un message à photographier ; il est aussi dans « Diagnostic du microphone » et ne quitte jamais l'appareil.
 

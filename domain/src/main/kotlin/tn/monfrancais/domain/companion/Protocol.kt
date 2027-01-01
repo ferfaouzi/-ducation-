@@ -34,6 +34,10 @@ enum class PairMode { CODE, QR, RESUME }
 @Serializable @SerialName("level") data class Level(val value: Float) : Msg()
 @Serializable @SerialName("result") data class SpeechResult(val id: Int, val text: String, val confidence: Float? = null, val times: List<Float> = emptyList(), val engine: String = "", val speech: Boolean = true, val durationMs: Int = 0) : Msg()
 @Serializable @SerialName("command") data class Command(val name: String) : Msg()
+/** La TV demande une photo du cahier. Le téléphone l'analyse lui-même et rend le résultat, puis l'image nettoyée en morceaux. id = 0 : demande annulée. */
+@Serializable @SerialName("shoot") data class Shoot(val id: Int, val text: String, val ar: String? = null, val before: Float? = null) : Msg()
+@Serializable @SerialName("look") data class PageLook(val id: Int, val again: String? = null, val report: tn.monfrancais.domain.WritingReport? = null, val canRead: Boolean = true, val parts: Int = 0) : Msg()
+@Serializable @SerialName("part") data class PagePart(val id: Int, val n: Int, val hex: String) : Msg()
 @Serializable @SerialName("ping") data object Ping : Msg()
 @Serializable @SerialName("bye") data object Bye : Msg()
 

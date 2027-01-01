@@ -34,7 +34,8 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
     DisposableEffect(c) { val l = androidx.navigation.NavController.OnDestinationChangedListener { _, d, _ -> journal.screen(d.route ?: "") }; c.addOnDestinationChangedListener(l); onDispose { c.removeOnDestinationChangedListener(l) } }
     LaunchedEffect(Unit) { onNav(nav); delay(if (still) 300 else 900); splash = false }
     if (splash || lib == null) { Splash(); return }
-    CompositionLocalProvider(LocalNav provides nav) { Box(Modifier.fillMaxSize().background(p.bg)) {
+    val app = LocalApp.current; val sk by remember(s.profileId) { app.dao.skills(s.profileId) }.collectAsState(emptyList()); val known = remember(sk, lib) { sk.filter { it.box >= 4 && it.skill.startsWith("word:") }.mapNotNull { lib!!.wordById[it.skill.drop(5)]?.fr }.toSet() }
+    CompositionLocalProvider(LocalNav provides nav, LocalKnown provides known) { Box(Modifier.fillMaxSize().background(p.bg)) {
         NavHost(c, if (s.onboarded) "home" else "start", enterTransition = { if (still) EnterTransition.None else fadeIn() }, exitTransition = { if (still) ExitTransition.None else fadeOut() }) {
             fun page(route: String, content: @Composable (Bundle) -> Unit) = composable(route) { e -> content(Bundle { e.arguments?.getString(it) ?: "" }) }
             page("start") { StartScreen() }; page("level") { LevelScreen() }; page("placement") { PlacementScreen() }; page("home") { HomeScreen() }
@@ -43,6 +44,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
             page("letters") { LettersScreen() }; page("sounds") { SoundsScreen() }; page("sound/{id}") { SoundScreen(it["id"]) }; page("hard") { HardSoundsScreen() }; page("words") { ThemesScreen() }; page("words/{theme}") { WordsScreen(it["theme"]) }; page("word/{id}") { WordScreen(it["id"]) }
             page("speak") { SpeakScreen() }; page("speak/{theme}") { PhrasesScreen(it["theme"]) }; page("say/{text}") { SayScreen(it["text"]) }; page("compare/{text}") { RecordCompareScreen(it["text"]) }; page("teacher") { TeacherScreen() }
             page("classe") { ClassHomeScreen() }; page("classroom/{id}") { ClassroomScreen(it["id"]) }; page("notebook") { NotebookScreen() }; page("classparent") { ParentGate { ClassParentScreen() } }
+            page("cahier") { CahierScreen() }; page("cahier/lettres") { TraceListScreen() }; page("cahier/copie") { PaperListScreen("copie") }; page("cahier/dictee") { PaperListScreen("dictee") }; page("cahier/production") { ProductionScreen() }; page("tracer/{id}") { TraceScreen(it["id"]) }; page("feuille/{kind}/{text}") { PaperScreen(it["kind"], it["text"]) }
             page("games") { GamesScreen() }; page("world") { WorldScreen() }; page("map/{zone}") { MapScreen(it["zone"]) }; page("country/{id}") { CountryScreen(it["id"]) }; page("flags") { FlagsScreen() }
             page("translate") { TranslateScreen() }; page("progress") { ProgressScreen() }; page("rewards") { RewardsScreen() }; page("review") { ReviewScreen() }
             page("settings") { SettingsScreen() }; page("mic") { DiagnosticScreen() }; page("companion") { CompanionScreen() }; page("help") { HelpScreen() }; page("about") { AboutScreen() }
@@ -50,6 +52,7 @@ val LocalNav = staticCompositionLocalOf<Nav> { error("Nav") }
             page("admin") { ParentGate { AdminScreen() } }; page("admin/packs") { ParentGate { PacksScreen() } }; page("admin/lessons") { ParentGate { LessonAdminScreen() } }; page("admin/add/{kind}") { ParentGate { AddContentScreen(it["kind"]) } }; page("admin/import") { ParentGate { ImportScreen() } }
         } }
         stopped?.let { t -> Ask(tr("L'application s'est arrêtée la dernière fois", "توقف التطبيق في المرة السابقة"), tr("Ce n'est pas la faute de l'enfant. Un adulte peut photographier ce message pour le signaler :\n", "ليس خطأ الطفل. يمكن لشخص كبير أن يصور هذه الرسالة للإبلاغ عنها:\n") + t.lines().take(9).joinToString("\n"), tr("Continuer", "متابعة"), tr("Fermer", "إغلاق"), { journal.seen(); stopped = null }) { journal.seen(); stopped = null } }
+        val shoot by LocalApp.current.companion.shoot.collectAsState(); LaunchedEffect(shoot?.id) { if (shoot != null && s.onboarded) nav.go("companion") }
         LaunchedEffect(link) { if (link != null && s.onboarded) nav.go("companion") }
         if (link != null && s.onboarded) PairLink(link, linkDone)
     }

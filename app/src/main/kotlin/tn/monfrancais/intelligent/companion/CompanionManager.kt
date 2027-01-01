@@ -85,6 +85,18 @@ class CompanionManager(private val context: Context, private val dao: AppDao, pr
         } catch (e: java.io.IOException) { return SpeechOutcome.Error("Connexion perdue avec le téléphone") } finally { level.value = 0f; withContext(NonCancellable + Dispatchers.IO) { runCatching { ch.send(Prompt(0, null)) } } }
     }
 
+    /** Demande une photo du cahier au téléphone et attend son analyse. L'image arrive en JPEG, déjà recadrée sur l'écriture. */
+    sealed interface PageAnswer { data class Done(val look: PageLook, val jpeg: ByteArray?) : PageAnswer; data object Lost : PageAnswer }
+    suspend fun askPage(text: String, ar: String?, before: Float?): PageAnswer { val ch = tvChannel ?: return PageAnswer.Lost; val id = nextId++; while (results.tryReceive().isSuccess) Unit; var done = false
+        try { withContext(Dispatchers.IO) { ch.send(Shoot(id, text.take(300), ar?.take(300), before)) }; var look: PageLook? = null; val hex = StringBuilder(); var got = 0
+            return withTimeoutOrNull(15 * 60_000L) { while (true) { when (val m = results.receive()) { Bye -> return@withTimeoutOrNull PageAnswer.Lost; is PageLook -> if (m.id == id) { look = m; if (m.parts == 0) return@withTimeoutOrNull PageAnswer.Done(m, null) }; is PagePart -> if (m.id == id && m.n == got && got < 20) { hex.append(m.hex); got++; val l = look; if (l != null && got >= l.parts) return@withTimeoutOrNull PageAnswer.Done(l, unhex(hex.toString())) }; else -> Unit } }; @Suppress("UNREACHABLE_CODE") null }.also { done = it is PageAnswer.Done } ?: PageAnswer.Lost
+        } catch (e: java.io.IOException) { return PageAnswer.Lost } finally { if (!done) withContext(NonCancellable + Dispatchers.IO) { runCatching { ch.send(Shoot(0, "")) } } } }
+    /** Photo demandée par la TV, vue du téléphone. */
+    val shoot = MutableStateFlow<Shoot?>(null)
+    suspend fun answerPage(q: Shoot, look: PageLook, jpeg: ByteArray?) = withContext(Dispatchers.IO) { val ch = phoneChannel ?: return@withContext false; val hex = jpeg?.joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }.orEmpty().chunked(40_000).filter { it.isNotEmpty() }
+        runCatching { ch.send(look.copy(id = q.id, parts = hex.size)); hex.forEachIndexed { i, h -> ch.send(PagePart(q.id, i, h)) }; if (look.again == null) shoot.value = null; true }.getOrDefault(false) }
+    private fun unhex(s: String): ByteArray? = runCatching { ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }.getOrNull()
+
     // ---------------- Téléphone
     fun discover() { if (disc != null) return; found.value = emptyList()
         val l = object : NsdManager.DiscoveryListener { override fun onDiscoveryStarted(t: String?) = Unit; override fun onDiscoveryStopped(t: String?) = Unit; override fun onStartDiscoveryFailed(t: String?, e: Int) { disc = null }; override fun onStopDiscoveryFailed(t: String?, e: Int) { disc = null }
@@ -103,7 +115,7 @@ class CompanionManager(private val context: Context, private val dao: AppDao, pr
             while (isActive) {
                 _phone.value = LinkState.Connecting
                 var mine: SecureChannel? = null
-                val ended = try { val sock = Socket(); sock.connect(InetSocketAddress(h, p), 5000); val ch = Pairing.client(sock, m, settings.deviceId(), deviceName(), key); mine = ch; phoneChannel = ch; tries = 0; val ok = servePhone(ch, h, p); if (ok) { if (m != PairMode.RESUME) key = ch.longTermSecret; m = PairMode.RESUME }; ok } catch (e: CancellationException) { throw e } catch (e: PairingException) { _phone.value = LinkState.Lost(e.message ?: "Refusé"); return@launch } catch (e: Exception) { true } finally { mine?.close(); if (phoneChannel === mine) { phoneChannel = null; prompt.value = null } }
+                val ended = try { val sock = Socket(); sock.connect(InetSocketAddress(h, p), 5000); val ch = Pairing.client(sock, m, settings.deviceId(), deviceName(), key); mine = ch; phoneChannel = ch; tries = 0; val ok = servePhone(ch, h, p); if (ok) { if (m != PairMode.RESUME) key = ch.longTermSecret; m = PairMode.RESUME }; ok } catch (e: CancellationException) { throw e } catch (e: PairingException) { _phone.value = LinkState.Lost(e.message ?: "Refusé"); return@launch } catch (e: Exception) { true } finally { mine?.close(); if (phoneChannel === mine) { phoneChannel = null; prompt.value = null; shoot.value = null } }
                 if (!ended) { _phone.value = LinkState.Lost("Appairage annulé"); return@launch }
                 if (m != PairMode.RESUME && tries == 0 && mode != PairMode.RESUME) { _phone.value = LinkState.Lost("TV introuvable. Vérifiez que les deux appareils sont sur le même Wi-Fi."); return@launch }
                 if (++tries > 8) { _phone.value = LinkState.Lost("Connexion perdue"); return@launch }
@@ -112,7 +124,7 @@ class CompanionManager(private val context: Context, private val dao: AppDao, pr
     /** Vrai si la liaison a été établie (on peut donc la reprendre), faux si elle a été refusée. */
     private suspend fun servePhone(ch: SecureChannel, host: String, port: Int): Boolean = coroutineScope {
         val peerOk = CompletableDeferred<Boolean>(); val d = CompletableDeferred<Boolean>(); decision = d; ch.send(Ping); var listening: Job? = null
-        val reader = launch(Dispatchers.IO) { try { while (isActive) when (val m = ch.receive()) { is Confirm -> peerOk.complete(m.accepted); is Prompt -> { prompt.value = m.takeIf { it.id != 0 } }; is Command -> command.value = m.name + ":" + System.nanoTime(); Bye -> break; else -> Unit } } catch (e: Exception) { } finally { peerOk.complete(false); d.complete(false); ch.close() } }
+        val reader = launch(Dispatchers.IO) { try { while (isActive) when (val m = ch.receive()) { is Confirm -> peerOk.complete(m.accepted); is Prompt -> { prompt.value = m.takeIf { it.id != 0 } }; is Shoot -> shoot.value = m.takeIf { it.id != 0 }; is Command -> command.value = m.name + ":" + System.nanoTime(); Bye -> break; else -> Unit } } catch (e: Exception) { } finally { peerOk.complete(false); d.complete(false); ch.close() } }
         val pinger = launch(Dispatchers.IO) { runCatching { while (isActive) { delay(Pairing.PING_MS); ch.send(Ping) } } }
         try {
             if (ch.mode == PairMode.CODE) { _phone.value = LinkState.Verify(ch.code, ch.peerName); val ok = withTimeoutOrNull(120_000) { d.await() } == true; runCatching { ch.send(Confirm(ok)) }; if (!ok) return@coroutineScope false } else ch.send(Confirm(true))
@@ -127,7 +139,7 @@ class CompanionManager(private val context: Context, private val dao: AppDao, pr
         val r = when (o) { is SpeechOutcome.Heard -> SpeechResult(q.id, o.recognition.text, o.recognition.confidence, o.recognition.tokenTimesSec, o.recognition.engine, true, o.durationMs); is SpeechOutcome.NoSpeech -> SpeechResult(q.id, "", speech = false); is SpeechOutcome.EngineMissing -> SpeechResult(q.id, "", engine = "!" + o.reason); SpeechOutcome.NoPermission -> SpeechResult(q.id, "", engine = "!Micro non autorisé sur le téléphone"); SpeechOutcome.NoMicrophone -> SpeechResult(q.id, "", engine = "!Pas de micro sur le téléphone"); is SpeechOutcome.Error -> SpeechResult(q.id, "", engine = "!" + o.message) }
         runCatching { ch.send(r) } } }
     fun confirmPhone(ok: Boolean) { decision?.complete(ok) }
-    fun disconnect() { phoneJob?.cancel(); phoneChannel?.let { c -> scope.launch(Dispatchers.IO) { runCatching { c.send(Bye) }; c.close() } }; phoneChannel = null; prompt.value = null; _phone.value = LinkState.Off }
+    fun disconnect() { phoneJob?.cancel(); phoneChannel?.let { c -> scope.launch(Dispatchers.IO) { runCatching { c.send(Bye) }; c.close() } }; phoneChannel = null; prompt.value = null; shoot.value = null; _phone.value = LinkState.Off }
     suspend fun resumeLast(): Boolean { val d = dao.companionsNow().firstOrNull { it.host != null } ?: return false; val k = open(d.secret) ?: return false; connect(d.host!!, d.port, PairMode.RESUME, k); return true }
     private suspend fun remember(ch: SecureChannel, host: String?, port: Int) { if (ch.mode == PairMode.RESUME) return; runCatching { dao.save(CompanionDevice(ch.peerId, ch.peerName, seal(ch.longTermSecret), host, port, System.currentTimeMillis())) } }
     suspend fun forgetAll() { disconnect(); dao.forgetCompanions() }

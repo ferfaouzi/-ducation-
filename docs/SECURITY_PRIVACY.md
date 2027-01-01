@@ -3,6 +3,7 @@
 - Aucun compte, aucune publicité, aucun traceur, aucun serveur, aucune clé d'API.
 - Un prénom ou un surnom suffit. Il est facultatif et reste sur l'appareil.
 - Voix : analysée en mémoire puis effacée. Conservation désactivée par défaut ; si le parent l'active, fichiers privés à l'application, effacés après 1, 7 ou 30 jours, supprimables à tout moment, jamais inclus dans la sauvegarde.
+- Photo du cahier : prise avec l'appareil photo du système, analysée sur l'appareil, puis effacée. L'application ne la met ni dans la sauvegarde ni dans la galerie. Aucune permission caméra.
 - Micro ouvert seulement après un appui (ou à la demande de la TV appairée, écran ouvert), avec un indicateur visible.
 - Service vocal du système : désactivé, expliqué, puis accepté ou refusé par le parent.
 - Code parental : 4 à 8 chiffres, PBKDF2 avec sel, attente croissante après 5 erreurs. Code oublié : nouveau code possible 24 h après la demande.

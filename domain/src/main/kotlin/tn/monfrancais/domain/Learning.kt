@@ -19,7 +19,7 @@ class SpacedRepetition(val intervals: List<Int> = listOf(1, 3, 7, 16, 35, 70)) {
         return s.copy(box = box, attempts = s.attempts + 1, successes = s.successes + if (success) 1 else 0, streak = if (success) s.streak + 1 else 0, lastDay = today, dueDay = due)
     }
     fun mastery(s: SkillState?, today: Long): Mastery = when {
-        s == null || s.attempts == 0 -> Mastery.NOT_STARTED
+        s == null || (s.attempts == 0 && (s.dueDay == 0L || today < s.dueDay)) -> Mastery.NOT_STARTED
         s.attempts >= 3 && s.rate < .6f -> Mastery.REINFORCE
         today >= s.dueDay -> Mastery.TO_REVIEW
         s.box >= 3 && s.rate >= .75f -> Mastery.MASTERED
@@ -99,8 +99,8 @@ class Recommender(private val lib: Library, private val srs: SpacedRepetition = 
     fun path(): List<Lesson> {
         val tracks = listOf(
             lib.module("decouverte"), lib.module("alphabet"), lib.module("vocabulaire").sortedBy { it.trimester }, lib.module("phrases").sortedBy { it.trimester },
-            lib.module("syllabes"), lib.module("phonetique").sortedBy { it.trimester }, lib.module("conversation").sortedBy { it.trimester }, lib.module("lecture"), lib.module("grammaire", "conjugaison"), lib.module("ecriture"))
-        val cursors = IntArray(tracks.size); val out = LinkedHashSet<Lesson>(); val start = intArrayOf(0, 1, 2, 2, 4, 5, 6, 8, 9, 10)
+            lib.module("syllabes"), lib.module("phonetique").sortedBy { it.trimester }, lib.module("conversation").sortedBy { it.trimester }, lib.module("lecture"), lib.module("grammaire", "conjugaison"), lib.module("ecriture"), lib.module("histoires"), lib.module("reflexion"))
+        val cursors = IntArray(tracks.size); val out = LinkedHashSet<Lesson>(); val start = intArrayOf(0, 1, 2, 2, 4, 5, 6, 8, 9, 10, 7, 6)
         var round = 0
         while (out.size < lib.lessons.size && round < 400) {
             tracks.forEachIndexed { t, l -> val take = if (t == 0) 1 else if (t == 1) 2 else 1; if (round >= start[t]) repeat(take) { l.getOrNull(cursors[t])?.let { out += it; cursors[t]++ } } }
@@ -122,10 +122,15 @@ class Recommender(private val lib: Library, private val srs: SpacedRepetition = 
             "sound" -> lib.soundById[id]?.let { s -> val w = lib.wordById[s.words.random(r)]!!
                 listOf(Explain(s.tipFr, s.tipAr, s.tipTn, say = "sound:$id", sound = id), Repeat(w.display, w.ar, w.image, id), Games.soundInWord(lib, s, r)) }
             "letter" -> lib.letters.find { it.id == id }?.let { listOf(LetterCard(id), Games.letterByEar(lib, it, r)) }
+            "write" -> if (lib.letters.any { it.id == id }) listOf(Trace(id)) else null
+            "gloss" -> lib.glossary.sense(id)?.let { s -> listOfNotNull(meaning(s, r), lib.examples(s).firstOrNull()?.let { Explain(it.fr, it.ar) }) }
             "text", "syll" -> lib.lessons.firstOrNull { it.skill == skill }?.steps?.filter { it is SyllableCard || it is Read || it is Choice }?.take(4)
             else -> null
         } ?: emptyList()
     }
+    /** Retrouver le sens d'un mot cherché par l'enfant, parmi des mots de même nature. */
+    private fun meaning(s: Sense, r: Random): Choice { val others = lib.glossary.senses.filter { it.cls == s.cls && it.ar != s.ar && it.ar.length < 24 }.shuffled(r).distinctBy { it.ar }.take(2)
+        val o = (others.map { Option(it.ar) } + Option(s.ar)).shuffled(r); return Choice("Que veut dire « ${s.fr} » ?", "ما معنى هذه الكلمة؟", o, o.indexOfFirst { it.text == s.ar }, s.fr, s.word?.image, skill = "gloss:${s.fr}") }
 }
 
 /** Test de départ, facultatif : questions de plus en plus difficiles, arrêt après deux erreurs dans un même palier. */
