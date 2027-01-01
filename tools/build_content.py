@@ -9,7 +9,7 @@ import argparse, hashlib, json, os, random, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'content'))
-import data1 as A, data2 as B, data3 as D, classe as K, classe2 as K2
+import data1 as A, data2 as B, data3 as D, classe as K, classe2 as K2, livre as LV
 K.CLASSES += K2.SUITE
 OUT = os.path.join(ROOT, 'app/src/main/assets')
 key = lambda s: hashlib.sha1(s.strip().encode()).hexdigest()[:12]
@@ -244,11 +244,12 @@ for did, tf, ta, em, ts in B.DIALOGUES:
     lesson('dial_' + did, tf, ta, 9, 'conversation', 'communication', 1 if did in ('bonjour', 'presentation', 'ma_classe') else 2 if did in ('famille', 'emotions', 'ma_journee', 'aide') else 3, 'Répondre à l\'oral dans un dialogue', 'أجيب شفويا في حوار', [dict(type='dialogue', dialogueId=did), repeat(ts[0][2][0])], em)
 
 RID = [dict(fr=f, ar=a, answer=BY[w]['id'], wrong=[BY[x]['id'] for x in o]) for f, a, w, o in B.RIDDLES]
-WAGON_EXTRA = ['1f469-200d-1f3eb', '1f468-200d-1f3eb', '1f524', '1f444', '1f399', '1f4da', '270d', '1f9e0', '1f4ac', '1f3ae', '1f30d', '1f310', '1f3c6', '1f501', '1f4c5', '2699', '2b50', '1f3c5', '1f947', '1f98a', '1f43c', '1f42f', '1f438', '1f984', '1f680', '1f333', '1f33a', '1f422', '1f981', '1f989', '1f468-200d-1f469-200d-1f466', '1f4d6', '1f9e9', '1f50d', '1f3af', '1f5fa', '1f3a7', '1f4a1', '1f4f1', '1f393', '1f512', '1f3b1', '2753', '1f41f', '1f9d1-200d-1f3a4', '2705', '1f4dd', '1f46a', '1f30a', '1f30c']
+WAGON_EXTRA = ['1f469-200d-1f3eb', '1f468-200d-1f3eb', '1f524', '1f444', '1f4d8', '1f399', '1f4da', '270d', '1f9e0', '1f4ac', '1f3ae', '1f30d', '1f310', '1f3c6', '1f501', '1f4c5', '2699', '2b50', '1f3c5', '1f947', '1f98a', '1f43c', '1f42f', '1f438', '1f984', '1f680', '1f333', '1f33a', '1f422', '1f981', '1f989', '1f468-200d-1f469-200d-1f466', '1f4d6', '1f9e9', '1f50d', '1f3af', '1f5fa', '1f3a7', '1f4a1', '1f4f1', '1f393', '1f512', '1f3b1', '2753', '1f41f', '1f9d1-200d-1f3a4', '2705', '1f4dd', '1f46a', '1f30a', '1f30c']
 for e in WAGON_EXTRA: img(e)
 
 # Classe virtuelle : ajoutée après les leçons, qui restent identiques.
-WORDS += K.NEW_WORDS
+WORDS += K.NEW_WORDS + LV.WORDS
+for s, v in LV.IPA.items(): SPECIAL.setdefault('syll:' + s, v)
 def class_images(x):
     if isinstance(x, dict):
         for i in x.get('images', []): img(i)
@@ -256,7 +257,7 @@ def class_images(x):
         for v in x.values(): class_images(v)
     elif isinstance(x, (list, tuple)):
         for v in x: class_images(v)
-class_images([K.CLASSES, K.PHRASES, K.NEW_WORDS])
+class_images([K.CLASSES, K.PHRASES, K.NEW_WORDS, LV.UNITS, LV.WORDS])
 def class_texts():
     """Textes que le professeur ou la professeure peut dire en classe : enregistrés avec les deux voix."""
     t = set(K.texts())
@@ -371,7 +372,7 @@ def speech_texts(C, tun):
             if s['type'] == 'order': add(s['promptFr'])
             for f in s.get('forms', []): add(f)
             for o in s.get('options', []): add(o.get('say'))
-    for u in class_texts(): add(u)
+    for u in class_texts() | LV.texts(): add(u)
     for u in B.UI_SPEECH.strip().splitlines(): add(u)
     for c in C: add(c['fr']); add(c['capitalFr'])
     for g in tun: add(g['fr'])
@@ -446,7 +447,7 @@ def main():
             for s in t['sentences']:
                 if key(s['fr']) in T: s['wordStartsMs'] = T[key(s['fr'])]
     GL, EXP, REL, VB = glossary()
-    pack = dict(schema=1, id='base', version=4, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES, glossary=GL, expressions=EXP, relations=REL, verbs=VB)
+    pack = dict(schema=1, id='base', version=4, titleFr='Pack de base', titleAr='الحزمة الأساسية', words=WORDS, phrases=PHR, letters=LET, sounds=SND, themes=THM, texts=TX, dialogues=DG, riddles=RID, lessons=LESSONS, classes=K.CLASSES, classPhrases=K.PHRASES, glossary=GL, expressions=EXP, relations=REL, verbs=VB, book=LV.UNITS)
     json.dump(pack, open(OUT + '/content/base.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     texts = speech_texts(C, tun); jobs = [(key(t), t, None, a.dl, 'f') for t in texts] + [(key(k), k, v, a.dl, 'f') for k, v in SPECIAL.items()]; men = [(key(t), t, SPECIAL.get(t), a.dl, 'm') for t in sorted(class_texts()) if t not in FEMALE_ONLY]
     json.dump({j[0]: j[1] for j in jobs}, open(os.path.join(ROOT, 'tools/content/audio_index.json'), 'w'), ensure_ascii=False, indent=0)

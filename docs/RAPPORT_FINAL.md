@@ -1,6 +1,6 @@
-# Rapport final, version 1.3.1
+# Rapport final, version 1.4.0
 
-Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; la 1.3.0 s'y ouvre aussi, mais s'est fermée pendant la frappe dans le dictionnaire. **La correction (1.3.1) n'a été essayée que sur émulateur, et jamais avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
+Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; la 1.3.0 s'y ouvre aussi, mais s'est fermée pendant la frappe dans le dictionnaire. **La correction (1.3.1) et la 1.4.0 n'ont été essayées que sur ordinateur et émulateur, jamais avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
 ## A. Terminé et testé
 
@@ -10,6 +10,8 @@ Tests automatiques ou émulateur.
 |---|---|
 | Démarrage sans compte, français, arabe, changement de sens de lecture | TERMINÉ ET TESTÉ |
 | 189 leçons, 22 jeux, exercices, progression, badges | TERMINÉ ET TESTÉ |
+| « Mon livre de lecture » : 11 pages des unités 1, 3, 4 et 6 ([LIVRE](LIVRE.md)) | TERMINÉ ET TESTÉ ; relecture par un enseignant et écoute des syllabes : À FAIRE ; autres unités : ABSENTES |
+| Feuille de cahier en plein écran, marge selon la langue | TERMINÉ ET TESTÉ (captures TV et téléphone) |
 | Navigation à la télécommande, 720p à 4K | TERMINÉ ET TESTÉ (écrans simulés et émulateur Android TV) |
 | Reconnaissance vocale hors ligne | TERMINÉ ET TESTÉ avec des enregistrements ; micro réel : IMPLÉMENTÉ, NON TESTÉ |
 | Correction pédagogique sans score inventé | TERMINÉ ET TESTÉ |
@@ -120,7 +122,7 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).
 
 ## P. Taille
-APK optimisés (1.3.1) : 183 Mo (arm64), 182 Mo (armv7), 217 Mo (universel). Le modèle vocal en représente environ 130.
+APK optimisés (1.4.0) : 187 Mo (arm64), 186 Mo (armv7), 221 Mo (universel). Le modèle vocal en représente environ 130.
 
 ## Q, R et S. Compilation, fichiers, installation
 Voir [BUILD_AND_INSTALL](BUILD_AND_INSTALL.md).

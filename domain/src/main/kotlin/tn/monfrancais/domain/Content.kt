@@ -16,6 +16,7 @@ data class ContentPack(
     val words: List<Word> = emptyList(), val phrases: List<Phrase> = emptyList(), val letters: List<Letter> = emptyList(),
     val sounds: List<Sound> = emptyList(), val themes: List<Theme> = emptyList(), val texts: List<ReadingText> = emptyList(),
     val dialogues: List<Dialogue> = emptyList(), val riddles: List<Riddle> = emptyList(), val lessons: List<Lesson> = emptyList(), val classes: List<ClassSession> = emptyList(), val classPhrases: Map<String, List<Line>> = emptyMap(),
+    val book: List<BookUnit> = emptyList(),
     val glossary: List<Gloss> = emptyList(), val expressions: List<Gloss> = emptyList(), val relations: List<Relation> = emptyList(), val verbs: List<VerbTable> = emptyList(),
 )
 
@@ -107,6 +108,8 @@ class Library(private val packs: List<ContentPack>, disabledLessons: Set<String>
     val lessons = allLessons.filter { it.id !in disabledLessons }.sortedBy { MODULE_ORDER.indexOf(it.module).let { i -> if (i < 0) 99 else i } }
     val classById = merge({ it.classes }, { it.id }); val classes = classById.values.toList()
     val classPhrases: Map<String, List<Line>> = LinkedHashMap<String, List<Line>>().apply { packs.forEach { putAll(it.classPhrases) } }
+    val book = merge({ it.book }, { it.id }).values.sortedBy { it.number }
+    val bookPage = book.flatMap { u -> u.pages.map { it.id to (u to it) } }.toMap()
     val lessonById = allLessons.associateBy { it.id }
     /** Sens de chaque mot écrit dans l'application. */
     val glossary by lazy { Glossary(words, merge({ it.glossary }, { it.fr }).values.toList(), merge({ it.expressions }, { it.fr }).values.toList(), merge({ it.relations }, { it.fr }), merge({ it.verbs }, { it.verb })) }
@@ -133,6 +136,7 @@ class Library(private val packs: List<ContentPack>, disabledLessons: Set<String>
         allLessons.forEach { l -> f(l.titleFr, l.titleAr); f(l.objectiveFr, l.objectiveAr); l.steps.forEach { s -> when (s) {
             is Explain -> { f(s.textFr, s.textAr); s.example?.let { f(it, null) } }; is Repeat -> f(s.expected, s.ar); is Compare -> f(s.textFr, s.textAr); is Choice -> { f(s.promptFr, s.promptAr); s.options.forEach { o -> o.text?.let { f(it, null) } }; s.explainFr?.let { f(it, null) } }
             is Order -> { f(s.promptFr, s.promptAr); if (s.sep.isNotEmpty()) s.answer.lines().forEach { f(it, null) } }; is Spell -> f(s.answer, s.hintAr); is Copy -> f(s.text, s.ar); is Answer -> { f(s.questionFr, s.questionAr); f(s.expected, null) }; is Conjugation -> s.forms.forEach { f(it, null) }; is Open -> { f(s.promptFr, s.promptAr); f(s.exampleFr, s.exampleAr); s.starters.forEach { f(it, null) } }; is Paper -> f(s.text, s.ar); else -> Unit } } }
+        bookTexts(book, f)
         fun line(l: Line) = f(l.fr, l.ar)
         fun act(a: Activity) { (listOfNotNull(a.lead, a.ask, a.simple, a.confirm, a.model) + a.hints + a.explain + a.notes.filterNotNull() + a.partial.map { it.line } + a.errors.map { it.line }).forEach(::line); a.options.forEach { o -> o.text?.let { f(it, null) } }; a.review?.let { act(it) } }
         classPhrases.values.flatten().forEach(::line); classes.forEach { c -> f(c.titleFr, c.titleAr); f(c.objectiveFr, c.objectiveAr); c.beats.forEach { b -> (b.lines + b.again).forEach(::line); b.activity?.let { act(it) } }; c.recall.forEach { act(it) } }
@@ -182,6 +186,7 @@ object ContentValidator {
                 }
             }
         }
+        out += checkBook(pack.book, pack.letters.map { it.id }.toSet() + (base?.letters?.map { it.id } ?: emptyList()), hasImage, hasAudio)
         val classes = pack.classes.map { it.id }.toSet() + (base?.classById?.keys ?: emptySet()); val lessons = pack.lessons.map { it.id }.toSet() + (base?.lessonById?.keys ?: emptySet()); val sounds = pack.sounds.map { it.id }.toSet() + (base?.soundById?.keys ?: emptySet())
         dup("séance", pack.classes.map { it.id })
         fun line(at: String, l: Line, translated: Boolean = true) { if (l.fr.isBlank()) out += Issue(at, "Phrase vide"); if (!hasAudio(l.audio)) out += Issue(at, "Audio manquant : ${l.audio}"); if (translated && l.ar.isBlank()) out += Issue(at, "Traduction manquante : ${l.fr}"); l.board?.let { b -> b.images.forEach { if (!hasImage(it)) out += Issue(at, "Image manquante : $it") }; if (b.mouth != null && b.mouth !in sounds) out += Issue(at, "Son inconnu : ${b.mouth}"); if (b.text != null && b.text.count { it == '[' } != b.text.count { it == ']' }) out += Issue(at, "Crochets non fermés : ${b.text}") } }

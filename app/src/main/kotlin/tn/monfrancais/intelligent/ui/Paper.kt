@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.*
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.*
@@ -31,7 +32,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.math.*
 
-private val MainRule = Color(0xFF8A7CC4); private val ThinRule = Color(0xFFBCD0EC); private val Margin = Color(0xFFE08590); private val PaperColor = Color(0xFFFCFBF6); private val PenInk = Color(0xFF1F2F86)
+private val MainRule = Color(0xFFD88FE3); private val ThinRule = Color(0xFF9CE0EC); private val Margin = Color(0xFFEA4B4B); private val PaperColor = Color(0xFFFFFFFF); private val PenInk = Color(0xFF1F2F86)
 
 /** Lignes du cahier. [em] : taille de la lettre ; [base] : hauteur de la première ligne d'écriture ; [margin] : position de la marge. */
 fun DrawScope.ruled(kind: Ruled, em: Float, base: Float, margin: Float?) { val u = em * Lines.STEP; drawRect(PaperColor); val w = size.width; val h = size.height; val fine = max(1f, em / 130f)
@@ -39,6 +40,21 @@ fun DrawScope.ruled(kind: Ruled, em: Float, base: Float, margin: Float?) { val u
         Ruled.SMALL -> { val s = u * 2; var y = base % s; while (y <= h) { drawLine(MainRule.copy(alpha = .6f), Offset(0f, y), Offset(w, y), fine * 1.3f); y += s }; var x = (margin ?: 0f) % s; while (x <= w) { drawLine(MainRule.copy(alpha = .6f), Offset(x, 0f), Offset(x, h), fine * 1.3f); x += s } }
         Ruled.SIMPLE -> { var y = base % (u * 4); while (y <= h) { drawLine(MainRule, Offset(0f, y), Offset(w, y), fine * 2); y += u * 4 } } }
     margin?.let { drawLine(Margin, Offset(it, 0f), Offset(it, h), fine * 2.5f) } }
+
+/** Feuille de cahier en plein écran : les lignes défilent avec le contenu, et l'écriture cursive se pose dessus. */
+class Sheet(val em: Dp = 25.dp) { var content by mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+/** Vrai dans le livre et le cahier : le fond de l'écran est une feuille. */
+val LocalOnPaper = staticCompositionLocalOf { false }
+val LocalSheet = compositionLocalOf<Sheet?> { null }
+/** Grands carreaux : lignes violettes, interlignes bleu clair, marge rouge à droite. [top] : position d'une ligne principale. */
+fun DrawScope.sheet(em: Float, top: Float, dark: Boolean, bg: Color) { val u = em * Lines.STEP; val big = u * Lines.MAIN; val fade = if (dark) .32f else 1f; val fine = max(1f, em / 34f); drawRect(if (dark) bg else PaperColor); val edge = if (size.width < 600.dp.toPx()) 20.dp.toPx() else big * .8f; val red = if (layoutDirection == LayoutDirection.Rtl) size.width - edge else edge // marge à gauche en français, à droite en arabe
+    var k = 0; var y = top.mod(u); val shift = Math.round((y - top) / u); while (y <= size.height) { if (Math.floorMod(shift + k, Lines.MAIN) != 0) drawLine(ThinRule.copy(alpha = .75f * fade), Offset(0f, y), Offset(size.width, y), fine); y += u; k++ }
+    y = top.mod(big); while (y <= size.height) { drawLine(MainRule.copy(alpha = .85f * fade), Offset(0f, y), Offset(size.width, y), fine * 1.3f); y += big }
+    var x = red.mod(big); while (x <= size.width) { drawLine(MainRule.copy(alpha = .8f * fade), Offset(x, 0f), Offset(x, size.height), fine * 1.3f); x += big }
+    drawLine(Margin.copy(alpha = if (dark) .6f else 1f), Offset(red, 0f), Offset(red, size.height), fine * 2.6f) }
+/** Pose la première ligne d'écriture du texte sur la prochaine ligne violette de la feuille. */
+fun Modifier.onLine(s: Sheet, drop: Dp): Modifier = this.layout { m, c -> val t = m.measure(c); val big = s.em.toPx() * Lines.STEP * Lines.MAIN; val b = t[androidx.compose.ui.layout.FirstBaseline].let { if (it == androidx.compose.ui.layout.AlignmentLine.Unspecified) t.height else it } + drop.toPx()
+    val up = 14.dp.toPx(); layout(t.width, (t.height + big - up).toInt()) { val here = coordinates; val root = s.content; val y = if (here != null && root != null && root.isAttached) root.localPositionOf(here, Offset.Zero).y else 0f; t.place(0, ((big - (y + b - up).mod(big)).let { if (it >= big) 0f else it } - up).roundToInt()) } }
 
 /** Modèle écrit sur une feuille de cahier, avec la police cursive de l'école. */
 @Composable fun NotebookText(text: String, kind: Ruled, modifier: Modifier = Modifier, em: Dp = if (LocalWide.current) 46.dp else 36.dp, hidden: Boolean = false, cursive: Boolean = true) { val m = rememberTextMeasurer(); val den = LocalDensity.current; val e = with(den) { em.toPx() }; val u = e * Lines.STEP; val fs = with(den) { e.toSp() }

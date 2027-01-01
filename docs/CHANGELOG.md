@@ -1,5 +1,8 @@
 # Journal
 
+## 1.4.0
+« Mon livre de lecture » : 11 pages rangées dans l'ordre du manuel de 3e année (unités 1, 3, 4 et 6), avec lire, répéter, retenir, compter les syllabes, lire une phrase, jouer, écrire et chercher. Chaque élément touché a son explication en arabe ou en tunisien. Mots, phrases, explications et images sont les nôtres : rien n'est recopié du manuel, et aucun enseignant ne les a relus. Les écrans de l'enfant s'affichent en plein écran sur une feuille de cahier Seyès, marge rouge à gauche quand l'application est en français, à droite en arabe. Détail dans [LIVRE](LIVRE.md).
+
 ## 1.3.1
 Corrigé : l'application pouvait se fermer pendant la frappe dans le dictionnaire parlant, surtout sur une TV peu puissante. Chaque lettre lançait une recherche longue sur le fil de l'affichage. Les recherches du dictionnaire, du professeur et la préparation des séances se font maintenant en arrière-plan. Pendant la frappe, le dictionnaire montre une liste de mots ; la fiche s'ouvre quand on choisit un mot ou qu'on valide. Le champ reste en haut de l'écran.
 

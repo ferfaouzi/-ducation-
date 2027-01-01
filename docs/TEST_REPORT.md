@@ -1,6 +1,6 @@
 # Rapport de test
 
-Version 1.3.1, 1er janvier 2027. Les lignes marquées d'un autre numéro de version n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun appareil réel et aucun enfant n'ont participé aux essais de la 1.3.1.**
+Version 1.4.0, 1er janvier 2027. Les lignes marquées d'un autre numéro de version n'ont pas été refaites. Tout ce qui suit a été réellement exécuté dans l'environnement de développement. **Aucun appareil réel et aucun enfant n'ont participé aux essais de la 1.4.0.**
 
 ## Résultats
 
@@ -8,14 +8,16 @@ Version 1.3.1, 1er janvier 2027. Les lignes marquées d'un autre numéro de vers
 |---|---|---|
 | Moteur pédagogique, contenus, protocole | `:domain:test` | 88 réussis |
 | Données, liaison TV-téléphone | `:app:testDebugUnitTest` (DataTest) | 16 réussis |
+| « Mon livre de lecture » | BookTest | 4 réussis : les 11 pages sur TV, 4 sur petit téléphone, chaque élément touché, bonnes et mauvaises réponses, progression sauvée |
 | Classe virtuelle dans l'application | ClassTest | 4 réussis |
 | Compréhension, professeur, cahier, photo entre téléphone et TV | ExtensionTest | 9 réussis, dont la frappe lettre par lettre dans le dictionnaire |
-| Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis (3 d'abord en échec à cause du passage en arrière-plan, corrigés puis relancés seuls) |
+| Écrans TV 720p, 1080p, 4K | ScreensTvTest | 12 réussis |
 | Écrans téléphone et tablette | ScreensTouchTest | 6 réussis, 6 sans objet (télécommande) |
 | Parler, être corrigé | SpeakingTest | 1 réussi |
-| Analyse statique | `:app:lintDebug`, 1.3.0 | 0 erreur, 22 avertissements |
+| Analyse statique | `:app:lintDebug` | 0 erreur, 22 avertissements |
 | Sur Android TV 9 émulé, lecture du cahier | InkTest, 1.3.0 | 2 réussis |
-| Sur Android TV 9 émulé, ouverture de tous les écrans | EveryScreenTest | réussi, 92 écrans et étapes |
+| Sur Android TV 9 émulé, ouverture de tous les écrans | EveryScreenTest | réussi, 0 échec, pages du livre comprises. Vitesse non mesurable : l'émulateur met plusieurs secondes par image, avec la 1.3.1 comme avec la 1.4.0 |
+| Enregistrements ajoutés en 1.4.0 | relus par reconnaissance vocale | 432 contrôlés, ressemblance moyenne 0,93 ; syllabes et lettres isolées non vérifiables ainsi, à écouter |
 | Version optimisée 1.3.0 sur Android TV 9 émulé | installation par-dessus la version de développement, lancement, accueil | réussi |
 | Version optimisée 1.3.1 sur Android TV 9 émulé | dictionnaire ouvert à la télécommande, « a », « s » tapés au clavier TV, recherche validée | réussi ; plus long arrêt de l'affichage pendant la frappe : moins d'une seconde, sur un émulateur lent |
 | Sur Android 11 émulé (téléphone), 1.0.0 | `adb shell am instrument` | 4 réussis |
