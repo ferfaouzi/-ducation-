@@ -17,7 +17,7 @@ import kotlin.random.Random
 
 /** « Mon école » : chaque chapitre est ouvert et fait en entier, avec des erreurs volontaires, sur la vraie application. */
 @RunWith(RobolectricTestRunner::class) @Config(sdk = [35], application = android.app.Application::class)
-open class SchoolWalk {
+abstract class SchoolWalk {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private fun tap(t: String) = rule.onAllNodes((hasText(t) or hasContentDescription(t)) and hasClickAction() and isEnabled()).onLast().performSemanticsAction(SemanticsActions.OnClick)
     private fun has(t: String) = rule.onAllNodes(hasText(t, substring = true) or hasContentDescription(t, substring = true)).fetchSemanticsNodes().isNotEmpty()
