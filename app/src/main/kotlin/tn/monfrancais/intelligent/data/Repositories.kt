@@ -21,6 +21,10 @@ class ContentRepository(private val context: Context, private val dao: AppDao, s
     @Serializable data class VoiceMark(val m: String, val w: List<Int>? = null)
     private val marks: Map<String, Map<String, VoiceMark>> by lazy { runCatching { ContentJson.decodeFromString(kotlinx.serialization.serializer<Map<String, Map<String, VoiceMark>>>(), asset("content/voice.json")) }.getOrDefault(emptyMap()) }
     suspend fun mark(voice: String, text: String) = withContext(Dispatchers.Default) { marks[voice]?.get(audioKey(text)) }
+    /** « Mon école » : lue une seule fois, hors du fil de l'affichage. */
+    private val schoolData by lazy { School.read { asset("ecole/${it.file}.txt") } }
+    @Volatile var schoolReady: School? = null; private set
+    suspend fun school(): School = schoolReady ?: withContext(Dispatchers.Default) { schoolData.also { schoolReady = it } }
     val packs = dao.packs()
     val library: StateFlow<Library?> = combine(dao.packs(), dao.disabled()) { p, off ->
         Library(listOf(base) + p.filter { it.enabled }.mapNotNull { r -> runCatching { ContentJson.decodeFromString(ContentPack.serializer(), r.json) }.getOrNull() }, off.toSet())
@@ -76,6 +80,8 @@ enum class Badge(val image: String, val fr: String, val ar: String, val howFr: S
 }
 
 /** Les séances de classe partagent la table des leçons : leur identifiant commence par « classe_ » ou « auto_ ». */
+/** Identifiant d'un chapitre de « Mon école » dans la table des leçons. */
+const val ECOLE = "ecole_"
 fun isClass(id: String) = id.startsWith("classe_") || id.startsWith("auto_")
 
 class ProgressRepository(private val dao: AppDao) {
@@ -84,6 +90,8 @@ class ProgressRepository(private val dao: AppDao) {
         if (profile == 0L) return
         dao.add(Attempt(profileId = profile, kind = "exercise", skill = skill, expected = expected?.take(200), given = given?.take(200), ok = ok, durationMs = ms, at = now)); if (skill != null) bump(profile, skill, ok, now)
     }
+    /** Réponse donnée dans « Mon école » : gardée à part, elle ne change pas le suivi du français. */
+    suspend fun school(profile: Long, chapter: String, ok: Boolean, expected: String, given: String, now: Long = System.currentTimeMillis()) { if (profile != 0L) dao.add(Attempt(profileId = profile, kind = "school", skill = ECOLE + chapter, expected = expected.take(200), given = given.take(200), ok = ok, at = now)) }
     /** Seul un résultat sûr compte : le doute du moteur n'est jamais enregistré comme une erreur de l'enfant. */
     suspend fun speech(profile: Long, r: PronunciationResult, target: String?, wordId: String?, now: Long = System.currentTimeMillis()) {
         if (profile == 0L) return
@@ -98,6 +106,7 @@ class ProgressRepository(private val dao: AppDao) {
     /** Toutes les activités de l'enfant, relues pour le carnet de progrès. */
     suspend fun practices(profile: Long): List<Practice> = dao.attempts(profile, 0, 5000).mapNotNull { x -> val d = x.detail.orEmpty().split(";"); when (x.kind) {
         "class" -> if (d.getOrNull(5) == "SKIPPED") null else runCatching { Practice(Domain.valueOf(d[2]), x.skill.orEmpty(), d[1], if (d[4] == "practice") null else x.ok, d[3].toInt(), today(x.at)) }.getOrNull()
+        "school" -> null
         "speech" -> Practice(Domain.PRONOUNCE, x.skill ?: "speech", "SPEECH", if (d[0] == Verdict.SUCCESS.name) true else if (d[0] == Verdict.CLOSE.name) false else null, 0, today(x.at))
         else -> Practice(Notebook.domainOf(x.kind, x.skill), x.skill ?: "autre", "EXERCISE", x.ok, 0, today(x.at)) } }
     /** Remise à zéro demandée par un parent. Les récompenses et le temps passé restent. */
@@ -122,10 +131,10 @@ class ProgressRepository(private val dao: AppDao) {
         won.forEach { dao.add(RewardRow(p, it.name, System.currentTimeMillis())) }; return won }
 
     data class Report(val profile: Profile, val todaySeconds: Long, val week: List<Pair<Long, Long>>, val lessonsDone: Int, val lessonsByModule: Map<String, Pair<Int, Int>>, val mastered: Int, val inProgress: Int, val toReinforce: List<SkillState>, val dueCount: Int,
-                      val exerciseCount: Int, val exerciseOk: Int, val speechCount: Int, val speechOk: Int, val speechUnsure: Int, val confusions: List<Pair<String, Int>>, val recent: List<LessonProgress>)
+                      val exerciseCount: Int, val exerciseOk: Int, val speechCount: Int, val speechOk: Int, val speechUnsure: Int, val confusions: List<Pair<String, Int>>, val recent: List<LessonProgress>, val school: Map<String, Pair<Int, Int>> = emptyMap())
     suspend fun report(p: Profile, lib: Library): Report { val t = today(); val days = dao.daysNow(p.id).associateBy { it.day }; val sk = dao.skillsNow(p.id).map { it.state() }; val m = sk.groupBy { srs.mastery(it, t) }; val at = dao.attempts(p.id, System.currentTimeMillis() - 30L * 86_400_000); val ls = dao.lessonsNow(p.id); val done = ls.filter { it.done }.map { it.lessonId }.toSet(); val sp = at.filter { it.kind == "speech" }; val ex = at.filter { it.kind == "exercise" }
         return Report(p, days[t]?.seconds ?: 0, (6 downTo 0).map { (t - it) to (days[t - it]?.seconds ?: 0) }, done.size, lib.lessons.groupBy { it.module }.mapValues { (_, l) -> l.count { it.id in done } to l.size }, m[Mastery.MASTERED]?.size ?: 0, m[Mastery.IN_PROGRESS]?.size ?: 0, (m[Mastery.REINFORCE] ?: emptyList()).sortedBy { it.rate },
-            (m[Mastery.TO_REVIEW]?.size ?: 0), ex.size, ex.count { it.ok }, sp.size, sp.count { it.ok }, sp.count { it.detail?.startsWith("UNSURE") == true || it.detail?.startsWith("NO_SPEECH") == true }, sp.flatMap { it.detail.orEmpty().split(";").drop(1) }.groupingBy { it }.eachCount().toList().sortedByDescending { it.second }.take(5), ls.take(12)) }
+            (m[Mastery.TO_REVIEW]?.size ?: 0), ex.size, ex.count { it.ok }, sp.size, sp.count { it.ok }, sp.count { it.detail?.startsWith("UNSURE") == true || it.detail?.startsWith("NO_SPEECH") == true }, sp.flatMap { it.detail.orEmpty().split(";").drop(1) }.groupingBy { it }.eachCount().toList().sortedByDescending { it.second }.take(5), ls.take(12), at.filter { it.kind == "school" }.groupBy { it.skill.orEmpty().removePrefix(ECOLE) }.mapValues { (_, l) -> l.count { it.ok } to l.size }) }
 }
 
 @Serializable data class BackupProfile(val profile: Profile, val skills: List<Skill>, val lessons: List<LessonProgress>, val days: List<StudyDay>, val rewards: List<RewardRow>, val attempts: List<Attempt>)

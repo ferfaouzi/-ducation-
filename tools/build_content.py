@@ -247,6 +247,24 @@ RID = [dict(fr=f, ar=a, answer=BY[w]['id'], wrong=[BY[x]['id'] for x in o]) for 
 WAGON_EXTRA = ['1f469-200d-1f3eb', '1f468-200d-1f3eb', '1f524', '1f444', '1f4d8', '1f399', '1f4da', '270d', '1f9e0', '1f4ac', '1f3ae', '1f30d', '1f310', '1f3c6', '1f501', '1f4c5', '2699', '2b50', '1f3c5', '1f947', '1f98a', '1f43c', '1f42f', '1f438', '1f984', '1f680', '1f333', '1f33a', '1f422', '1f981', '1f989', '1f468-200d-1f469-200d-1f466', '1f4d6', '1f9e9', '1f50d', '1f3af', '1f5fa', '1f3a7', '1f4a1', '1f4f1', '1f393', '1f512', '1f3b1', '2753', '1f41f', '1f9d1-200d-1f3a4', '2705', '1f4dd', '1f46a', '1f30a', '1f30c']
 for e in WAGON_EXTRA: img(e)
 
+# « Mon école » : chapitres écrits en texte dans app/src/main/assets/ecole. Ici : les images et les phrases françaises à enregistrer.
+def school_lines(name):
+    return [l.strip() for l in open(f'{ROOT}/app/src/main/assets/ecole/{name}.txt', encoding='utf8') if l.strip() and l[0] != '#']
+for n in ('maths', 'arabe', 'francais', 'eveil', 'islam', 'histoire', 'geographie', 'civique', 'anglais'):
+    for l in school_lines(n):
+        if l.startswith('=='): img(l[2:].split('|')[2].strip())
+for e in ('1f9ee', '1f4d7', '1f4d8', '1f52c', '1f54c', '1f3db', '1f5fa', '1f91d', '1f4d9', '1f392', '1f4cb'): img(e)
+def school_texts():
+    out = []
+    for l in school_lines('francais'):
+        body = l[2:].split('||')[0].strip()
+        if l[:2] in ('. ', '> '): out.append(body)
+        elif l[:2] in ('? ', '= '):
+            p = [x.strip() for x in body.split('|')]; ask = p[0].split(' ~ ')[0]; hole = '…' in ask or '_' in ask
+            if hole: out.append((ask.split(' : ', 1)[-1] if ' : ' in ask else ask.split(': ', 1)[-1]).replace('…', p[1]).replace('_', p[1]).split(' (')[0].replace(' .', '.'))
+            else: out += [ask, p[1]]
+    return [x for x in dict.fromkeys(out) if any(c.isalnum() for c in x)]
+
 # Classe virtuelle : ajoutée après les leçons, qui restent identiques.
 WORDS += K.NEW_WORDS + LV.WORDS
 for s, v in LV.IPA.items(): SPECIAL.setdefault('syll:' + s, v)
@@ -372,7 +390,7 @@ def speech_texts(C, tun):
             if s['type'] == 'order': add(s['promptFr'])
             for f in s.get('forms', []): add(f)
             for o in s.get('options', []): add(o.get('say'))
-    for u in class_texts() | LV.texts(): add(u)
+    for u in class_texts() | LV.texts() | set(school_texts()): add(u)
     for u in B.UI_SPEECH.strip().splitlines(): add(u)
     for c in C: add(c['fr']); add(c['capitalFr'])
     for g in tun: add(g['fr'])

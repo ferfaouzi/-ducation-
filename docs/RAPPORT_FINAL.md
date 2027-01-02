@@ -1,6 +1,6 @@
-# Rapport final, version 1.4.0
+# Rapport final, version 1.5.0
 
-Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; la 1.3.0 s'y ouvre aussi, mais s'est fermée pendant la frappe dans le dictionnaire. **La correction (1.3.1) et la 1.4.0 n'ont été essayées que sur ordinateur et émulateur, jamais avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
+Les essais ont eu lieu sur ordinateur et sur émulateur. La 1.2.1 s'ouvre sur la TV de Faouzi (Android 9) ; la 1.3.0 s'y ouvre aussi, mais s'est fermée pendant la frappe dans le dictionnaire. **La correction (1.3.1), la 1.4.0 et la 1.5.0 n'ont été essayées que sur ordinateur et émulateur, jamais avec un enfant.** Détail des preuves : [TEST_REPORT](TEST_REPORT.md).
 
 ## A. Terminé et testé
 
@@ -9,6 +9,7 @@ Tests automatiques ou émulateur.
 | Fonction | Statut |
 |---|---|
 | Démarrage sans compte, français, arabe, changement de sens de lecture | TERMINÉ ET TESTÉ |
+| « Mon école » : 138 chapitres, 9 matières, 1re à 6e année, avec correction | TERMINÉ ET TESTÉ, non relu par un enseignant |
 | 189 leçons, 22 jeux, exercices, progression, badges | TERMINÉ ET TESTÉ |
 | « Mon livre de lecture » : 11 pages des unités 1, 3, 4 et 6 ([LIVRE](LIVRE.md)) | TERMINÉ ET TESTÉ ; relecture par un enseignant et écoute des syllabes : À FAIRE ; autres unités : ABSENTES |
 | Feuille de cahier en plein écran, marge selon la langue | TERMINÉ ET TESTÉ (captures TV et téléphone) |
@@ -116,13 +117,13 @@ Aucun bug reproductible connu. À surveiller : 12 phrases dont la voix est à r�
 | Cartes, drapeaux, capitales | Tunisie, Afrique, Europe, monde, 195 pays, 24 gouvernorats |
 
 ## N. Programme tunisien
-0 leçon officielle, 5 alignées sur un document du Ministère, 184 à relire par un enseignant. Le programme de 3e année n'a pas pu être récupéré. Voir [TUNISIAN_CURRICULUM](TUNISIAN_CURRICULUM.md).
+0 leçon officielle, 5 alignées sur un document du Ministère, 184 à relire par un enseignant. Le programme de 3e année n'a pas pu être récupéré. Les 138 chapitres de « Mon école » sont aussi à relire. Voir [TUNISIAN_CURRICULUM](TUNISIAN_CURRICULUM.md).
 
 ## O. Sécurité
 Aucun compte, traceur, publicité ni clé. La voix reste sur les appareils. Conformité légale non vérifiée. Voir [SECURITY_PRIVACY](SECURITY_PRIVACY.md).
 
 ## P. Taille
-APK optimisés (1.4.0) : 187 Mo (arm64), 186 Mo (armv7), 221 Mo (universel). Le modèle vocal en représente environ 130.
+APK optimisés (1.5.0) : 190 Mo (arm64), 189 Mo (armv7), 224 Mo (universel). Le modèle vocal en représente environ 130.
 
 ## Q, R et S. Compilation, fichiers, installation
 Voir [BUILD_AND_INSTALL](BUILD_AND_INSTALL.md).

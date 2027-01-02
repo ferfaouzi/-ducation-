@@ -1,0 +1,61 @@
+# English, 4e à 6e année
+== e4_hello | 4 | 1f44b | التحية والتعارف | Saluer et se présenter
+. Hello! My name is Sara. || مرحبا! اسمي سارة.
+. I am nine years old. || عمري تسع سنوات. في الإنقليزية نستعمل am.
+. Nice to meet you. Goodbye! || سعيد بلقائك. إلى اللقاء!
+> What is your name? My name is Omar. || ما اسمك؟ اسمي عمر.
+? How do you say «مرحبا»? ~ كيف تقول مرحبا؟ | hello | goodbye | thank you || goodbye تعني إلى اللقاء.
+? Complete: My … is Ali. ~ أكمل: اسمي علي | name | age | book || name: اسم.
+? Complete: I … ten years old. ~ أكمل: عمري عشر سنوات | am | is | have || مع I نستعمل am.
+? How do you say «شكرا»? ~ كيف تقول شكرا؟ | thank you | please | hello || please تعني من فضلك.
+? «What is your name?» asks about: ~ عن ماذا نسأل؟ | your name | your age | your school || name: اسم.
+== e4_numbers | 4 | 1f522 | الأعداد والألوان | Nombres et couleurs
+. One, two, three, four, five, six, seven, eight, nine, ten. || من 1 إلى 10.
+. Red, blue, green, yellow, black, white. || أحمر، أزرق، أخضر، أصفر، أسود، أبيض.
+. The colour comes before the noun: a red car. || اللون قبل الاسم، عكس العربية والفرنسية.
+> I have two blue pens. || عندي قلمان أزرقان.
+? What number is «seven»? ~ ما العدد؟ | 7 | 6 | 8 || six هو 6 و eight هو 8.
+? What colour is the sky? ~ ما لون السماء؟ | blue | red | green || السماء زرقاء.
+? Which is correct? ~ ما الصحيح؟ | a green apple | an apple green | green a apple || اللون قبل الاسم.
+? «Three» and «two» make: ~ ثلاثة واثنان: | five | four | six || 3 + 2 = 5
+? What colour is milk? ~ ما لون الحليب؟ | white | black | blue || الحليب أبيض.
+== e5_family | 5 | 1f46a | العائلة والفعل to be | La famille et « to be »
+. I am, you are, he is, she is, we are, they are. || الفعل يتغير مع الضمير.
+. Father, mother, brother, sister. || أب، أم، أخ، أخت.
+. He for a boy, she for a girl. || he للولد و she للبنت.
+> She is my sister. They are my parents. || هي أختي. هما والداي.
+? Complete: She … my mother. ~ أكمل: هي أمي | is | am | are || مع she نستعمل is.
+? Complete: We … friends. ~ أكمل: نحن أصدقاء | are | is | am || مع we نستعمل are.
+? «Brother» means: ~ معنى brother: | أخ | أخت | أب || sister هي الأخت.
+? Complete: … is a boy. ~ أكمل: هو ولد | He | She | They || he للمفرد المذكر.
+? Which is correct? ~ ما الصحيح؟ | They are happy. | They is happy. | They am happy. || مع they نستعمل are.
+== e5_plural | 5 | 1f431 | الجمع و a / an | Le pluriel, a et an
+. One cat, two cats. We add s and we say it. || نضيف s وننطقها.
+. We use an before a vowel sound: an apple. || an قبل صوت حركة.
+. Special plurals: child, children; man, men. || جمع خاص يحفظ.
+> I see an egg and three birds. || أرى بيضة وثلاثة عصافير.
+? Complete: two … ~ أكمل: كتابان | books | book | bookes || في الجمع نضيف s.
+? Complete: … orange. ~ أكمل: برتقالة | an | a | two || orange تبدأ بحركة.
+? The plural of «child» is: ~ جمع طفل هو: | children | childs | childes || جمع خاص.
+? Complete: … dog. ~ أكمل: كلب | a | an | three || dog يبدأ بحرف ساكن.
+? How many? «one bird» ~ كم عصفورا؟ | 1 | 2 | 3 || one: واحد.
+== e6_present | 6 | 23f0 | يومي: الحاضر | Ma journée : le présent simple
+. I get up, I eat, I go to school. || أستيقظ، آكل، أذهب إلى المدرسة.
+. With he and she, we add s: he plays. || مع he و she نضيف s للفعل.
+. For no: I do not play. She does not play. || النفي بـ do not أو does not.
+> He gets up at seven. || يستيقظ على الساعة السابعة.
+? Complete: She … football. ~ أكمل: هي تلعب كرة القدم | plays | play | playing || مع she نضيف s.
+? Complete: They … milk. ~ أكمل: هم يشربون الحليب | drink | drinks | drinking || مع they بلا s.
+? Complete: I … not like tea. ~ أكمل: لا أحب الشاي | do | does | is || مع I نستعمل do.
+? «Every day» means: ~ معنى every day: | كل يوم | أمس | غدا || الحاضر البسيط للعادات.
+? Which is correct? ~ ما الصحيح؟ | He goes to school. | He go to school. | He going school. || go تصبح goes.
+== e6_can | 6 | 1f4aa | أستطيع، وأسئلة | Can et les questions
+. I can swim. I cannot fly. || أستطيع السباحة. لا أستطيع الطيران.
+. Can has no s: he can run. || can لا يتغير.
+. Who, what, where, when, how many. || من، ماذا، أين، متى، كم.
+> Can you read? Yes, I can. || هل تستطيع القراءة؟ نعم.
+? Complete: Birds … fly. ~ أكمل: العصافير تستطيع الطيران | can | cans | is || can لا يتغير.
+? Complete: … is my bag? It is here. ~ أكمل: أين محفظتي؟ | Where | Who | When || here: هنا، إذن السؤال عن المكان.
+? Complete: How … pens? ~ أكمل: كم قلما؟ | many | old | can || how many: كم.
+? «Who» asks about: ~ عن ماذا نسأل بـ who؟ | شخص | مكان | زمن || who: من.
+? Which is correct? ~ ما الصحيح؟ | She can sing. | She cans sing. | She can sings. || بعد can يبقى الفعل دون تغيير.

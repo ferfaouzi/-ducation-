@@ -1,0 +1,226 @@
+# Français, 2e à 6e année. Explications en arabe après ||
+== f2_sons | 2 | 1f442 | الحروف وأصواتها | Les voyelles a, e, i, o, u
+. En français, on lit de gauche à droite. || في الفرنسية نقرأ من اليسار إلى اليمين.
+. Les voyelles sont : a, e, i, o, u, y. || هذه هي الحركات، وكل حرف له صوت.
+. Le u de « lune » et le ou de « loup » sont différents. || صوت u لا يوجد في العربية: أقول i وأدوّر شفتيّ.
+> La lune est belle. || القمر جميل. اسمع u في lune.
+? Quelle lettre est une voyelle ? ~ أي حرف حركة؟ | a | b | m || الحركات هي a e i o u y، والبقية حروف ساكنة.
+? Dans quel mot entends-tu « ou » ? ~ في أي كلمة تسمع ou؟ | loup | lune | lit || ou تكتب بحرفين وتنطق صوتا واحدا.
+? Complète : une l_ne. ~ أكمل الكلمة: قمر | u | ou | o || نقول lune بصوت u.
+? Dans quel mot entends-tu « i » ? ~ في أي كلمة تسمع i؟ | lit | lune | robe || lit: سرير.
+? Où commence-t-on à lire ? ~ من أين نبدأ القراءة؟ | à gauche | à droite | en bas || الفرنسية تقرأ من اليسار، عكس العربية.
+? Complète : une r_be. ~ أكمل الكلمة: فستان | o | i | ou || robe فيها صوت o.
+== f2_un | 2 | 1f4d2 | المذكر والمؤنث: un, une | Un ou une ?
+. « Un » va avec un nom masculin : un livre. || un مع المذكر.
+. « Une » va avec un nom féminin : une table. || une مع المؤنث.
+. Le genre change parfois entre l'arabe et le français. || الطاولة والكتاب: احفظ الكلمة مع un أو une.
+> Un garçon, une fille. || ولد، بنت.
+? Complète : … fille. ~ أكمل: بنت | une | un || fille مؤنث.
+? Complète : … livre. ~ أكمل: كتاب | un | une || livre مذكر.
+? Complète : … chaise. ~ أكمل: كرسي | une | un || chaise مؤنث في الفرنسية مع أن كرسي مذكر في العربية.
+? Complète : … stylo. ~ أكمل: قلم | un | une || stylo مذكر.
+? Complète : … pomme. ~ أكمل: تفاحة | une | un || pomme مؤنث.
+? Complète : … chat. ~ أكمل: قط | un | une || chat مذكر.
+== f2_phrase | 2 | 1f4ac | أقدّم نفسي | Je me présente
+. Je m'appelle Lina. J'ai sept ans. || نقول الاسم ثم العمر.
+. Pour l'âge, on dit « j'ai », pas « je suis ». || في الفرنسية نقول: عندي سبع سنوات.
+. Une phrase commence par une majuscule et finit par un point. || حرف كبير في البداية ونقطة في النهاية.
+> Bonjour ! Je m'appelle Adam. J'ai huit ans. || صباح الخير! اسمي آدم. عمري ثماني سنوات.
+? Complète : … Lina. ~ أكمل: اسمي لينا | Je m'appelle | J'ai | Je mange || للاسم نستعمل je m'appelle.
+? Complète : … sept ans. ~ أكمل: عمري سبع سنوات | J'ai | Je suis | Je m'appelle || مع العمر نستعمل الفعل avoir.
+? Quelle phrase est bien écrite ? ~ أي جملة كتبت صحيحة؟ | Adam joue. | adam joue. | Adam joue || حرف كبير في البداية ونقطة في النهاية.
+? Que dis-tu le matin ? ~ ماذا تقول في الصباح؟ | Bonjour | Bonne nuit | Au revoir || bonjour تحية النهار.
+? Que dis-tu quand tu pars ? ~ ماذا تقول عند المغادرة؟ | Au revoir | Bonjour | Merci || au revoir: إلى اللقاء.
+? Que dis-tu pour un cadeau ? ~ ماذا تقول عند هدية؟ | Merci | Pardon | Au revoir || merci: شكرا.
+== f3_pluriel | 3 | 1f465 | المفرد والجمع | Le pluriel des noms
+. Au pluriel, « un » et « une » deviennent « des ». || في الجمع un و une تصبحان des.
+. « Le » et « la » deviennent « les ». || le و la تصبحان les.
+. On ajoute souvent un s à la fin. On ne l'entend pas. || نضيف s ولا ننطقها.
+> Un chat, des chats. || قط، قطط.
+? Complète : des … ~ أكمل: كتب | livres | livre | livret || بعد des نضيف s.
+? Complète : … filles. ~ أكمل: البنات | les | la | le || filles جمع، إذن les.
+? Le pluriel de « la table » est : ~ جمع الطاولة هو: | les tables | la tables | les table || نغيّر الأداة ونضيف s.
+? Combien ? « un oiseau » ~ كم عصفورا؟ | 1 | 2 | 10 || un تعني واحدا.
+? Entend-on le s de « chats » ? ~ هل نسمع s؟ | non | oui || s الجمع تكتب ولا تنطق.
+? Complète : des … ~ أكمل: أقلام | stylos | stylo | un stylo || des تدل على الجمع.
+== f3_etre | 3 | 1f64b | الفعلان être و avoir | Être et avoir au présent
+. Je suis, tu es, il est, nous sommes, vous êtes, ils sont. || être: كان، لأصف نفسي.
+. J'ai, tu as, il a, nous avons, vous avez, ils ont. || avoir: ملك، لأقول ما عندي.
+. « Ils ont » se dit avec le son z, « ils sont » avec le son s. || نسمع z في عندهم، ونسمع s في هم.
+> Je suis content. J'ai un vélo. || أنا فرحان. عندي دراجة.
+? Complète : Je … grand. ~ أكمل: أنا كبير | suis | ai | est || نصف بالفعل être.
+? Complète : J'… un frère. ~ أكمل: عندي أخ | ai | suis | as || نملك بالفعل avoir.
+? Complète : Elle … malade. ~ أكمل: هي مريضة | est | a | es || مع elle نقول est.
+? Complète : Nous … une maison. ~ أكمل: عندنا منزل | avons | sommes | avez || avoir مع nous.
+? Complète : Ils … dans la classe. ~ أكمل: هم في القسم | sont | ont | est || être مع ils.
+= Écris « être » avec « nous » : nous … ~ اكتب الفعل مع nous | sommes || nous sommes، احفظها.
+== f3_sons | 3 | 1f442 | كيف أكتب الأصوات | Écrire les sons o, an, on, in
+. Le son o s'écrit o, au ou eau : vélo, auto, bateau. || صوت واحد وثلاث كتابات.
+. Le son an s'écrit an ou en : maman, enfant. || الصوت يخرج من الأنف.
+. Devant p et b, n devient m : jambe, tambour. || قبل p و b نكتب m.
+> Un enfant regarde un bateau. || طفل ينظر إلى سفينة.
+? Complète : un bat… ~ أكمل: سفينة | eau | o | au || bateau تنتهي بـ eau.
+? Complète : une ja_be. ~ أكمل: ساق | m | n | l || قبل b نكتب m.
+? Complète : un p_talon. ~ أكمل: سروال | an | on | in || نسمع an في pantalon.
+? Complète : un mout_ . ~ أكمل: خروف | on | an | in || mouton تنتهي بـ on.
+? Dans quel mot entends-tu « on » ? ~ في أي كلمة تسمع on؟ | pont | pain | dent || pont: جسر.
+? Complète : un tr… ~ أكمل: قطار | ain | on | an || train تنتهي بـ ain.
+== f4_phrase | 4 | 1f4dd | الجملة: الفاعل والفعل | La phrase, le sujet et le verbe
+. Le sujet fait l'action. On le trouve avec « qui est-ce qui ? ». || الفاعل: من يقوم بالعمل؟
+. Le verbe dit l'action. || الفعل يدل على العمل.
+. En français, le sujet vient avant le verbe. || في الفرنسية الفاعل قبل الفعل، عكس الجملة الفعلية في العربية.
+> Le chat boit. Qui est-ce qui boit ? Le chat. || من يشرب؟ القط.
+? Trouve le sujet : « Le garçon mange. » ~ جد الفاعل | le garçon | mange || من يأكل؟ الولد.
+? Trouve le verbe : « La fille lit un livre. » ~ جد الفعل | lit | la fille | un livre || ماذا تفعل البنت؟ تقرأ.
+? Quelle phrase est dans l'ordre ? ~ أي جملة مرتبة؟ | Le chien court. | Court le chien. | Chien le court. || الفاعل ثم الفعل.
+? « Il » remplace quel sujet ? ~ أي فاعل تعوضه il؟ | le garçon | la fille | les enfants || il للمفرد المذكر.
+? « Elles » remplace : ~ elles تعوض: | les filles | le père | les garçons || elles لجمع المؤنث.
+? Trouve le nom propre. ~ جد اسم العلم | Tunis | ville | maison || اسم العلم يكتب بحرف كبير.
+== f4_er | 4 | 1f3c3 | أفعال المجموعة الأولى في الحاضر | Les verbes en -er au présent
+. On enlève -er et on ajoute : e, es, e, ons, ez, ent. || نحذف er ونضيف النهايات.
+. Je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent. || احفظ النهايات بالترتيب.
+. On n'entend pas -es ni -ent. || parles و parlent تنطقان مثل parle.
+> Nous jouons. Ils jouent. || نحن نلعب. هم يلعبون.
+? Complète : Tu … la radio. (écouter) ~ أكمل: أنت تسمع المذياع | écoutes | écoute | écoutez || مع tu نضيف es.
+? Complète : Nous … le repas. (préparer) ~ أكمل: نحن نعد الطعام | préparons | préparez | préparent || مع nous نضيف ons.
+? Complète : Ils … bien. (chanter) ~ أكمل: هم يغنون جيدا | chantent | chante | chantons || مع ils نضيف ent ولا ننطقها.
+? Complète : Vous … la porte. (fermer) ~ أكمل: أنتم تغلقون الباب | fermez | fermes | fermons || مع vous نضيف ez.
+= Écris « parler » avec « je » : je … ~ اكتب الفعل مع je | parle || نحذف er ونضيف e: parle
+= Écris « jouer » avec « nous » : nous … ~ اكتب الفعل مع nous | jouons || jou + ons = jouons
+== f4_adjectif | 4 | 1f3a8 | الصفة | L'adjectif
+. L'adjectif dit comment est le nom. || الصفة تبين كيف هو الاسم.
+. Au féminin, on ajoute souvent un e : petit, petite. || في المؤنث نضيف e.
+. Au pluriel, on ajoute souvent un s : petits. || في الجمع نضيف s.
+. Le plus souvent, la couleur vient après le nom : une robe verte. || اللون بعد الاسم.
+> Un petit garçon, une petite fille. || ولد صغير، بنت صغيرة.
+? Complète : une … maison. ~ أكمل: منزل كبير | grande | grand | grands || maison مؤنث: نضيف e.
+? Complète : des chats … ~ أكمل: قطط سوداء | noirs | noir | noire || جمع مذكر: نضيف s.
+? Quel mot est un adjectif ? ~ أي كلمة صفة؟ | joli | table | manger || joli: جميل.
+? Quelle expression est juste ? ~ أي عبارة صحيحة؟ | une robe verte | une verte robe | une robe vert || اللون بعد الاسم ويتبعه في المؤنث.
+? Le contraire de « grand » est : ~ عكس كبير هو: | petit | gros | beau || petit: صغير.
+= Écris « content » au féminin : ~ اكتب المؤنث | contente || نضيف e، فنسمع حرف t: contente
+== f4_mbp | 4 | 270f | m قبل p و b، و s بين حركتين | Lettres qui changent de son
+. Entre deux voyelles, s se dit z : rose. Pour le son s, on double : tasse. || بين حركتين s تنطق z.
+. Devant e et i, c se dit s : citron. Avec la cédille, ç se dit s : garçon. || ç تنطق s قبل a و o و u.
+. Devant e et i, g se dit j : girafe. Pour garder g dur, on écrit gu : guitare. || نضيف u لنحافظ على الصوت.
+> Le garçon mange une cerise. || الولد يأكل حبة كرز.
+? Comment dit-on le s de « rose » ? ~ كيف ننطق s في rose؟ | z | s | ch || s بين o و e تنطق z.
+? Complète : une ta…e. ~ أكمل: فنجان | ss | s | z || نسمع s بين حركتين: نضاعفها.
+? Complète : un gar…on. ~ أكمل: ولد | ç | c | s || قبل o نستعمل ç لنسمع s.
+? Complète : une …itare. ~ أكمل: قيثارة | gu | g | j || gu للحفاظ على صوت g قبل i.
+? Complète : un ta_bour. ~ أكمل: طبل | m | n | r || قبل b نكتب m.
+? Dans quel mot g se dit « j » ? ~ في أي كلمة تنطق g مثل j؟ | girafe | gâteau | guitare || g قبل i تنطق j.
+== f5_types | 5 | 2753 | أنواع الجمل والنفي | Les types de phrases et la négation
+. La phrase déclarative finit par un point, l'interrogative par « ? », l'exclamative par « ! ». || خبر، سؤال، تعجب.
+. Pour dire non : ne … pas, autour du verbe. || ne قبل الفعل و pas بعده.
+. Devant une voyelle, ne devient n' : il n'aime pas. || نحذف e قبل حركة.
+> Il mange. Il ne mange pas. || يأكل. لا يأكل.
+? Quelle phrase est interrogative ? ~ أي جملة استفهامية؟ | Où vas-tu ? | Je vais vite. | Quelle chance ! || تبدأ بكلمة سؤال وتنتهي بعلامة استفهام.
+? Mets au négatif : « Je joue. » ~ حوّل إلى النفي | Je ne joue pas. | Je joue ne pas. | Je ne pas joue. || ne ثم الفعل ثم pas.
+? Mets au négatif : « Elle aime le sel. » ~ حوّل إلى النفي | Elle n'aime pas le sel. | Elle ne aime pas le sel. | Elle aime ne pas le sel. || قبل الحركة نكتب n'.
+? Quel signe finit une phrase exclamative ? ~ ما علامة التعجب؟ | ! | ? | . || نعبر بها عن الفرح أو الدهشة.
+? « Ferme la porte. » Cette phrase : ~ هذه الجملة: | donne un ordre | pose une question | dit non || تطلب القيام بعمل.
+? Quel mot pose une question sur le temps ? ~ أي كلمة نسأل بها عن الزمان؟ | quand | où | qui || quand: متى.
+== f5_gn | 5 | 1f9e9 | المركب الاسمي والأدوات | Le groupe nominal et les déterminants
+. Le groupe nominal a un déterminant et un nom : ma sœur, ce livre. || الأداة ثم الاسم.
+. Possession : mon, ma, mes, ton, ta, tes, son, sa, ses. || الملكية: تتبع الشيء المملوك لا المالك.
+. Pour montrer : ce, cet, cette, ces. || الإشارة: cet قبل حركة في المذكر.
+. Devant une voyelle, ma devient mon : mon amie. || لتسهيل النطق.
+> Son père, sa mère, ses amis. || أبوه، أمه، أصدقاؤه.
+? Complète : … mère. (à moi) ~ أكمل: أمي | ma | mon | mes || mère مؤنث.
+? Complète : … école. (à moi) ~ أكمل: مدرستي | mon | ma | mes || école مؤنث لكنه يبدأ بحركة: mon.
+? Complète : … arbre est grand. ~ أكمل: هذه الشجرة كبيرة | cet | ce | cette || مذكر يبدأ بحركة: cet.
+? Complète : … fille chante. ~ أكمل: هذه البنت تغني | cette | ce | ces || مؤنث مفرد: cette.
+? Complète : Il range … livres. (à lui) ~ أكمل: يرتب كتبه | ses | son | sa || الكتب جمع: ses.
+? Trouve le groupe nominal. ~ جد المركب الاسمي | le petit chat | il court | vite || أداة وصفة واسم.
+== f5_futur | 5 | 1f680 | المستقبل | Le futur
+. Pour les verbes en -er : verbe entier + ai, as, a, ons, ez, ont. || نبقي الفعل كاملا ونضيف النهاية.
+. Être : je serai. Avoir : j'aurai. Aller : j'irai. Faire : je ferai. || أفعال خاصة تحفظ.
+. Le futur va avec demain, plus tard, l'année prochaine. || كلمات تدل على المستقبل.
+> Demain, je jouerai avec toi. || غدا سألعب معك.
+? Complète : Demain, nous … (chanter) ~ أكمل: غدا سنغني | chanterons | chantons | avons chanté || الفعل كاملا + ons.
+? Complète : Tu … content. (être) ~ أكمل: ستكون فرحا | seras | es | auras || être في المستقبل: ser.
+? Complète : Ils … une voiture. (avoir) ~ أكمل: ستكون لهم سيارة | auront | ont | seront || avoir في المستقبل: aur.
+? Quel mot annonce le futur ? ~ أي كلمة تدل على المستقبل؟ | demain | hier | maintenant || demain: غدا.
+= Écris « parler » au futur avec « je » : je … ~ اكتب الفعل في المستقبل | parlerai || parler + ai = parlerai
+= Écris « aller » au futur avec « il » : il … ~ اكتب الفعل في المستقبل | ira || فعل خاص: il ira
+== f5_passe | 5 | 23ea | الماضي المركب | Le passé composé
+. Passé composé = avoir ou être au présent + participe passé. || كلمتان للماضي.
+. Verbes en -er : participe en é : mangé, joué. || er تصبح é.
+. Prendre : pris. Mettre : mis. Faire : fait. || أفعال خاصة تحفظ.
+> Hier, j'ai mangé une orange. || أمس أكلت برتقالة.
+? Complète : Hier, il … au ballon. ~ أكمل: أمس لعب بالكرة | a joué | joue | jouera || hier تدل على الماضي.
+? Complète : Nous avons … le bus. (prendre) ~ أكمل: ركبنا الحافلة | pris | prendre | prenons || اسم المفعول من prendre هو pris.
+? Complète : J'ai … mon manteau. (mettre) ~ أكمل: لبست معطفي | mis | mettre | mets || اسم المفعول من mettre هو mis.
+? Quelle phrase est au passé ? ~ أي جملة في الماضي؟ | Elle a chanté. | Elle chante. | Elle chantera. || avoir + chanté.
+? Complète : Tu as … la porte. ~ أكمل: أغلقت الباب | fermé | fermer | fermez || بعد avoir نكتب é.
+= Écris le participe passé de « regarder » : ~ اكتب اسم المفعول | regardé || er تصبح é: regardé
+== f5_complement | 5 | 1f4cd | مكملات الفعل والجملة | Les compléments
+. Le complément du verbe répond à « quoi ? » ou « qui ? ». On ne peut pas l'enlever. || مثل المفعول به.
+. Le complément de phrase dit où, quand, comment. On peut l'enlever ou le déplacer. || الزمان والمكان والهيئة.
+> Le matin, Ali boit du lait. || الصباح: يمكن حذفه. الحليب: ضروري.
+? « Sami lit une histoire. » Complément du verbe : ~ ما مكمل الفعل؟ | une histoire | Sami | lit || ماذا يقرأ؟ قصة.
+? « Le soir, je dors. » Que peut-on enlever ? ~ ماذا يمكن أن نحذف؟ | le soir | je | dors || مكمل زمان يمكن حذفه.
+? « Il joue dans le jardin. » Ce complément dit : ~ على ماذا يدل؟ | où | quand | comment || في الحديقة: مكان.
+? « Elle marche vite. » Ce mot dit : ~ على ماذا تدل vite؟ | comment | où | qui || بسرعة: الهيئة.
+? « Nous partons demain. » Ce complément dit : ~ على ماذا يدل؟ | quand | où | quoi || غدا: زمان.
+? Quelle phrase a un complément de lieu ? ~ أي جملة فيها مكان؟ | Je vis à Tunis. | Je vis bien. | Je chante. || à Tunis: أين أعيش.
+== f6_homophones | 6 | 1f441 | كلمات تنطق بنفس الصوت | a ou à, et ou est, son ou sont
+. a = avait. Si « avait » marche, on écrit a. Sinon, on écrit à. || نجرب بالماضي.
+. est = était. et = et puis. || et للعطف و est فعل.
+. sont = étaient. son = mon. || son للملكية و sont فعل.
+> Ali a un ami à Sfax. || عند علي صديق في صفاقس.
+? Complète : Il … faim. ~ أكمل: هو جائع | a | à || نقول: il avait faim، إذن a.
+? Complète : Je vais … l'école. ~ أكمل: أذهب إلى المدرسة | à | a || لا نقول avait هنا.
+? Complète : Le ciel … bleu. ~ أكمل: السماء زرقاء | est | et || نقول: était bleu، إذن est.
+? Complète : un père … une mère. ~ أكمل: أب وأم | et | est || واو العطف: et.
+? Complète : Ils … partis. ~ أكمل: ذهبوا | sont | son || نقول: étaient partis، إذن sont.
+? Complète : Il cherche … stylo. ~ أكمل: يبحث عن قلمه | son | sont || نقول: mon stylo، إذن son.
+== f6_imperatif | 6 | 1f4e2 | الأمر | L'impératif
+. L'impératif donne un ordre ou un conseil. Il n'a pas de sujet. || نطلب أو ننصح دون ذكر الفاعل.
+. Trois formes : parle, parlons, parlez. || أنت، نحن، أنتم.
+. Pour les verbes en -er, pas de s avec tu : mange ! || نحذف s: كُلْ!
+. Finir : finis, finissons, finissez. || مع بقية الأفعال نحافظ على s.
+> Écoute bien et ne parle pas. || اسمع جيدا ولا تتكلم.
+? Complète : … la fenêtre ! (fermer, tu) ~ أكمل: أغلق النافذة! | Ferme | Fermes | Fermer || لا s مع tu في أفعال er.
+? Complète : … ensemble ! (jouer, nous) ~ أكمل: لنلعب معا! | Jouons | Jouez | Joue || مع nous: ons.
+? Quelle phrase est à l'impératif ? ~ أي جملة في الأمر؟ | Range ta chambre. | Tu ranges ta chambre. | Il range. || ليس فيها فاعل.
+? Complète : … ton travail ! (finir, tu) ~ أكمل: أنهِ عملك! | Finis | Fini | Finit || نحافظ على s.
+? « Lisez ! » On parle à : ~ نتحدث مع: | vous | tu | nous || النهاية ez مع vous.
+= Écris « chanter » à l'impératif avec « nous » : ~ اكتب الأمر مع nous | chantons || chant + ons = chantons
+== f6_accord | 6 | 1f517 | توافق الصفة والفعل | Les accords
+. Le verbe s'accorde avec son sujet : les oiseaux chantent. || جمع مع جمع.
+. L'adjectif s'accorde avec le nom : des fleurs blanches. || الصفة تتبع الاسم.
+. Féminins spéciaux : beau, belle ; neuf, neuve ; heureux, heureuse ; bon, bonne. || مؤنث خاص يحفظ.
+. Avec être, le participe s'accorde : elle est partie. || مع être نضيف e أو s.
+> Elles sont arrivées. || e للمؤنث و s للجمع.
+? Complète : Les enfants … (jouer) ~ أكمل: الأطفال يلعبون | jouent | joue | joues || الفاعل جمع.
+? Le féminin de « heureux » est : ~ مؤنث سعيد هو: | heureuse | heureuxe | heureue || eux تصبح euse.
+? Le féminin de « neuf » est : ~ مؤنث جديد هو: | neuve | neufe | neuf || f تصبح v.
+? Complète : Elle est … (partir) ~ أكمل: هي ذهبت | partie | parti | partis || مؤنث مفرد: نضيف e.
+? Complète : une … histoire. ~ أكمل: قصة جميلة | belle | beau | beaux || مؤنث beau هو belle.
+? Complète : Ils sont … (arriver) ~ أكمل: هم وصلوا | arrivés | arrivé | arrivée || جمع مذكر: نضيف s.
+== f6_verbes | 6 | 2699 | أفعال المجموعة الثالثة | Faire, aller, dire, lire, écrire, pouvoir
+. Faire : je fais, nous faisons, vous faites, ils font. || انتبه: vous faites.
+. Aller : je vais, tu vas, il va, nous allons, ils vont. || أكثر فعل يتغير.
+. Dire : vous dites. Lire : vous lisez. Écrire : nous écrivons. || احفظ الاستثناء dites.
+. Vouloir : je veux. Pouvoir : je peux. || مع il: veut و peut.
+> Vous dites bonjour et vous faites un gâteau. || تقولون صباح الخير وتصنعون كعكة.
+? Complète : Vous … un dessin. (faire) ~ أكمل: تنجزون رسما | faites | faisez | font || استثناء يحفظ.
+? Complète : Ils … à la plage. (aller) ~ أكمل: يذهبون إلى الشاطئ | vont | allent | va || aller مع ils.
+? Complète : Je … venir. (pouvoir) ~ أكمل: أستطيع أن آتي | peux | peut | pouvons || مع je نكتب x.
+? Complète : Il … un vélo. (vouloir) ~ أكمل: يريد دراجة | veut | veux | veulent || مع il نكتب t.
+= Écris « écrire » au présent avec « nous » : nous … ~ اكتب الفعل مع nous | écrivons || nous écrivons، يظهر حرف v.
+= Écris « dire » au présent avec « vous » : vous … ~ اكتب الفعل مع vous | dites || استثناء: vous dites
+== f6_lire | 6 | 1f4d6 | أفهم نصا: الشجرة العجوز | Comprendre un texte : le vieil olivier
+. Dans la cour de l'école, il y a un vieil olivier. Les élèves mangent sous ses branches. || في ساحة المدرسة زيتونة عجوز يأكل التلاميذ تحت أغصانها.
+. Un jour, un orage casse une grosse branche. L'arbre semble mort. || ذات يوم كسرت عاصفة غصنا كبيرا وبدت الشجرة ميتة.
+. Nour dit : « Il faut le soigner. » Chaque matin, les élèves donnent de l'eau à l'arbre. || قالت نور: يجب أن نعتني بها. كل صباح يسقي التلاميذ الشجرة.
+. Au printemps, une petite feuille verte apparaît. Tout le monde applaudit. || في الربيع ظهرت ورقة خضراء صغيرة وصفق الجميع.
+> Pour répondre, je relis le texte et je cherche la phrase utile. || أعود إلى النص وأبحث عن الجملة المناسبة.
+? Où est l'arbre ? ~ أين الشجرة؟ | dans la cour de l'école | dans la forêt | au marché || الجملة الأولى: dans la cour de l'école.
+? Qu'est-ce qui casse la branche ? ~ ما الذي كسر الغصن؟ | un orage | un élève | une voiture || الجملة الثانية: un orage.
+? Que font les élèves chaque matin ? ~ ماذا يفعل التلاميذ كل صباح؟ | ils arrosent l'arbre | ils coupent l'arbre | ils dorment || donnent de l'eau تعني يسقون.
+? Quand la feuille apparaît-elle ? ~ متى ظهرت الورقة؟ | au printemps | en hiver | la nuit || الجملة الأخيرة: au printemps.
+? Pourquoi les élèves applaudissent-ils ? ~ لماذا صفق التلاميذ؟ | l'arbre est vivant | l'école est finie | il pleut || الورقة الخضراء تعني أن الشجرة حية.
+? « Vieil » est le contraire de : ~ عكس عجوز: | jeune | grand | vert || jeune: شاب.

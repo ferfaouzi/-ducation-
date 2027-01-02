@@ -1,5 +1,8 @@
 # Journal
 
+## 1.5.0
+« Mon école » : toutes les matières, de la 1re à la 6e année. 138 chapitres en mathématiques, arabe, français, éveil scientifique (dont la physique), éducation islamique, histoire, géographie, éducation civique et anglais. Chaque chapitre explique, montre un exemple corrigé, puis fait travailler avec une correction étape par étape ; les questions ratées reviennent à la fin. Les exercices de mathématiques sont nouveaux à chaque fois. « Je me teste » mélange les leçons d'une matière. Une matière arabe s'écrit de droite à gauche, marge à droite ; le français et l'anglais, marge à gauche. Leçons non relues par un enseignant. Détail dans [ECOLE](ECOLE.md).
+
 ## 1.4.0
 « Mon livre de lecture » : 11 pages rangées dans l'ordre du manuel de 3e année (unités 1, 3, 4 et 6), avec lire, répéter, retenir, compter les syllabes, lire une phrase, jouer, écrire et chercher. Chaque élément touché a son explication en arabe ou en tunisien. Mots, phrases, explications et images sont les nôtres : rien n'est recopié du manuel, et aucun enseignant ne les a relus. Les écrans de l'enfant s'affichent en plein écran sur une feuille de cahier Seyès, marge rouge à gauche quand l'application est en français, à droite en arabe. Détail dans [LIVRE](LIVRE.md).
 

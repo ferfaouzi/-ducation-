@@ -15,3 +15,19 @@ Organisation : année `TN_PRIMARY_3`, trimestre, module, leçon, objectif, étap
 ## Pour aligner sur votre manuel
 
 Exportez le pack de base (Espace pédagogique, Packs), modifiez `trimester`, `source.reference` et `source.status`, puis importez-le sous un autre identifiant. Un élément de même identifiant remplace celui de l'application. N'écrivez `official_verified` que si un responsable a comparé la leçon au texte officiel.
+
+## « Mon école », 1re à 6e année (1.5.0)
+
+Aucun chapitre n'est officiel. Documents consultés le 2 janvier 2027 :
+
+| Matière | Document suivi | Ce qui n'est pas vérifié |
+|---|---|---|
+| Arabe | Ministère, programmes allégés 2020-2021 (`ProgPrimAlleg.pdf`, echos.education.gov.tn) | l'ordre exact par trimestre |
+| Mathématiques, 1re et 2e | même document | |
+| Mathématiques, 3e à 6e | titres de manuels et de sites scolaires | la place de chaque notion dans l'année |
+| Éveil, histoire, géographie, civique, 5e | Ministère, adaptation de la 5e année (`Alleg-Pgm5e.pdf`) | |
+| Éveil, 6e | réduction de 2018 (9raya.tn) | |
+| Éveil, 1re à 4e | sites d'enseignants | le détail officiel |
+| Histoire, 6e | sites d'enseignants | le détail officiel |
+| Français, 5e et 6e | guides du maître du CNP repris en ligne | |
+| Français 2e à 4e, géographie et civique 6e, éducation islamique, anglais | aucun texte officiel trouvé | tout |
